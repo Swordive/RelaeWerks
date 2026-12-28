@@ -536,7 +536,7 @@ async def finalize_room(sessions: async_sessionmaker[AsyncSession], settings: Se
             if usable:
                 offsets = rl.track_offsets([rec.started_at for rec, _ in usable])
                 key = storage.new_key(f"audio/{meeting.id}", "wav")
-                work_dir = Path(tempfile.mkdtemp(prefix=f"meetflow-room-{meeting.id}-"))
+                work_dir = Path(tempfile.mkdtemp(prefix=f"relaewerks-room-{meeting.id}-"))
                 dest = work_dir / "mixed-recording.wav"
                 try:
                     await asyncio.to_thread(mix_recordings, [(path, off) for (_, path), off in zip(usable, offsets)], dest)

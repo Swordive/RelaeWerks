@@ -80,7 +80,7 @@ export default function GuestJoin() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="label">MEETFLOW GUEST ACCESS</span>
+        <span className="label">RELAEWERKS GUEST ACCESS</span>
         <h1 className="display title">{preview ? preview.meeting_title : "Join meeting"}.</h1>
         <p className="muted">Review the session details and recording notice before joining.</p>
       </header>

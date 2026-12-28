@@ -20,7 +20,7 @@ def test_totp_verification_accepts_adjacent_clock_step_and_rejects_wrong_code():
 
 
 def test_provisioning_uri_contains_account_and_issuer_parameters():
-    uri = provisioning_uri("ABC234", "person@example.com", "MeetFlow")
+    uri = provisioning_uri("ABC234", "person@example.com", "RelaeWerks")
     assert uri.startswith("otpauth://totp/")
-    assert "secret=ABC234" in uri and "issuer=MeetFlow" in uri
+    assert "secret=ABC234" in uri and "issuer=RelaeWerks" in uri
     assert "algorithm=SHA1" in uri and "digits=6" in uri and "period=30" in uri

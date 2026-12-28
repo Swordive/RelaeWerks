@@ -57,7 +57,7 @@ def test_webhook_secrets_are_encrypted_at_rest():
 
 def test_payload_builders_produce_provider_specific_shapes():
     slack = build_payload("SLACK", "TASK_ASSIGNED", "Prepare report", "Due tomorrow")
-    assert "text" in slack and "MeetFlow" in slack["text"] and "Due tomorrow" in slack["text"]
+    assert "text" in slack and "RelaeWerks" in slack["text"] and "Due tomorrow" in slack["text"]
     teams = build_payload("TEAMS", "MEETING_MOM_APPROVED", "Minutes approved", "Budget review")
     assert teams["type"] == "message"
     assert teams["attachments"][0]["contentType"] == "application/vnd.microsoft.card.adaptive"

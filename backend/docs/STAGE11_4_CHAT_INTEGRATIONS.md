@@ -1,6 +1,6 @@
 # Stage 11.4 — Slack and Microsoft Teams notifications
 
-MeetFlow can publish selected in-app notification events to one or more Slack channels and Microsoft Teams chats/channels. This feature uses provider incoming webhooks rather than user OAuth tokens:
+RelaeWerks can publish selected in-app notification events to one or more Slack channels and Microsoft Teams chats/channels. This feature uses provider incoming webhooks rather than user OAuth tokens:
 
 - Slack: Slack Incoming Webhooks.
 - Microsoft Teams: Workflows incoming webhook URLs.
@@ -61,7 +61,7 @@ Slack's supported request shape is a JSON payload containing `text` (optional Bl
 4. Copy the generated workflow webhook URL.
 5. Create the integration using `provider: "TEAMS"` and the same `subscribed_events` field as above.
 
-MeetFlow sends a Microsoft Adaptive Card message envelope to Teams Workflows. Workflow owners should add co-owners so the integration is not orphaned if its creator leaves the organisation.
+RelaeWerks sends a Microsoft Adaptive Card message envelope to Teams Workflows. Workflow owners should add co-owners so the integration is not orphaned if its creator leaves the organisation.
 
 ## API
 

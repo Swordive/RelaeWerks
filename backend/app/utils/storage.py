@@ -135,7 +135,7 @@ class EncryptedLocalStorage(LocalStorage):
         self._cipher: AESGCM | None = None
         if len(encryption_key.strip()) >= 32:
             # Domain-separate audio storage from any Fernet keys used by existing OAuth integrations.
-            key_material = hashlib.sha256(b"MeetFlow audio-storage v1\0" + encryption_key.encode("utf-8")).digest()
+            key_material = hashlib.sha256(b"RelaeWerks audio-storage v1\0" + encryption_key.encode("utf-8")).digest()
             self._cipher = AESGCM(key_material)
 
     @staticmethod
@@ -468,7 +468,7 @@ class EncryptedLocalStorage(LocalStorage):
         import tempfile
 
         suffix = Path(key).suffix or ".audio"
-        with tempfile.TemporaryDirectory(prefix="meetflow-audio-") as directory:
+        with tempfile.TemporaryDirectory(prefix="relaewerks-audio-") as directory:
             path = Path(directory) / f"recording{suffix}"
             self.materialize_to(key, path, require_footer=require_footer)
             yield path
@@ -479,7 +479,7 @@ class EncryptedLocalStorage(LocalStorage):
         import tempfile
 
         suffix = Path(key).suffix or ".audio"
-        with tempfile.TemporaryDirectory(prefix="meetflow-audio-") as directory:
+        with tempfile.TemporaryDirectory(prefix="relaewerks-audio-") as directory:
             path = Path(directory) / f"recording{suffix}"
             await asyncio.to_thread(self.materialize_to, key, path, require_footer=require_footer)
             yield path

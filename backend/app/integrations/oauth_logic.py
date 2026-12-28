@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 import html
 
-from app.utils.branding import MEETFLOW_FAVICON_LINK
+from app.utils.branding import RELAEWERKS_FAVICON_LINK
 from urllib.parse import urlencode
 
 GOOGLE = {
@@ -39,7 +39,7 @@ def needs_refresh(expires_at: dt.datetime | None, now: dt.datetime, skew_seconds
 def error_page(message: str) -> str:
     """What the administrator sees in the browser when connecting a mail account fails (instead of raw JSON)."""
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{MEETFLOW_FAVICON_LINK}<title>Connection failed · MeetFlow</title></head>"
+            f"{RELAEWERKS_FAVICON_LINK}<title>Connection failed · RelaeWerks</title></head>"
             "<body style='font-family:system-ui;margin:3rem'><h2>The mail account was not connected</h2>"
             f"<p>{html.escape(message)}</p><p>Close this window and start again with "
             "<code>POST /admin/integrations/{provider}/connect</code>.</p></body>")
@@ -114,6 +114,6 @@ def extract_login_email(provider: str, info: dict, tenant: str, allowed_domains:
 
 def login_error_page(message: str) -> str:
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{MEETFLOW_FAVICON_LINK}<title>Sign-in failed · MeetFlow</title></head>"
+            f"{RELAEWERKS_FAVICON_LINK}<title>Sign-in failed · RelaeWerks</title></head>"
             "<body style='font-family:system-ui;margin:3rem'><h2>Sign-in did not complete</h2>"
             f"<p>{html.escape(message)}</p><p>Close this window and try again.</p></body>")

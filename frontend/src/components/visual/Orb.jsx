@@ -1,4 +1,4 @@
-// MeetFlow's shared waveform orb. Keep the SVG geometry and native SVG motion
+// RelaeWerks's shared waveform orb. Keep the SVG geometry and native SVG motion
 // in sync with backend/app/services/login_approval_logic.py::_orb_svg.
 const COUNT = 56;
 

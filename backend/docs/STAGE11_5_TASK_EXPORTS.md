@@ -1,6 +1,6 @@
 # Stage 11.5 — Microsoft Planner and Jira task export
 
-MeetFlow can export an individual, confirmed task to one configured Microsoft Planner plan or Jira Cloud project. Export is one-way and manager-triggered. MeetFlow remains the source of truth; later edits in Planner or Jira are not imported into MeetFlow.
+RelaeWerks can export an individual, confirmed task to one configured Microsoft Planner plan or Jira Cloud project. Export is one-way and manager-triggered. RelaeWerks remains the source of truth; later edits in Planner or Jira are not imported into RelaeWerks.
 
 ## Safety and delivery model
 
@@ -9,8 +9,8 @@ MeetFlow can export an individual, confirmed task to one configured Microsoft Pl
 - Only tasks in `ASSIGNED`, `ACKNOWLEDGED`, `IN_PROGRESS`, or `COMPLETED` state can be exported. Unverified, clarification-required, and cancelled tasks are blocked.
 - The export request captures an immutable snapshot of task title, description, priority, deadline, assignment and project references, plus the configured destination/field mappings. Subsequent task or connection edits do not silently redirect or rewrite a queued export.
 - One export record is allowed per `(task, connection)`. Repeated requests return the existing record rather than create another remote item.
-- Jira issues carry a deterministic `meetflow_task_<task-id>` label. A retry searches that label first and reuses an issue created by a previous attempt. Ambiguous create-call outcomes are not automatically retried; a manager must inspect Jira and deliberately request a retry.
-- Planner tasks include a MeetFlow task ID marker in their description. The worker checks matching task titles and details for that marker before creating a new task. If the Graph request times out before the marker is saved, the export is marked failed without automatic retry; verify the destination before manually retrying.
+- Jira issues carry a deterministic `relaewerks_task_<task-id>` label. A retry searches that label first and reuses an issue created by a previous attempt. Ambiguous create-call outcomes are not automatically retried; a manager must inspect Jira and deliberately request a retry.
+- Planner tasks include a RelaeWerks task ID marker in their description. The worker checks matching task titles and details for that marker before creating a new task. If the Graph request times out before the marker is saved, the export is marked failed without automatic retry; verify the destination before manually retrying.
 - API tokens and client secrets are Fernet-encrypted with `TOKEN_ENCRYPTION_KEY`. They are never returned by API responses.
 - External exports are asynchronous through the Celery `email` queue. A delivery record stores status, attempt count, remote ID/key/link and a sanitised error.
 
@@ -19,8 +19,8 @@ MeetFlow can export an individual, confirmed task to one configured Microsoft Pl
 1. Register an application in Microsoft Entra ID for the organisation's tenant.
 2. Add Microsoft Graph **Application** permission `Tasks.ReadWrite.All` and grant tenant admin consent. The Planner create-task API documents this application permission.
 3. Create a client secret for the app and note the tenant ID, client ID and secret.
-4. Choose an existing Planner plan and, optionally, a bucket. MeetFlow creates tasks in that plan; it does not create plans or buckets.
-5. If tasks should be assigned, configure an `assignee_map` from MeetFlow employee UUIDs to Microsoft Entra user object UUIDs. Without a mapping, the Planner task is created unassigned.
+4. Choose an existing Planner plan and, optionally, a bucket. RelaeWerks creates tasks in that plan; it does not create plans or buckets.
+5. If tasks should be assigned, configure an `assignee_map` from RelaeWerks employee UUIDs to Microsoft Entra user object UUIDs. Without a mapping, the Planner task is created unassigned.
 
 Create a connection with `POST /api/v1/task-exports/connections`:
 
@@ -44,7 +44,7 @@ The worker requests an application token from Microsoft identity using the Graph
 1. Use a Jira Cloud site (`https://<site>.atlassian.net`) and an Atlassian service account with permission to browse the project and create issues.
 2. Create an API token for that service account.
 3. Identify the project key and issue type (defaults to `Task`).
-4. Optional: configure `assignee_map` from MeetFlow employee UUIDs to Jira account IDs. Without a mapping, the created issue remains unassigned.
+4. Optional: configure `assignee_map` from RelaeWerks employee UUIDs to Jira account IDs. Without a mapping, the created issue remains unassigned.
 5. Optional: change `priority_map` if the Jira project uses different priority names.
 
 ```json
@@ -61,7 +61,7 @@ The worker requests an application token from Microsoft identity using the Graph
 }
 ```
 
-MeetFlow uses Jira Cloud REST API v3 to create issues. The Jira site URL is restricted to an HTTPS `*.atlassian.net` host; arbitrary hosts and redirects are not followed.
+RelaeWerks uses Jira Cloud REST API v3 to create issues. The Jira site URL is restricted to an HTTPS `*.atlassian.net` host; arbitrary hosts and redirects are not followed.
 
 ## Exporting a task
 
@@ -126,4 +126,4 @@ docker compose logs --tail=200 -f worker
 - Planner task assignments require an explicit employee-to-Entra-user mapping. Jira assignments require an explicit employee-to-accountId mapping.
 - Manager clients should call `/connections/available` to populate the destination selector; administrator configuration endpoints remain restricted to administrators.
 - A timeout during Planner task creation can have an ambiguous remote outcome. The worker does not automatically retry such an attempt; an administrator should inspect the plan before a manual retry.
-- Exported task description and metadata are snapshots. Changes made later in MeetFlow or the external platform are not synchronised.
+- Exported task description and metadata are snapshots. Changes made later in RelaeWerks or the external platform are not synchronised.

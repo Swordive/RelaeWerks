@@ -33,7 +33,7 @@ class CalendarConnection(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
 
 class CalendarEventLink(UUIDPrimaryKeyMixin, TimestampMixin, Base):
-    """One MeetFlow meeting/task deadline mapped to one external calendar event."""
+    """One RelaeWerks meeting/task deadline mapped to one external calendar event."""
 
     __tablename__ = "calendar_event_links"
     __table_args__ = (

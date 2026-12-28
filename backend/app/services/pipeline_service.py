@@ -96,7 +96,7 @@ async def _with_retries(fn: Callable, *args, attempts: int = 3):
 # ---------- preprocessing ----------
 async def _ensure_work_dir(ctx: PipelineContext) -> Path:
     if ctx.work_dir is None:
-        ctx.work_dir = Path(tempfile.mkdtemp(prefix=f"meetflow-{ctx.meeting_id}-"))
+        ctx.work_dir = Path(tempfile.mkdtemp(prefix=f"relaewerks-{ctx.meeting_id}-"))
     ctx.work_dir.mkdir(parents=True, exist_ok=True)
     return ctx.work_dir
 
@@ -382,7 +382,7 @@ async def run_pipeline(
     start_stage: ProcessingStatus, force: bool = False, num_speakers: int | None = None,
 ) -> None:
     ctx = PipelineContext(meeting_id, settings, sessions, force=force, num_speakers=num_speakers)
-    ctx.work_dir = Path(tempfile.mkdtemp(prefix=f"meetflow-{meeting_id}-"))
+    ctx.work_dir = Path(tempfile.mkdtemp(prefix=f"relaewerks-{meeting_id}-"))
     current: ProcessingStatus | None = None
     try:
         async with sessions() as db:

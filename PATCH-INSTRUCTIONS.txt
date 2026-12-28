@@ -1,4 +1,4 @@
-MeetFlow login hand-off + original button position correction
+RelaeWerks login hand-off + original button position correction
 
 This cumulative patch replaces:
   frontend/src/pages/Login.jsx
@@ -20,13 +20,13 @@ Changes:
   prior cumulative login patch.
 
 Install:
-1. Extract this ZIP into the MeetFlow repository root and replace these files.
+1. Extract this ZIP into the RelaeWerks repository root and replace these files.
 2. Restart/rebuild the frontend and restart the backend API.
 3. Test with one browser tab: enter email/password once, approve the email once,
    then wait for the original tab to navigate.
 
 Verification:
-- Source-level consistency checked against the supplied MeetFlow project and
+- Source-level consistency checked against the supplied RelaeWerks project and
   the previously issued login patches.
 - A live end-to-end login test against the user's Redis, database, and mail
   provider has not been run.

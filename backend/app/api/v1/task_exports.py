@@ -61,7 +61,7 @@ async def recent_exports(db: DbSession, limit: Annotated[int, Query(ge=1, le=250
              dependencies=[RequireManager])
 async def export_task(task_id: uuid.UUID, body: TaskExportRequest, request: Request, db: DbSession,
                      settings: AppSettings, user: CurrentUser):
-    """Explicitly export one verified MeetFlow task to one configured Jira or Planner destination."""
+    """Explicitly export one verified RelaeWerks task to one configured Jira or Planner destination."""
     return await task_export_service.request_task_export(db, settings, user, task_id, body.connection_id, _ip(request))
 
 

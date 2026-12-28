@@ -1,7 +1,7 @@
-"""Explicit, one-way MeetFlow -> Google Calendar / Outlook event synchronisation.
+"""Explicit, one-way RelaeWerks -> Google Calendar / Outlook event synchronisation.
 
-MeetFlow remains the source of truth. External events are updated only when a manager
-explicitly requests another sync; provider-side edits never overwrite MeetFlow records.
+RelaeWerks remains the source of truth. External events are updated only when a manager
+explicitly requests another sync; provider-side edits never overwrite RelaeWerks records.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.models.enums import Role, TaskStatus
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
 from app.utils.crypto import decrypt_text, encrypt_text
-from app.utils.branding import MEETFLOW_FAVICON_LINK
+from app.utils.branding import RELAEWERKS_FAVICON_LINK
 
 log = logging.getLogger(__name__)
 STATE_MINUTES = 10
@@ -191,16 +191,16 @@ async def disconnect(db: AsyncSession, user: User, connection_id: uuid.UUID, ip:
 
 def error_page(message: str) -> str:
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{MEETFLOW_FAVICON_LINK}<title>Calendar connection failed · MeetFlow</title></head>"
+            f"{RELAEWERKS_FAVICON_LINK}<title>Calendar connection failed · RelaeWerks</title></head>"
             "<body style='font-family:system-ui;margin:3rem'><h2>Calendar connection failed</h2>"
             f"<p>{html.escape(message)}</p><p>Close this window and start again from the administrator calendar integrations page.</p></body>")
 
 
 def success_page(email: str) -> str:
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{MEETFLOW_FAVICON_LINK}<title>Calendar connected · MeetFlow</title></head>"
+            f"{RELAEWERKS_FAVICON_LINK}<title>Calendar connected · RelaeWerks</title></head>"
             "<body style='font-family:system-ui;margin:3rem'><h2>Calendar connected</h2>"
-            f"<p>{html.escape(email)} is now available for explicit MeetFlow calendar sync.</p>"
+            f"<p>{html.escape(email)} is now available for explicit RelaeWerks calendar sync.</p>"
             "<p>You can close this window.</p></body>")
 
 
@@ -312,13 +312,13 @@ def _parse_provider_datetime(value: str | None, *, all_day: bool = False) -> dt.
 
 
 def _stable_google_event_id(connection_id: uuid.UUID, source_id: uuid.UUID, kind: str) -> str:
-    raw = hashlib.sha256(f"meetflow:{connection_id}:{kind}:{source_id}".encode()).digest()
+    raw = hashlib.sha256(f"relaewerks:{connection_id}:{kind}:{source_id}".encode()).digest()
     # Google event IDs accept lowercase base32hex characters (a-v, 0-9).
     return base64.b32hexencode(raw).decode("ascii").rstrip("=").lower()
 
 
 def _stable_transaction_id(connection_id: uuid.UUID, source_id: uuid.UUID, kind: str) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"meetflow:{connection_id}:{kind}:{source_id}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"relaewerks:{connection_id}:{kind}:{source_id}"))
 
 
 def _overlaps(a_start: dt.datetime, a_end: dt.datetime, b_start: dt.datetime, b_end: dt.datetime) -> bool:
@@ -405,14 +405,14 @@ def _meeting_event_body(connection: CalendarConnection, meeting: Meeting, snapsh
         duration = 3600
     end = start + dt.timedelta(seconds=duration)
     desc = (snapshot.get("description") or "").strip()
-    note = f"Managed by MeetFlow. Meeting ID: {meeting.id}"
+    note = f"Managed by RelaeWerks. Meeting ID: {meeting.id}"
     desc = f"{desc}\n\n{note}" if desc else note
     if connection.provider == "GOOGLE":
         body = {"summary": snapshot["title"], "description": desc,
                 "start": {"dateTime": start.isoformat(), "timeZone": timezone_name},
                 "end": {"dateTime": end.isoformat(), "timeZone": timezone_name},
                 "attendees": [{"email": email} for email in attendees],
-                "extendedProperties": {"private": {"meetflowMeetingId": str(meeting.id)}}}
+                "extendedProperties": {"private": {"relaewerksMeetingId": str(meeting.id)}}}
     else:
         body = {"subject": snapshot["title"], "body": {"contentType": "text", "content": desc},
                 "start": {"dateTime": start.astimezone(dt.UTC).replace(tzinfo=None).isoformat(), "timeZone": "UTC"},
@@ -436,13 +436,13 @@ def _task_event_body(connection: CalendarConnection, task: Task, snapshot: dict,
     due = task.deadline_date
     end_date = due + dt.timedelta(days=1)
     description = snapshot["description"].strip()
-    note = f"Managed by MeetFlow. Task ID: {task.id}"
+    note = f"Managed by RelaeWerks. Task ID: {task.id}"
     description = f"{description}\n\n{note}" if description else note
     if connection.provider == "GOOGLE":
         return {"summary": f"Due: {snapshot['title']}", "description": description,
                 "start": {"date": due.isoformat()}, "end": {"date": end_date.isoformat()},
                 "attendees": [{"email": email} for email in attendees],
-                "extendedProperties": {"private": {"meetflowTaskId": str(task.id)}}}
+                "extendedProperties": {"private": {"relaewerksTaskId": str(task.id)}}}
     return {"subject": f"Due: {snapshot['title']}", "body": {"contentType": "text", "content": description},
             "start": {"dateTime": f"{due.isoformat()}T00:00:00", "timeZone": "UTC"},
             "end": {"dateTime": f"{end_date.isoformat()}T00:00:00", "timeZone": "UTC"},

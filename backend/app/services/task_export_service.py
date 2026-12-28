@@ -1,4 +1,4 @@
-"""One-way, manager-triggered exports of verified MeetFlow tasks to Jira Cloud or Microsoft Planner."""
+"""One-way, manager-triggered exports of verified RelaeWerks tasks to Jira Cloud or Microsoft Planner."""
 import base64
 import datetime as dt
 import ipaddress
@@ -323,7 +323,7 @@ def _jira_auth(config: dict, credentials: dict) -> httpx.BasicAuth:
 
 
 def _jira_label(task_id: str) -> str:
-    return "meetflow_task_" + task_id.replace("-", "").lower()
+    return "relaewerks_task_" + task_id.replace("-", "").lower()
 
 
 def build_jira_issue_payload(snapshot: dict, config: dict) -> dict:
@@ -331,13 +331,13 @@ def build_jira_issue_payload(snapshot: dict, config: dict) -> dict:
         "project": {"key": config["project_key"]},
         "issuetype": {"name": config.get("issue_type") or "Task"},
         "summary": snapshot["title"][:255],
-        "labels": ["meetflow", _jira_label(snapshot["task_id"])],
+        "labels": ["relaewerks", _jira_label(snapshot["task_id"])],
     }
     paragraphs = []
     description = (snapshot.get("description") or "").strip()
     if description:
         paragraphs.append({"type": "paragraph", "content": [{"type": "text", "text": description[:30000]}]})
-    paragraphs.append({"type": "paragraph", "content": [{"type": "text", "text": f"Exported from MeetFlow task {snapshot['task_id']}."}]})
+    paragraphs.append({"type": "paragraph", "content": [{"type": "text", "text": f"Exported from RelaeWerks task {snapshot['task_id']}."}]})
     fields["description"] = {"type": "doc", "version": 1, "content": paragraphs}
     if snapshot.get("deadline_date"):
         fields["duedate"] = snapshot["deadline_date"]
@@ -353,7 +353,7 @@ def build_jira_issue_payload(snapshot: dict, config: dict) -> dict:
 def build_planner_details_description(snapshot: dict) -> str:
     """Build a bounded Planner details body while preserving the source marker for deduplication."""
     detail_text = (snapshot.get("description") or "").strip()[:3800]
-    marker = f"MeetFlow source task ID: {snapshot['task_id']}"
+    marker = f"RelaeWerks source task ID: {snapshot['task_id']}"
     return f"{detail_text}\n\n{marker}" if detail_text else marker
 
 
@@ -628,7 +628,7 @@ async def _planner_find_existing(client: httpx.AsyncClient, token: str, plan_id:
                 description = details.json().get("description") or ""
             except (ValueError, AttributeError):
                 raise TaskExportProviderError("Planner returned invalid task details; no task was created.") from None
-            if f"MeetFlow source task ID: {task_id}" in description:
+            if f"RelaeWerks source task ID: {task_id}" in description:
                 return item["id"]
         next_url = data.get("@odata.nextLink")
         if next_url and not next_url.startswith(GRAPH_ROOT + "/"):
@@ -707,7 +707,7 @@ async def _create_planner_task(config: dict, credentials: dict, snapshot: dict, 
                 raise TaskExportProviderError("Planner task was created but its description could not be updated.")
         except (httpx.HTTPError, ValueError, TaskExportProviderError):
             # A remote task already exists. Report partial success; never retry the create request automatically.
-            warning = "Task created in Planner, but its description/MeetFlow reference could not be saved."
+            warning = "Task created in Planner, but its description/RelaeWerks reference could not be saved."
         return ExternalTaskResult(str(external_id), str(external_id), None, warning)
 
 

@@ -1,4 +1,4 @@
-/* API-backed workflow additions. Keep the core MeetFlow dark / yellow visual system. */
+/* API-backed workflow additions. Keep the core RelaeWerks dark / yellow visual system. */
 .form-panel,
 .manage-panel {
   display: grid;
@@ -194,7 +194,7 @@
 }
 
 
-/* Visual cleanup: native controls and scroll surfaces should follow MeetFlow's dark system. */
+/* Visual cleanup: native controls and scroll surfaces should follow RelaeWerks's dark system. */
 :root {
   color-scheme: dark;
   scrollbar-color: rgba(255, 255, 255, .22) var(--bg);
@@ -266,7 +266,7 @@
 }
 .meeting-detail-grid > div { min-width: 0; }
 
-/* MeetFlow-style searchable multi-person selection, replacing browser-native listboxes. */
+/* RelaeWerks-style searchable multi-person selection, replacing browser-native listboxes. */
 .employee-picker { min-width: 0; gap: var(--sp-2); }
 .employee-picker__heading {
   display: flex;
@@ -372,7 +372,7 @@
   .topbar__user { max-width: 38vw; }
 }
 
-/* MeetFlow identity refinement. The waveform stays anchored in the art panel,
+/* RelaeWerks identity refinement. The waveform stays anchored in the art panel,
    scaling with the viewport without changing its SVG proportions. */
 .login__art .orb {
   width: clamp(260px, 27vw, 520px);

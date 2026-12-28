@@ -40,7 +40,7 @@ if TEST_DATABASE_URL:
         "LOGIN_EMAIL_APPROVAL": "false",
         "ROOMS_ENABLED": "false",
         "REGISTRATION_REQUIRES_DIRECTORY_MATCH": "true",
-        "STORAGE_PATH": tempfile.mkdtemp(prefix="meetflow-test-storage-"),
+        "STORAGE_PATH": tempfile.mkdtemp(prefix="relaewerks-test-storage-"),
         "AUDIO_ENCRYPTION_KEY": "test-only-audio-encryption-key-not-for-production",
         "LOG_LEVEL": "WARNING",
     })

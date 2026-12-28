@@ -1,4 +1,4 @@
-MeetFlow login visual refinement
+RelaeWerks login visual refinement
 
 Files:
 - frontend/src/styles/animations.css

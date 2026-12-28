@@ -2,7 +2,7 @@
 
 ## Behaviour
 
-MeetFlow sends one deterministic morning email per active employee-directory record with a non-empty email address. The email is sent using the configured `MAIL_BACKEND` (the same Gmail, Microsoft Graph or development log mailer used elsewhere). A daily digest is not generated with an LLM: every line is assembled from validated database records.
+RelaeWerks sends one deterministic morning email per active employee-directory record with a non-empty email address. The email is sent using the configured `MAIL_BACKEND` (the same Gmail, Microsoft Graph or development log mailer used elsewhere). A daily digest is not generated with an LLM: every line is assembled from validated database records.
 
 The digest contains:
 
@@ -37,7 +37,7 @@ The log retains recipient, date, status, attempt count, subject, payload snapsho
 - Only active employee-directory records with an email address are recipients; app login is not required.
 - A recipient sees only their own assigned tasks and meetings where they are a participant or organiser.
 - Decisions are restricted to confirmed and independently verified (or manually marked `NOT_REQUIRED`) records from yesterday, and only after the latest MoM version is approved.
-- The digest is a snapshot, not a source of truth. Task and meeting links point back to MeetFlow for current status.
+- The digest is a snapshot, not a source of truth. Task and meeting links point back to RelaeWerks for current status.
 - No LLM call is made, and the digest job never changes tasks, decisions, meeting records or approval states.
 
 ## Verification

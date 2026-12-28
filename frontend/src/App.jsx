@@ -25,7 +25,7 @@ import SearchAsk from "./pages/SearchAsk";
 function Protected({ children }) {
   const { user, booting } = useAuth();
   const location = useLocation();
-  if (booting) return <div className="loading-screen">Loading MeetFlow…</div>;
+  if (booting) return <div className="loading-screen">Loading RelaeWerks…</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
 }

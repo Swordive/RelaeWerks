@@ -81,7 +81,7 @@ class PlannerTaskExportConnectionCreate(_ConnectionName):
     client_secret: SecretStr
     plan_id: str = Field(min_length=1, max_length=200)
     bucket_id: str | None = Field(default=None, max_length=200)
-    assignee_map: dict[str, str] = Field(default_factory=dict, description="Map MeetFlow employee UUIDs to Microsoft Entra user object IDs.")
+    assignee_map: dict[str, str] = Field(default_factory=dict, description="Map RelaeWerks employee UUIDs to Microsoft Entra user object IDs.")
 
     @field_validator("client_secret")
     @classmethod
@@ -118,7 +118,7 @@ def _clean_assignee_map(value: dict[str, str], *, require_uuid_values: bool = Fa
         try:
             key = str(uuid.UUID(employee_id))
         except (ValueError, TypeError):
-            raise ValueError("Every assignee_map key must be a MeetFlow employee UUID.") from None
+            raise ValueError("Every assignee_map key must be a RelaeWerks employee UUID.") from None
         external_id = external_id.strip()
         if not external_id or len(external_id) > 200:
             raise ValueError("Every external assignee ID must contain 1 to 200 characters.")

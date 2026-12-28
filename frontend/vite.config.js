@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
           proxyTimeout: 120_000,
           configure(proxy) {
             proxy.on("error", (error, request) => {
-              console.error(`[MeetFlow API proxy] ${request.method} ${request.url}: ${error.message}`);
+              console.error(`[RelaeWerks API proxy] ${request.method} ${request.url}: ${error.message}`);
             });
           },
         },

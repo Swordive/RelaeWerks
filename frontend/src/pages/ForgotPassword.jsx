@@ -26,7 +26,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthPage title="Reset password." subtitle="Recover access to your MeetFlow account." >
+    <AuthPage title="Reset password." subtitle="Recover access to your RelaeWerks account." >
       {step === 1 && (
         <form className="form-panel" onSubmit={send}>
           <label className="field"><span className="label">Email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>

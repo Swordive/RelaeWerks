@@ -11,6 +11,9 @@ import "./styles/layout.css";
 import "./styles/stage78.css";
 import "./styles/extensions.css";
 import "./styles/polish.css";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/instrument-sans";
+import "./styles/revamp.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

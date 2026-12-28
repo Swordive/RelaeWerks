@@ -1,15 +1,15 @@
 from app.services.login_approval_logic import confirm_page, result_page
 
 
-def test_approval_page_uses_meetflow_visual_language_and_keeps_explicit_post():
+def test_approval_page_uses_relaewerks_visual_language_and_keeps_explicit_post():
     page = confirm_page("/api/v1/auth/login/approve", "safe-token", "http://localhost:3000")
 
-    assert "MeetFlow" in page
+    assert "RelaeWerks" in page
     assert "color-scheme: dark" in page
     assert "#ffd000" in page
     assert 'method="post"' in page
     assert 'name="token" value="safe-token"' in page
-    assert "Return to MeetFlow" in page
+    assert "Return to RelaeWerks" in page
 
 
 def test_approval_page_escapes_tokens_and_action_urls():

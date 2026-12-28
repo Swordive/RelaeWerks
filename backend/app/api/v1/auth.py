@@ -94,8 +94,8 @@ async def login_approve_page(request: Request, token: str, settings: AppSettings
 @router.post("/login/approve", response_class=HTMLResponse, include_in_schema=False, dependencies=[limited])
 async def login_approve(settings: AppSettings, token: Annotated[str, Form()]):
     ok = await auth_service.approve_login(settings, token)
-    page = result_page(True, "Your sign-in has been approved. Return to the MeetFlow tab to finish logging in.", settings.frontend_base_url) if ok else \
-        result_page(False, "This link has expired or was already used. Return to MeetFlow and sign in again to request a new link.", settings.frontend_base_url)
+    page = result_page(True, "Your sign-in has been approved. Return to the RelaeWerks tab to finish logging in.", settings.frontend_base_url) if ok else \
+        result_page(False, "This link has expired or was already used. Return to RelaeWerks and sign in again to request a new link.", settings.frontend_base_url)
     return HTMLResponse(page, status_code=200 if ok else 400, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 

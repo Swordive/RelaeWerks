@@ -19,7 +19,7 @@ NOW = dt.datetime(2026, 12, 2, 4, 30, tzinfo=dt.UTC)  # 10:00 IST
 
 def settings(**overrides):
     values = {"default_timezone": "Asia/Kolkata", "reminder_anchor_hour": 9,
-              "frontend_base_url": "https://meetflow.example.test", "mail_backend": "log"}
+              "frontend_base_url": "https://relaewerks.example.test", "mail_backend": "log"}
     values.update(overrides)
     return Settings(**values)
 

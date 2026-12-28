@@ -191,7 +191,7 @@ async def build_employee_digest(
 def render_daily_digest(payload: dict) -> tuple[str, str, str]:
     """Return subject, plain-text body and HTML body from a frozen digest snapshot."""
     date_label = dt.date.fromisoformat(payload["digest_date"]).strftime("%d %b %Y")
-    subject = f"Your MeetFlow daily digest · {date_label}"
+    subject = f"Your RelaeWerks daily digest · {date_label}"
     sections = [
         ("Overdue tasks", "overdue_tasks"),
         ("Due today", "due_today_tasks"),
@@ -250,8 +250,8 @@ def render_daily_digest(payload: dict) -> tuple[str, str, str]:
     if payload.get("task_count_capped"):
         text_parts.append("\nSome task lists were shortened to the first 25 items per section.")
         html_parts.append("<p>Some task lists were shortened to the first 25 items per section.</p>")
-    text_parts.append("\nThis is a snapshot. Check MeetFlow for the latest task and meeting status.")
-    html_parts.append("<p><small>This is a snapshot. Check MeetFlow for the latest task and meeting status.</small></p>")
+    text_parts.append("\nThis is a snapshot. Check RelaeWerks for the latest task and meeting status.")
+    html_parts.append("<p><small>This is a snapshot. Check RelaeWerks for the latest task and meeting status.</small></p>")
     return subject, "\n".join(text_parts), "<!doctype html><html><body>" + "".join(html_parts) + "</body></html>"
 
 
@@ -353,7 +353,7 @@ async def send_daily_digests(
                 payload = await build_employee_digest(db, employee, local_now.date(), timezone_name, settings)
                 digest_log = await db.get(DailyDigestLog, log_id)
                 digest_log.payload = payload
-                digest_log.subject = f"Your MeetFlow daily digest · {local_now.date().strftime('%d %b %Y')}"
+                digest_log.subject = f"Your RelaeWerks daily digest · {local_now.date().strftime('%d %b %Y')}"
                 await db.commit()
 
             has_content = bool(

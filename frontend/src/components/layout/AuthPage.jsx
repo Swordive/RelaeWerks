@@ -3,7 +3,7 @@ export default function AuthPage({ title, subtitle, children }) {
   return (
     <div className="auth-page">
       <header className="page-head">
-        <span className="label">MEETFLOW ACCOUNT</span>
+        <span className="label">RELAEWERKS ACCOUNT</span>
         <h1 className="display title">{title}</h1>
         {subtitle && <p className="muted">{subtitle}</p>}
       </header>

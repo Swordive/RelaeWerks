@@ -40,7 +40,7 @@ def matching_counter(secret: str, code: str, *, at_time: float | None = None, wi
     return None
 
 
-def provisioning_uri(secret: str, account: str, issuer: str = "MeetFlow") -> str:
+def provisioning_uri(secret: str, account: str, issuer: str = "RelaeWerks") -> str:
     label = quote(f"{issuer}:{account}", safe="")
     params = urlencode({"secret": secret, "issuer": issuer, "algorithm": "SHA1", "digits": 6, "period": 30})
     return f"otpauth://totp/{label}?{params}"

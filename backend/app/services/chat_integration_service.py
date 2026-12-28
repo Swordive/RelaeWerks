@@ -74,16 +74,16 @@ def _slack_escape(value: str) -> str:
 def build_payload(provider: ChatWebhookProvider | str, event_type: str, title: str, body: str | None) -> dict:
     provider = ChatWebhookProvider(provider)
     event_label = event_type.replace("_", " ").title()
-    clean_title = (title or "MeetFlow notification").strip()[:MAX_TEXT_CHARS]
+    clean_title = (title or "RelaeWerks notification").strip()[:MAX_TEXT_CHARS]
     clean_body = (body or "").strip()[:MAX_TEXT_CHARS]
     if provider == ChatWebhookProvider.SLACK:
-        text = f"*MeetFlow · {event_label}*\n{_slack_escape(clean_title)}"
+        text = f"*RelaeWerks · {event_label}*\n{_slack_escape(clean_title)}"
         if clean_body:
             text += f"\n{_slack_escape(clean_body)}"
         return {"text": text[:MAX_TEXT_CHARS * 2]}
 
     card_body = [
-        {"type": "TextBlock", "text": f"MeetFlow · {event_label}", "weight": "Bolder", "size": "Medium", "wrap": True},
+        {"type": "TextBlock", "text": f"RelaeWerks · {event_label}", "weight": "Bolder", "size": "Medium", "wrap": True},
         {"type": "TextBlock", "text": clean_title, "weight": "Bolder", "wrap": True},
     ]
     if clean_body:
@@ -238,7 +238,7 @@ async def test_webhook(db: AsyncSession, settings: Settings, user, webhook_id: u
         raise ServiceError(404, "Active chat integration not found.")
     try:
         url = decrypt_text(settings, row.encrypted_webhook_url)
-        await post_webhook(row.provider, url, "SYSTEM", "MeetFlow integration test", "This test confirms that the channel can receive MeetFlow notifications.")
+        await post_webhook(row.provider, url, "SYSTEM", "RelaeWerks integration test", "This test confirms that the channel can receive RelaeWerks notifications.")
     except ValueError as exc:
         raise ServiceError(503, "The stored webhook secret could not be decrypted. Rotate the webhook URL.") from None
     except RuntimeError as exc:

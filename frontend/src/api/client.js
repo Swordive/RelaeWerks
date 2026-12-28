@@ -88,7 +88,7 @@ export async function api(path, { method = "GET", body, params, auth = true, sig
     try { return await send(); }
     catch (error) {
       if (error?.name === "AbortError") throw new ApiError(0, "The request was interrupted. Please try again.");
-      throw new ApiError(0, "The connection to MeetFlow was interrupted. Check that the backend is reachable, then retry.");
+      throw new ApiError(0, "The connection to RelaeWerks was interrupted. Check that the backend is reachable, then retry.");
     }
   };
 
@@ -97,7 +97,7 @@ export async function api(path, { method = "GET", body, params, auth = true, sig
     const refreshed = await refreshTokens();
     if (refreshed === true) response = await sendSafely();
     else if (refreshed === "unavailable") {
-      throw new ApiError(0, "MeetFlow temporarily lost its connection while refreshing your session. Your saved session has been kept; retry when the backend is reachable.");
+      throw new ApiError(0, "RelaeWerks temporarily lost its connection while refreshing your session. Your saved session has been kept; retry when the backend is reachable.");
     }
   }
 
@@ -116,7 +116,7 @@ export async function downloadFile(path, filename) {
       headers: current?.access_token ? { Authorization: `Bearer ${current.access_token}` } : {},
     });
   } catch {
-    throw new ApiError(0, "The connection to MeetFlow was interrupted. Try the download again.");
+    throw new ApiError(0, "The connection to RelaeWerks was interrupted. Try the download again.");
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null);

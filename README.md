@@ -1,6 +1,6 @@
-# MeetFlow
+# RelaeWerks
 
-**From conversation to execution.** MeetFlow turns a meeting into documentation and tracked work. A meeting is recorded, uploaded or hosted live, transcribed, split by speaker, matched to employees, analysed and summarised into Minutes of Meeting (MoM). Its action items become tasks that are emailed to the right people, acknowledged, reminded, escalated and optionally exported to Jira, Planner, Slack, Teams and calendars.
+**From conversation to execution.** RelaeWerks turns a meeting into documentation and tracked work. A meeting is recorded, uploaded or hosted live, transcribed, split by speaker, matched to employees, analysed and summarised into Minutes of Meeting (MoM). Its action items become tasks that are emailed to the right people, acknowledged, reminded, escalated and optionally exported to Jira, Planner, Slack, Teams and calendars.
 
 > **Design principle: the LLM extracts, the backend decides.** Raw model output never creates a task, assigns a person or sends an email. Every claim must cite transcript evidence, is checked a second time by an independent verifier, is validated in code against the employee directory, and can only be *downgraded* by later checks, never upgraded.
 
@@ -11,7 +11,7 @@ Status as of 6 December 2026: **full stack implemented**. The FastAPI backend (S
 ## Table of contents
 
 1. [The problem](#the-problem)
-2. [What MeetFlow does](#what-meetflow-does)
+2. [What RelaeWerks does](#what-RelaeWerks-does)
 3. [How it works](#how-it-works)
 4. [Architecture](#architecture)
 5. [Technology](#technology)
@@ -53,13 +53,13 @@ Meetings produce decisions and commitments, and most of them are lost. Someone s
 
 Naive AI note-takers make this worse in one specific way: they present confident, fluent output that may contain invented owners, invented deadlines or decisions nobody made, and they act on it. For anything that sends email to real people and assigns work, a plausible-sounding hallucination is not acceptable.
 
-MeetFlow's goal is a meeting assistant that is **useful because it is conservative**: it only acts on what the transcript demonstrably supports, and it hands everything else to a human with the evidence attached.
+RelaeWerks's goal is a meeting assistant that is **useful because it is conservative**: it only acts on what the transcript demonstrably supports, and it hands everything else to a human with the evidence attached.
 
-## What MeetFlow does
+## What RelaeWerks does
 
 | Capability | Summary |
 | --- | --- |
-| **Capture** | Upload a recording, record from the browser microphone over a WebSocket, upload one file per speaker, or host the meeting in MeetFlow's own LiveKit rooms (video, chat, captions, breakouts). |
+| **Capture** | Upload a recording, record from the browser microphone over a WebSocket, upload one file per speaker, or host the meeting in RelaeWerks's own LiveKit rooms (video, chat, captions, breakouts). |
 | **Transcription** | faster-whisper (local/GPU), OpenAI-compatible Whisper, Google Gemini, or a mock for demos. Hindi–English code-switching and company vocabulary are supported. |
 | **Speaker identity** | pyannote diarization, then matching by self-introduction, consented voice profiles, or known per-speaker tracks. Names are never guessed. |
 | **Analysis** | Evidence-cited extraction of decisions (six kinds), action items, open questions and topics, with chunking for long meetings. |
@@ -141,12 +141,12 @@ MeetFlow's goal is a meeting assistant that is **useful because it is conservati
 ## Repository layout
 
 ```
-MeetFlow/
+RelaeWerks/
 ├── README.md                    this file
 ├── LICENSE                      MIT
 ├── render.yaml                  Render blueprint (API, Postgres, Redis, static site)
-├── start-meetflow.cmd           Windows: start backend + frontend + dev tunnel
-├── stop-meetflow.cmd            Windows: stop all of the above
+├── start-RelaeWerks.cmd           Windows: start backend + frontend + dev tunnel
+├── stop-RelaeWerks.cmd            Windows: stop all of the above
 ├── backend/
 │   ├── app/
 │   │   ├── api/v1/              HTTP routers (~180 routes)
@@ -471,7 +471,7 @@ Task-assignment emails are a separate workflow and are not delayed by MoM approv
 
 ## Native meeting rooms
 
-MeetFlow can host its own meetings: **LiveKit** carries audio and video; the backend is the control plane (access, recording notice, host controls, recording, hand-off to the pipeline).
+RelaeWerks can host its own meetings: **LiveKit** carries audio and video; the backend is the control plane (access, recording notice, host controls, recording, hand-off to the pipeline).
 
 Capabilities: join tokens, guest invite links, recording notice with stored acceptance times, lock, mute, remove, co-hosts, waiting room, chat (including private messages), live captions, breakout rooms, attendance reports and CSV, chat export, instant meetings and a health check. When a room ends, the per-microphone captures are mixed into one recording and handed to the normal pipeline.
 
@@ -496,7 +496,7 @@ Direct browser-microphone recording on a meeting page uses the live-audio WebSoc
 | --- | --- | --- |
 | **Gmail / Microsoft Graph mail** | Out | One connected sending account; encrypted tokens refreshed under a row lock; revoked authorisation deactivates the connection |
 | **Slack and Microsoft Teams** | Out | Incoming webhooks (Teams via Workflows, not retired Office 365 connectors). URLs encrypted, never returned, HTTPS only, host validated, no redirects, transactional outbox with backoff. Admin-only; only explicitly chosen event types |
-| **Jira Cloud and Microsoft Planner** | Out, one-way | Manager-triggered export of confirmed tasks only. Immutable snapshot, one export per (task, connection), Jira label `meetflow_task_<id>` for safe retries. Planner needs `Tasks.ReadWrite.All` application permission and an `assignee_map`. Ambiguous create outcomes are not auto-retried |
+| **Jira Cloud and Microsoft Planner** | Out, one-way | Manager-triggered export of confirmed tasks only. Immutable snapshot, one export per (task, connection), Jira label `RelaeWerks_task_<id>` for safe retries. Planner needs `Tasks.ReadWrite.All` application permission and an `assignee_map`. Ambiguous create outcomes are not auto-retried |
 | **Google and Outlook Calendar** | Out, one-way | Manager-triggered, synchronous. Meeting events invite participants; task deadlines become all-day events. Conflicts checked on the connected account's primary calendar only, with an `allow_conflicts` override. Separate grant from mail |
 | **LiveKit** | Two-way | Rooms, egress recording, webhooks, captions |
 
@@ -636,7 +636,7 @@ Secrets (`JWT_SECRET_KEY`, `AUDIO_ENCRYPTION_KEY` are generated; `TOKEN_ENCRYPTI
 
 ### Windows convenience scripts
 
-`start-meetflow.cmd` waits for Docker, starts the backend with the `rooms` profile, builds and serves the front end, and starts a Microsoft dev tunnel named `meetflow` for sharing; `stop-meetflow.cmd` reverses it. Place them in the folder containing `backend` and `frontend`, and adjust the printed share URL to your own tunnel.
+`start-RelaeWerks.cmd` waits for Docker, starts the backend with the `rooms` profile, builds and serves the front end, and starts a Microsoft dev tunnel named `RelaeWerks` for sharing; `stop-RelaeWerks.cmd` reverses it. Place them in the folder containing `backend` and `frontend`, and adjust the printed share URL to your own tunnel.
 
 ---
 

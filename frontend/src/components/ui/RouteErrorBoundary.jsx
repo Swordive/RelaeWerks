@@ -13,7 +13,7 @@ export default class RouteErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error("MeetFlow page rendering failed:", error, info);
+    console.error("RelaeWerks page rendering failed:", error, info);
   }
 
   componentDidUpdate(previousProps) {
@@ -29,7 +29,7 @@ export default class RouteErrorBoundary extends Component {
           <div className="page-heading">
             <span className="label">PAGE COULD NOT LOAD</span>
             <h1 className="display title">This screen hit a problem.</h1>
-            <p className="muted">Your MeetFlow session is still open. Reload this screen or return to your meetings.</p>
+            <p className="muted">Your RelaeWerks session is still open. Reload this screen or return to your meetings.</p>
           </div>
           <details className="route-error__details">
             <summary>Technical detail</summary>

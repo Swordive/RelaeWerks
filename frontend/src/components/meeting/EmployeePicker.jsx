@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-/** Searchable, keyboard-accessible employee selector styled with MeetFlow's dark UI. */
+/** Searchable, keyboard-accessible employee selector styled with RelaeWerks's dark UI. */
 export default function EmployeePicker({
   employees = [],
   value = [],

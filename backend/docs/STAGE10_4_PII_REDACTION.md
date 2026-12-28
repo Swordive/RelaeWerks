@@ -2,7 +2,7 @@
 
 ## Behaviour
 
-MeetFlow applies deterministic redaction to common structured identifiers before transcript text is presented or sent to analysis providers. Each transcript segment now stores:
+RelaeWerks applies deterministic redaction to common structured identifiers before transcript text is presented or sent to analysis providers. Each transcript segment now stores:
 
 - `original_text`: immutable raw ASR output.
 - `corrected_text`: optional immutable-history correction value.

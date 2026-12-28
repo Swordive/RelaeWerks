@@ -22,7 +22,7 @@ export default function Register() {
   }
 
   return (
-    <AuthPage title="Create account." subtitle="Set up your MeetFlow workspace account." >
+    <AuthPage title="Create account." subtitle="Set up your RelaeWerks workspace account." >
       <form className="form-panel" onSubmit={submit}>
         <label className="field"><span className="label">Work email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label className="field"><span className="label">Password</span><input type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>

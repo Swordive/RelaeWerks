@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Application
-    app_name: str = "MeetFlow"
+    app_name: str = "RelaeWerks"
     app_env: str = "development"
     debug: bool = False
     secret_key: str = ""

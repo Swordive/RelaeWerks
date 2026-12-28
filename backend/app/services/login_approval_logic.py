@@ -2,7 +2,7 @@
 import html
 import math
 
-from app.utils.branding import MEETFLOW_FAVICON_LINK
+from app.utils.branding import RELAEWERKS_FAVICON_LINK
 
 
 def approval_email(app_name: str, link: str, ttl_minutes: int, ip: str | None, device: str | None) -> tuple[str, str]:
@@ -82,7 +82,7 @@ def _orb_svg() -> str:
 
 
 def _page(title: str, content: str) -> str:
-    """Render a small standalone page using MeetFlow's dark/yellow design system."""
+    """Render a small standalone page using RelaeWerks's dark/yellow design system."""
     title = html.escape(title)
     return f"""<!doctype html>
 <html lang="en">
@@ -91,8 +91,8 @@ def _page(title: str, content: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0a0b">
-  <title>{title} · MeetFlow</title>
-  {MEETFLOW_FAVICON_LINK}
+  <title>{title} · RelaeWerks</title>
+  {RELAEWERKS_FAVICON_LINK}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -155,8 +155,8 @@ def _page(title: str, content: str) -> str:
 </head>
 <body>
   <main class="frame">
-    <section class="art" aria-label="MeetFlow">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>MeetFlow</span></div>
+    <section class="art" aria-label="RelaeWerks">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>RelaeWerks</span></div>
       {_orb_svg()}
       <div class="art-copy"><h2>From talk<br>to done.</h2><p>Meetings / decisions / follow-through</p></div>
     </section>
@@ -174,13 +174,13 @@ def confirm_page(action_url: str, token: str, app_url: str | None = None) -> str
     safe_token = html.escape(token, quote=True)
     return_url = f"{app_url.rstrip('/')}/login" if app_url else None
     return_link = (
-        f'<a class="return-link" href="{html.escape(return_url, quote=True)}">Return to MeetFlow</a>'
+        f'<a class="return-link" href="{html.escape(return_url, quote=True)}">Return to RelaeWerks</a>'
         if return_url else ""
     )
     content = (
         '<p class="eyebrow">Account security</p>'
         '<h1>Approve this sign-in?</h1>'
-        '<p class="copy">A sign-in request is waiting for your approval. Only continue if you just entered your password in MeetFlow.</p>'
+        '<p class="copy">A sign-in request is waiting for your approval. Only continue if you just entered your password in RelaeWerks.</p>'
         '<div class="status"><span class="status-dot" aria-hidden="true"></span>Approval required</div>'
         f'<form method="post" action="{safe_action}">'
         f'<input type="hidden" name="token" value="{safe_token}">'
@@ -197,7 +197,7 @@ def result_page(ok: bool, message: str, app_url: str | None = None) -> str:
     safe_message = html.escape(message)
     return_url = f"{app_url.rstrip('/')}/login" if app_url else None
     return_link = (
-        f'<a class="return-link" href="{html.escape(return_url, quote=True)}">Return to MeetFlow</a>'
+        f'<a class="return-link" href="{html.escape(return_url, quote=True)}">Return to RelaeWerks</a>'
         if return_url else ""
     )
     status_text = "Approval complete" if ok else "Approval link unavailable"
@@ -207,6 +207,6 @@ def result_page(ok: bool, message: str, app_url: str | None = None) -> str:
         f'<p class="copy">{safe_message}</p>'
         f'<div class="status {"success" if ok else "error"}"><span class="status-dot" aria-hidden="true"></span>{status_text}</div>'
         f'{return_link}'
-        '<p class="fine-print">You can safely close this tab after returning to MeetFlow.</p>'
+        '<p class="fine-print">You can safely close this tab after returning to RelaeWerks.</p>'
     )
     return _page(title, content)

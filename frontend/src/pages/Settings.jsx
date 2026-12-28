@@ -22,7 +22,7 @@ function PersonalSettings({ user }) {
   const [busy, setBusy] = useState(false);
   async function exportAccount() {
     setBusy(true); setError(""); setMessage("");
-    try { await downloadFile("/auth/account/export", "meetflow-account-export.json"); setMessage("Account export prepared."); }
+    try { await downloadFile("/auth/account/export", "relaewerks-account-export.json"); setMessage("Account export prepared."); }
     catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }

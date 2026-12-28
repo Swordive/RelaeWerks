@@ -26,7 +26,7 @@ def stamp(iso: str | None) -> str:
 
 
 def build(run: dict | None, acc: dict | None, ver: dict | None) -> str:
-    out = [f"# MeetFlow: demo and measured accuracy report", "",
+    out = [f"# RelaeWerks: demo and measured accuracy report", "",
            f"Generated {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}. Every figure below was produced by a run; "
            "the source and date of each is named next to it.", ""]
 

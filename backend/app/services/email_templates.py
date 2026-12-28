@@ -85,7 +85,7 @@ def build_assignment_email(d: AssignmentEmail) -> tuple[str, str, str]:
         text += [f"Acknowledge receipt with one click: {d.ack_url}", f"Or open your task dashboard: {d.dashboard_url}"]
     else:
         text += [f"Please acknowledge receipt through your task dashboard: {d.dashboard_url}"]
-    text += ["", "Regards,", d.organisation or "MeetFlow"]
+    text += ["", "Regards,", d.organisation or "RelaeWerks"]
     return subject, "\n".join(text), _wrap(subject, rows, intro, d.dashboard_url, d.excerpt, d.ack_url)
 
 
@@ -117,7 +117,7 @@ def build_task_escalation_email(d: TaskEscalationEmail) -> tuple[str, str, str]:
     """Build a manager/administrator escalation message from validated task fields."""
     subject = f"Task escalation: {d.task_title}"
     intro = (
-        f"Hello {_first_name(d.recipient_name)}, MeetFlow is escalating a task assigned to "
+        f"Hello {_first_name(d.recipient_name)}, RelaeWerks is escalating a task assigned to "
         f"{d.assignee_name}. {d.escalation_reason}"
     )
     rows = [
@@ -130,6 +130,6 @@ def build_task_escalation_email(d: TaskEscalationEmail) -> tuple[str, str, str]:
         ("Recipient role", d.recipient_role.replace("_", " ").title()),
     ]
     text = [intro, "", *[f"{key}: {value}" for key, value in rows], "",
-            f"Review this task in MeetFlow: {d.dashboard_url}", "",
+            f"Review this task in RelaeWerks: {d.dashboard_url}", "",
             "This is an automated escalation. Completing or cancelling the task stops later stages; changing its assignment or deadline recalculates the applicable escalation cycle."]
     return subject, "\n".join(text), _wrap(subject, rows, intro, d.dashboard_url)

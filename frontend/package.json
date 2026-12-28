@@ -1,5 +1,5 @@
 {
-  "name": "meetflow-frontend",
+  "name": "relaewerks-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,11 +9,14 @@
     "preview": "vite preview --port 3000"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.1.0",
+    "@fontsource-variable/instrument-sans": "^5.1.0",
     "livekit-client": "^2.5.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

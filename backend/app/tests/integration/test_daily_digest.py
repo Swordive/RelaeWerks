@@ -42,7 +42,7 @@ def digest_settings(**overrides) -> Settings:
         "daily_digest_enabled": True,
         "daily_digest_send_hour": 9,
         "daily_digest_max_attempts": 3,
-        "frontend_base_url": "https://meetflow.example.test",
+        "frontend_base_url": "https://relaewerks.example.test",
         "mail_backend": "log",
     }
     values.update(overrides)

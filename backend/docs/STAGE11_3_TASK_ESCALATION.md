@@ -2,7 +2,7 @@
 
 ## Behaviour
 
-MeetFlow checks active assigned tasks every 15 minutes and escalates two conditions. The job is deterministic: it does not use an LLM and never changes a task, its deadline, assignee or status.
+RelaeWerks checks active assigned tasks every 15 minutes and escalates two conditions. The job is deterministic: it does not use an LLM and never changes a task, its deadline, assignee or status.
 
 ### Unacknowledged tasks
 
@@ -21,7 +21,7 @@ Reassignment starts a new escalation cycle. Editing a deadline starts a new over
 
 ## Delivery and idempotency
 
-Each `(task, assignment/deadline cycle, escalation stage, recipient)` has a unique row in `task_escalation_logs`. The row is claimed before sending. Successful sends are not intentionally repeated; failed deliveries can retry after a 30-minute backoff, up to the organisation's configured total-attempt limit. A claim left pending by a crashed worker can be reclaimed after 30 minutes. E-mail uses the configured `MAIL_BACKEND`; recipients linked to MeetFlow accounts also receive an in-app `TASK_ESCALATED` notification.
+Each `(task, assignment/deadline cycle, escalation stage, recipient)` has a unique row in `task_escalation_logs`. The row is claimed before sending. Successful sends are not intentionally repeated; failed deliveries can retry after a 30-minute backoff, up to the organisation's configured total-attempt limit. A claim left pending by a crashed worker can be reclaimed after 30 minutes. E-mail uses the configured `MAIL_BACKEND`; recipients linked to RelaeWerks accounts also receive an in-app `TASK_ESCALATED` notification.
 
 The existing `GET /tasks/{task_id}/history` response now includes an `escalations` array containing the stage, recipient name/role, delivery status, attempts and timestamps. It uses the same task visibility rules as task history; raw recipient e-mail addresses and transport errors are not exposed.
 

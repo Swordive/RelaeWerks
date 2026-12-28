@@ -1,12 +1,12 @@
-# MeetFlow frontend
+# RelaeWerks frontend
 
-MeetFlow's frontend is a React 18 + Vite single-page application. It talks to the FastAPI backend through `/api/v1` and uses the backend's bearer-token/session endpoints. The interface keeps the existing MeetFlow design system: Inter for all UI text (headings use heavier weight and tighter spacing), JetBrains Mono metadata, a near-black surface palette and the yellow accent.
+RelaeWerks's frontend is a React 18 + Vite single-page application. It talks to the FastAPI backend through `/api/v1` and uses the backend's bearer-token/session endpoints. The interface keeps the existing RelaeWerks design system: Inter for all UI text (headings use heavier weight and tighter spacing), JetBrains Mono metadata, a near-black surface palette and the yellow accent.
 
 ## Requirements
 
 - Node.js 18 or newer (Node 20 LTS is a good default).
 - npm (included with Node.js).
-- The MeetFlow FastAPI backend running locally for authenticated data and live-room features.
+- The RelaeWerks FastAPI backend running locally for authenticated data and live-room features.
 
 ## Initialise and run locally
 
@@ -51,7 +51,7 @@ MeetFlow's frontend is a React 18 + Vite single-page application. It talks to th
    npm run dev
    ```
 
-6. Open **http://localhost:3000** and sign in with an existing registered and verified MeetFlow account.
+6. Open **http://localhost:3000** and sign in with an existing registered and verified RelaeWerks account.
 
 The Vite development server proxies `/api` to `VITE_API_PROXY` (default `http://localhost:8001`). When the API is running on another address, update `VITE_API_PROXY` in `frontend/.env`, then restart Vite. Do not add `/api/v1` to `VITE_API_PROXY`; the frontend API client adds that prefix itself. For native LiveKit rooms, set `ROOMS_ENABLED=true` in `backend/.env` and start the optional services from `backend/` with `docker compose --profile rooms up -d --build`. Direct browser-microphone recording on a meeting detail page uses the backend live-audio WebSocket and does not require the LiveKit profile.
 
@@ -87,7 +87,7 @@ The management area provides UI for the integration routes the backend exposes:
 
 - Mail: Gmail/Microsoft OAuth connection status and test email.
 - Chat notifications: Slack and Microsoft Teams webhook destinations, event subscriptions, tests and delivery history.
-- Calendars: Google and Microsoft connection status, meeting-event sync and task-deadline sync. Sync is one-way from MeetFlow; external calendar edits are not imported. Managers can copy a calendar connection ID from **Manage → Integrations → Calendars**.
+- Calendars: Google and Microsoft connection status, meeting-event sync and task-deadline sync. Sync is one-way from RelaeWerks; external calendar edits are not imported. Managers can copy a calendar connection ID from **Manage → Integrations → Calendars**.
 - Task destinations: Jira Cloud and Microsoft Planner connection setup, test, enable/disable, task export and retry/history.
 
 Provider credentials, OAuth client configuration, LiveKit settings, mail delivery configuration and encryption secrets remain backend environment settings. In particular, configure the backend's `TOKEN_ENCRYPTION_KEY` before storing integration credentials. The daily digest is controlled by backend environment settings (`DAILY_DIGEST_ENABLED` and `DAILY_DIGEST_SEND_HOUR`); the backend does not expose a frontend settings endpoint for changing its scheduler.

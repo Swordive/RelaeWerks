@@ -1,6 +1,6 @@
 # Stage 10.3: Encrypted audio storage
 
-MeetFlow now encrypts application-managed audio files at rest with authenticated AES-256-GCM encryption, written and read in 1 MiB frames so large recordings are not loaded into memory as one object. A final authenticated footer verifies the complete byte count, frame count and plaintext SHA-256 digest. The logical storage key saved in PostgreSQL does not change; encrypted files are stored as `<logical-key>.enc`.
+RelaeWerks now encrypts application-managed audio files at rest with authenticated AES-256-GCM encryption, written and read in 1 MiB frames so large recordings are not loaded into memory as one object. A final authenticated footer verifies the complete byte count, frame count and plaintext SHA-256 digest. The logical storage key saved in PostgreSQL does not change; encrypted files are stored as `<logical-key>.enc`.
 
 ## Protected media
 

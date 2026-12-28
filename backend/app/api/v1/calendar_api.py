@@ -20,7 +20,7 @@ async def sync_meeting_to_calendar(
     meeting_id: uuid.UUID, body: CalendarSyncRequest, request: Request, db: DbSession,
     settings: AppSettings, user: CurrentUser,
 ):
-    """Create/update one calendar event from a MeetFlow meeting. Conflicts are reported before publishing."""
+    """Create/update one calendar event from a RelaeWerks meeting. Conflicts are reported before publishing."""
     meeting = await meeting_service.get_managed_meeting(db, user, meeting_id)
     return await calendar_service.sync_meeting(
         db, settings, user, meeting, body.connection_id, body.allow_conflicts, _ip(request)
@@ -55,7 +55,7 @@ async def task_calendar_syncs(task_id: uuid.UUID, db: DbSession, user: CurrentUs
 
 @router.delete("/syncs/{link_id}", status_code=204)
 async def cancel_calendar_sync(link_id: uuid.UUID, request: Request, db: DbSession, settings: AppSettings, user: CurrentUser):
-    """Remove the linked event from the external calendar without deleting the MeetFlow source record."""
+    """Remove the linked event from the external calendar without deleting the RelaeWerks source record."""
     link = await calendar_service.get_link(db, link_id)
     if link.meeting_id:
         await meeting_service.get_managed_meeting(db, user, link.meeting_id)

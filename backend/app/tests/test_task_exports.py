@@ -57,9 +57,9 @@ def test_jira_payload_maps_fields_and_uses_stable_source_label():
     assert fields["duedate"] == "2026-12-15"
     assert fields["priority"] == {"name": "High"}
     assert fields["assignee"] == {"accountId": "jira-account-123"}
-    assert f"meetflow_task_{snapshot['task_id'].replace('-', '')}" in fields["labels"]
+    assert f"relaewerks_task_{snapshot['task_id'].replace('-', '')}" in fields["labels"]
     assert fields["description"]["type"] == "doc"
-    assert "MeetFlow task" in fields["description"]["content"][-1]["content"][0]["text"]
+    assert "RelaeWerks task" in fields["description"]["content"][-1]["content"][0]["text"]
 
 
 def test_planner_payload_maps_due_date_priority_bucket_and_assignee():
@@ -138,7 +138,7 @@ async def test_planner_export_creates_task_and_records_source_reference():
             return httpx.Response(200, headers={"ETag": 'W/"details-v1"'}, json={"description": ""})
         if request.method == "PATCH" and request.url.path.endswith("/details"):
             payload = __import__("json").loads(request.read())
-            assert "MeetFlow source task ID" in payload["description"]
+            assert "RelaeWerks source task ID" in payload["description"]
             assert request.headers["If-Match"] == 'W/"details-v1"'
             return httpx.Response(204)
         return httpx.Response(404)
@@ -222,7 +222,7 @@ async def test_planner_export_reuses_existing_task_by_source_marker():
         if request.method == "GET" and request.url.path.endswith("/tasks"):
             return httpx.Response(200, json={"value": [{"id": "already-there", "title": _snapshot()["title"]}]})
         if request.method == "GET" and request.url.path.endswith("/details"):
-            return httpx.Response(200, json={"description": f"MeetFlow source task ID: {task_id}"})
+            return httpx.Response(200, json={"description": f"RelaeWerks source task ID: {task_id}"})
         return httpx.Response(500)
 
     result = await export_to_provider(
@@ -238,7 +238,7 @@ async def test_planner_export_reuses_existing_task_by_source_marker():
 def test_planner_description_is_bounded_but_keeps_idempotency_marker():
     snapshot = {**_snapshot(), "description": "x" * 9000}
     description = build_planner_details_description(snapshot)
-    marker = f"MeetFlow source task ID: {snapshot['task_id']}"
+    marker = f"RelaeWerks source task ID: {snapshot['task_id']}"
     assert description.endswith(marker)
     assert len(description) < 4000
 

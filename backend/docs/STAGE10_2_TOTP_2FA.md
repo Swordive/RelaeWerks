@@ -1,6 +1,6 @@
 # Stage 10.2: TOTP two-factor authentication
 
-MeetFlow supports authenticator-app TOTP for password and Google/Microsoft sign-ins. Codes use RFC 6238 (SHA-1, six digits, 30-second period, one adjacent time-step of clock tolerance). A successfully used TOTP time-step cannot be replayed.
+RelaeWerks supports authenticator-app TOTP for password and Google/Microsoft sign-ins. Codes use RFC 6238 (SHA-1, six digits, 30-second period, one adjacent time-step of clock tolerance). A successfully used TOTP time-step cannot be replayed.
 
 ## Required configuration
 

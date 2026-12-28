@@ -167,7 +167,7 @@ export default function IntegrationsPanel() {
       <div className="list-head"><p className="muted">Connect a primary calendar account. Managers can then explicitly sync meeting events and task deadlines.</p></div>
       <div className="action-row"><button className="small-action" onClick={() => connectCalendar("GOOGLE")} disabled={!!busy}>Connect Google Calendar</button><button className="small-action" onClick={() => connectCalendar("MICROSOFT")} disabled={!!busy}>Connect Outlook Calendar</button></div>
       <div className="rows">{calendar.map((c) => <div className="data-row" key={c.id}><div><strong>{c.provider} · {c.account_email}</strong><p className="muted">{c.is_active ? "Active" : "Disconnected"} · Calendar: {c.calendar_id}</p><small>{c.scopes || "Scopes not reported"}</small><small className="mono connection-id">Connection ID · {c.id}</small></div><div className="row-actions"><button className="text-button" onClick={() => copyConnectionId(c.id)}>Copy ID</button><button className="small-action" disabled={!c.is_active || !!busy} onClick={() => disconnectCalendar(c)}>Disconnect</button></div></div>)}{calendar.length === 0 && <p className="empty">No calendar accounts are connected.</p>}</div>
-      <p className="muted">Calendar sync is one-way from MeetFlow. External edits are not imported. A conflict is reported before publishing; a manager can explicitly retry after reviewing the busy windows.</p>
+      <p className="muted">Calendar sync is one-way from RelaeWerks. External edits are not imported. A conflict is reported before publishing; a manager can explicitly retry after reviewing the busy windows.</p>
     </>}
 
     {tab === "exports" && <>

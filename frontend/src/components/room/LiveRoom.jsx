@@ -5,7 +5,7 @@ function connectionMessage(error, url) {
   let host = "the configured LiveKit address";
   try { host = new URL(url).host; } catch { /* retain generic label */ }
   if (/engine not connected|publishing rejected|timeout/i.test(message)) {
-    return `MeetFlow could not finish connecting to LiveKit at ${host}. Check that the LiveKit container is running and that LIVEKIT_URL is reachable from this browser. Your room was not fully connected.`;
+    return `RelaeWerks could not finish connecting to LiveKit at ${host}. Check that the LiveKit container is running and that LIVEKIT_URL is reachable from this browser. Your room was not fully connected.`;
   }
   if (/WebSocket|network|failed to fetch|connection/i.test(message)) {
     return `The browser could not reach LiveKit at ${host}. Check the LiveKit service and its published ports (7880, 7881 and 7882/UDP).`;
@@ -22,7 +22,7 @@ function mediaMessage(error, device) {
     return `No available ${device} was found. Connect one and try again.`;
   }
   if (/engine not connected|publishing rejected|timeout/i.test(message)) {
-    return `The room connection was not ready when MeetFlow tried to publish your ${device}. Check LiveKit connectivity, then retry.`;
+    return `The room connection was not ready when RelaeWerks tried to publish your ${device}. Check LiveKit connectivity, then retry.`;
   }
   return `Could not enable ${device}: ${message}`;
 }
