@@ -5,14 +5,14 @@ from dataclasses import dataclass
 SEVERITY_LABEL = {3: "urgent", 2: "important", 1: "routine"}
 
 ACTIONS = {
-    "meeting_failed": "Open the meeting, fix the cause and call /process again to resume.",
-    "email_failing": "Check the assignee's address in the directory, then call send-assignment to retry.",
+    "meeting_failed": "Open the meeting, fix the cause and run processing again.",
+    "email_failing": "Check the assignee's email address in the directory, then send the assignment again.",
     "task_overdue": "Ask the assignee for an update, move the deadline or reassign.",
-    "task_needs_clarification": "Settle who or when with POST /tasks/{id}/resolve.",
-    "task_waiting_to_send": "Approve it with send-assignment or cancel it.",
+    "task_needs_clarification": "Open the task and confirm who owns it and when it is due.",
+    "task_waiting_to_send": "Open the task and send the assignment, or cancel it.",
     "task_unacknowledged": "Remind the assignee, or reassign if they are unavailable.",
-    "speakers_unconfirmed": "Map the unidentified speakers with PATCH /meetings/{id}/speakers.",
-    "action_without_owner": "Decide who owns it and create the task with POST /tasks, or ignore it if it was not a real action.",
+    "speakers_unconfirmed": "Open the meeting and match each unidentified speaker to a person.",
+    "action_without_owner": "Decide who owns it and create a task, or ignore it if it was not a real action.",
     "decision_needs_review": "Compare the decision with the quoted transcript lines and correct it if it is wrong.",
     "acknowledge_task": "Acknowledge the task (or say what is unclear).",
     "task_due_soon": "Finish the task or tell your manager early if the date will slip.",

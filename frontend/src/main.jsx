@@ -14,6 +14,7 @@ import "./styles/polish.css";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "./styles/revamp.css";
+import "./styles/dashboard.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

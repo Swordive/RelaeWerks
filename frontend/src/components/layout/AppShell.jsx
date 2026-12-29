@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import DashShell from "./DashShell";
 import LeftRail from "./LeftRail";
 import Frame from "../ui/Frame";
 import RouteErrorBoundary from "../ui/RouteErrorBoundary";
@@ -19,6 +20,10 @@ const NAV = [
 export default function AppShell() {
   const { user } = useAuth();
   const location = useLocation();
+  // Revamped screens use the new frame; the rest keep the old one until their turn.
+  if (location.pathname === "/" || /^\/(search|attention)\/?$/.test(location.pathname) || /^\/(meetings|tasks)(\/(?!.*\/room)[^/]+)?\/?$/.test(location.pathname)) {
+    return <DashShell nav={NAV.filter((n) => !n.managersOnly || user?.role !== "EMPLOYEE")} />;
+  }
   return (
     <div className="shell">
       <Frame className="shell__frame">

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import Tabs from "../components/ui/Tabs";
+import { ArrowRight } from "lucide-react";
+
+const EXAMPLES = ["overdue tasks", "decisions made last week", "meetings this week"];
 
 const GROUPS = [["meetings", "Meetings"], ["transcript", "Transcript"], ["decisions", "Decisions"], ["tasks", "Tasks"]];
 
@@ -15,11 +17,15 @@ export default function SearchAsk() {
 
   async function submit(e) {
     e.preventDefault();
+    run(mode, text);
+  }
+
+  async function run(how, query) {
     setBusy(true); setError(""); setResult(null);
     try {
-      setResult(mode === "search"
-        ? await api("/search", { params: { q: text } })
-        : await api("/search/ask", { params: { question: text } }));
+      setResult(how === "search"
+        ? await api("/search", { params: { q: query } })
+        : await api("/search/ask", { params: { question: query } }));
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -30,19 +36,22 @@ export default function SearchAsk() {
     </Link>
   );
 
+  const open = Boolean(result || error || busy);
   return (
-    <div className="page">
-      <header className="page-head">
-        <span className="label">WORKSPACE SEARCH</span>
-        <h1 className="display title">Search.</h1>
-        <p className="muted">Find moments, decisions and tasks across your meeting history.</p>
-      </header>
-      <Tabs value={mode} onChange={(v) => { setMode(v); setResult(null); }} tabs={[{ value: "search", label: "Find text" }, { value: "ask", label: "Ask a question" }]} />
-      <form className="chat__form" onSubmit={submit}>
-        <input value={text} minLength={mode === "search" ? 2 : 3} required onChange={(e) => setText(e.target.value)}
-          placeholder={mode === "search" ? "Search meetings, transcripts, decisions, tasks" : "e.g. overdue tasks assigned to Rahul Verma"} />
-        <button className="small-action" disabled={busy}>{busy ? "Searching…" : "Go"}</button>
-      </form>
+    <div className={open ? "page wk wk--search wk--open" : "page wk wk--search"}>
+      <div className="rd-hero">
+        <h1>Find the moment.</h1>
+        <p className="rd-sub">Search what was said, decided and assigned across your meetings.</p>
+        <div className="seg" role="group" aria-label="Search mode">{[["search", "Find text"], ["ask", "Ask a question"]].map(([v, label]) => <button type="button" key={v} aria-pressed={mode === v} onClick={() => { setMode(v); setResult(null); setError(""); }}>{label}</button>)}</div>
+        <form className="find" onSubmit={submit}>
+          <input aria-label="Search" value={text} minLength={mode === "search" ? 2 : 3} required onChange={(e) => setText(e.target.value)}
+            placeholder={mode === "search" ? "Search meetings, transcripts, decisions, tasks" : "Ask in plain English"} />
+          <button className="rd-cta" disabled={busy}>{busy ? "Searching…" : "Search"} <ArrowRight size={17} aria-hidden="true" /></button>
+        </form>
+        {!open && <div className="tries"><span>Try asking</span>{EXAMPLES.map((q) => <button type="button" key={q} onClick={() => { setMode("ask"); setText(q); run("ask", q); }}>{q}</button>)}</div>}
+      </div>
+      {open && <section className="wk-panel rd-glass"><div className="wk-scroll" aria-live="polite">
+      {busy && <p className="muted">Searching…</p>}
       {error && <p className="form-error">{error}</p>}
 
       {result && mode === "search" && (
@@ -67,6 +76,7 @@ export default function SearchAsk() {
           </div>
         </>
       )}
+      </div></section>}
     </div>
   );
 }

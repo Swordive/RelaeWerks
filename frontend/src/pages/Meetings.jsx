@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { API_BASE, api, tokens } from "../api/client";
 import { formatDate, meetingStatus } from "../api/format";
 import { useAuth } from "../context/AuthContext";
-import RoundButton from "../components/ui/RoundButton";
 import MeetingTabs from "../components/meeting/MeetingTabs";
 import MeetingActions from "../components/meeting/MeetingActions";
 import EmployeePicker from "../components/meeting/EmployeePicker";
@@ -28,9 +28,9 @@ export function Meetings() {
   const [processingMeetingId, setProcessingMeetingId] = useState("");
   const nav = useNavigate();
   const load = useCallback(async () => {
-    try { setPage(await api("/meetings", { params: { page: 1, page_size: 100, q: q || undefined, status: status || undefined, project_id: projectId || undefined } })); setError(""); }
+    try { setPage(await api("/meetings", { params: { page: 1, page_size: 100, q: q || undefined, project_id: projectId || undefined } })); setError(""); }
     catch (e) { setError(e.message); }
-  }, [q, status, projectId]);
+  }, [q, projectId]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!canCreate) return;
@@ -67,7 +67,30 @@ export function Meetings() {
     finally { setInstantBusy(false); }
   }
 
-  return <div className="page"><header className="page-head page-head--row"><div className="page-heading"><span className="label">MEETING WORKSPACE</span><h1 className="display title">Meetings.</h1><p className="muted">Recordings, live rooms, minutes, decisions and attendance.</p></div>{canCreate && <div className="live__buttons"><button className="small-action" onClick={() => setQuickStart((v) => !v)}>Start instant room</button><RoundButton to="/meetings/new">New meeting</RoundButton></div>}</header>
+  const all = page?.items || [];
+  const busyStates = ["QUEUED", "TRANSCRIBING", "DIARIZING", "ANALYZING", "GENERATING_MOM", "EXTRACTING_TASKS"];
+  const shown = status === "PROCESSING" ? all.filter((x) => busyStates.includes(x.status)) : status ? all.filter((x) => x.status === status) : all;
+  const stats = [
+    ["Waiting", "Needs a recording or a start", ["UPLOADED"]],
+    ["Processing", "Being transcribed and analysed", busyStates],
+    ["Ready", "Minutes to review", ["COMPLETED"]],
+    ["Failed", "Open to see why", ["FAILED"]],
+  ];
+  const filtering = q || status || projectId;
+  return <div className="page wk wk--meetings">
+    <div className="rd-hero"><h1>Every word,{" "}<br />on record.</h1><p className="rd-sub">Recordings and live rooms turn into minutes, decisions and attendance.</p>
+      {canCreate && <div className="wk-actions"><Link className="rd-cta" to="/meetings/new">New meeting <ArrowRight size={17} aria-hidden="true" /></Link><button type="button" className="wk-quiet" aria-expanded={quickStart} onClick={() => setQuickStart((v) => !v)}>Start instant room</button></div>}
+    </div>
+    <div className="wk-stats">{stats.map(([name, hint, states]) => {
+      const n = all.filter((x) => states.includes(x.status)).length;
+      const one = name === "Processing" ? "PROCESSING" : states[0];
+      return <button type="button" key={name} className="rd-stat rd-glass" aria-pressed={status === one} onClick={() => setStatus(status === one ? "" : one)}><b>{page ? n : "–"}</b><strong>{name}</strong><span>{hint}</span></button>;
+    })}</div>
+    <section className="wk-panel rd-glass">
+      <header><h2>Meetings</h2><span>{page ? `${shown.length} shown` : "Loading…"}</span></header>
+      <div className="filters"><input placeholder="Search meetings" value={q} onChange={(e) => setQ(e.target.value)}/><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All processing states</option><option value="PROCESSING">ANY PROCESSING STAGE</option>{["UPLOADED", "QUEUED", "TRANSCRIBING", "DIARIZING", "ANALYZING", "GENERATING_MOM", "EXTRACTING_TASKS", "COMPLETED", "FAILED"].map((s) => <option key={s}>{s}</option>)}</select><select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+      <div className="wk-scroll">
+    {error && <p className="form-error">{error}</p>}
     {quickStart && <form className="form-panel management-form" onSubmit={startInstant}>
       <span className="label">Instant meeting</span>
       <label className="field"><span className="label">Meeting title</span><input maxLength="300" value={instantTitle} onChange={(e) => setInstantTitle(e.target.value)} placeholder="Instant meeting" /></label>
@@ -82,10 +105,8 @@ export function Meetings() {
       <div className="privacy-option"><label className="check-field"><input type="checkbox" checked={instantPrivate} onChange={(e) => { setInstantPrivate(e.target.checked); if (e.target.checked) setInstantConsent(false); }} /> Do not process this meeting</label>{!instantPrivate && <label className="check-field"><input type="checkbox" checked={instantConsent} onChange={(e) => setInstantConsent(e.target.checked)} /> I accept the meeting recording notice and confirm participants have been informed</label>}<p className="muted">The room opens immediately. The meeting is recorded unless “Do not process” is selected.</p></div>
       <div className="action-row"><button className="small-action" disabled={instantBusy || (!instantPrivate && !instantConsent)}>{instantBusy ? "Starting…" : "Create and join room"}</button><button type="button" className="text-button" onClick={() => setQuickStart(false)}>Cancel</button></div>
     </form>}
-    <div className="task-filters"><input placeholder="Search meetings" value={q} onChange={(e) => setQ(e.target.value)}/><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All processing states</option>{["UPLOADED", "QUEUED", "TRANSCRIBING", "DIARIZING", "ANALYZING", "GENERATING_MOM", "EXTRACTING_TASKS", "COMPLETED", "FAILED"].map((s) => <option key={s}>{s}</option>)}</select><select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-    {error && <p className="form-error">{error}</p>}
     <div className="rows">
-      {page?.items?.map((m) => {
+      {shown.map((m) => {
         const s = m.status === "UPLOADED" && !m.has_audio
           ? { label: "Awaiting recording", kind: "" }
           : m.status === "UPLOADED" && m.has_audio && !m.recording_consent_confirmed
@@ -122,9 +143,10 @@ export function Meetings() {
           </div>
         );
       })}
-      {page && page.items.length === 0 && <p className="empty">No meetings found.</p>}
+      {page && shown.length === 0 && <div className="rd-empty"><h3>{filtering ? "Nothing matches." : "Nothing here yet."}</h3><p>{filtering ? "Try clearing a filter." : "Your first meeting will land here."}</p></div>}
     </div>
-    {page && <p className="muted">{page.total} meetings found.</p>}
+      </div>
+    </section>
   </div>;
 }
 
@@ -171,12 +193,15 @@ export function NewMeeting() {
     finally { setBusy(false); }
   }
 
-  return <div className="page"><Link to="/meetings">← All meetings</Link><header className="page-head"><span className="label">MEETING SETUP</span><h1 className="display title">New meeting.</h1><p className="muted">Create the meeting record, set participants and privacy, then upload a recording or start a live room.</p></header>
+  return <div className="page page--new"><Link to="/meetings" className="back-link"><ArrowLeft size={16} aria-hidden="true" />All meetings</Link><header className="page-head"><h1 className="display title">New meeting.</h1><p className="muted">Create the meeting record, set participants and privacy, then upload a recording or start a live room.</p></header>
     <form className="form-panel" onSubmit={submit}>
+      <div className="nm-col"><h2>The meeting</h2>
       <label className="field"><span className="label">Meeting title</span><input required maxLength="300" value={title} onChange={(e) => setTitle(e.target.value)}/></label>
       <label className="field"><span className="label">Description (optional)</span><textarea rows="3" value={description} onChange={(e) => setDescription(e.target.value)}/></label>
       <div className="form-grid"><label className="field"><span className="label">Scheduled start</span><input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)}/></label><label className="field"><span className="label">Project</span><select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">No project</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
       <label className="field"><span className="label">Department</span><select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}><option value="">No department</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      </div>
+      <div className="nm-col"><h2>People and recording</h2>
       <EmployeePicker
         employees={employees}
         value={participants}
@@ -187,7 +212,8 @@ export function NewMeeting() {
       <label className="field"><span className="label">Recording (MP3, WAV, M4A, MP4, OGG, FLAC, WEBM or AAC)</span><input type="file" accept="audio/*,video/mp4,.m4a,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)}/></label>
       {!doNotProcess && <label className="check-field"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}/> All participants have been informed and have consented to recording.</label>}
       <div className="privacy-option"><label className="check-field"><input type="checkbox" checked={doNotProcess} onChange={(e) => { setDoNotProcess(e.target.checked); if (e.target.checked) { setConsent(false); setFile(null); } }}/> Do not process this meeting</label><p className="muted">No recording upload, live recording or AI processing is allowed while this privacy switch is on.</p>{doNotProcess && <label className="field"><span className="label">Reason (optional)</span><input maxLength="500" value={privacyReason} onChange={(e) => setPrivacyReason(e.target.value)}/></label>}</div>
-      {error && <p className="form-error">{error}</p>}<button className="round-btn" disabled={busy || (!doNotProcess && !!file && !consent) || (!doNotProcess && !file && !consent)}>{busy ? "Creating…" : "Create meeting"}</button>
+      </div>
+      <div className="nm-foot">{error && <p className="form-error">{error}</p>}<button className="round-btn" disabled={busy || (!doNotProcess && !!file && !consent) || (!doNotProcess && !file && !consent)}>{busy ? "Creating…" : "Create meeting"}</button></div>
     </form>
   </div>;
 }
@@ -272,7 +298,7 @@ export function MeetingDetail() {
         : !processableStatus && !active
           ? "This meeting is already processed."
           : "";
-  return <div className="page"><Link to="/meetings">← All meetings</Link>{error && <p className="form-error">{error}</p>}{meeting && <>
+  return <div className="page"><Link to="/meetings" className="back-link"><ArrowLeft size={16} aria-hidden="true" />All meetings</Link>{error && <p className="form-error">{error}</p>}{meeting && <>
     <header className="page-head"><span className="label">{meeting.source} · {meeting.status}</span><h1 className="display title meeting-title">{meeting.title}</h1><p className="muted">Created {formatDate(meeting.created_at)} · {meeting.scheduled_start ? `Scheduled ${formatDate(meeting.scheduled_start)}` : "Unscheduled"}{meeting.do_not_process ? " · PRIVACY RESTRICTED" : ""}</p></header>
     <div className="detail-grid meeting-detail-grid"><div><span className="label">Processing progress</span><h2>{status?.progress_percent ?? 0}%</h2><p className="muted">{status?.segment_count ?? 0} transcript segments · {status?.decision_count ?? 0} decisions · {status?.task_count ?? 0} tasks · {status?.needs_clarification_count ?? 0} need clarification</p></div><div><span className="label">Recording</span><p>{meeting.has_audio ? "Audio uploaded" : "No audio uploaded"}</p><p className="muted">Consent: {meeting.recording_consent_confirmed ? "Confirmed" : "Not confirmed"}</p>{meeting.failure_reason && <p className="form-error">{meeting.failure_reason}</p>}</div></div>
     <div className="action-row"><button className="round-btn" onClick={process} disabled={!canManage || busy || active || !processableStatus || !meeting.has_audio || meeting.do_not_process || !meeting.recording_consent_confirmed}>{busy ? "Starting…" : meeting.status === "FAILED" ? "Retry processing" : meeting.status === "UPLOADED" ? "Start processing" : "Already processed"}</button><button className="text-button" onClick={load}>Refresh status</button><Link className="text-button" to={`/meetings/${id}/room`}>Open meeting room</Link></div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useLayoutEffect } from "react";
 
 // Glossy metal fins around a torus, lit mostly by a painted studio environment.
-export default function RibbonRing({ className = "", dark = false, control }) {
+export default function RibbonRing({ className = "", dark = false, control, calm = false }) {
   const darkRef = useRef(dark), applyRef = useRef(null);
   // Recolour the live scene: rebuilding it would blank the ring mid-transition.
   useLayoutEffect(() => { darkRef.current = dark; applyRef.current?.(); }, [dark]);
@@ -14,7 +14,7 @@ export default function RibbonRing({ className = "", dark = false, control }) {
       if (dead) return;
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+      renderer.setPixelRatio(calm ? 0.6 : Math.min(window.devicePixelRatio, 1.25));
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -167,7 +167,7 @@ export default function RibbonRing({ className = "", dark = false, control }) {
       });
       observer.observe(host);
       if (!still) {
-        window.addEventListener("pointermove", onMove);
+        if (!calm) window.addEventListener("pointermove", onMove);
         renderer.setAnimationLoop(draw);
       }
       dispose = () => {

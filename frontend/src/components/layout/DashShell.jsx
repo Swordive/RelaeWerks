@@ -1,0 +1,56 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { LogOut } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import RibbonRing from "../visual/RibbonRing";
+import ThemeSwitch, { useTheme } from "../visual/ThemeSwitch";
+import RouteErrorBoundary from "../ui/RouteErrorBoundary";
+
+// Wordmark, lettered and coloured like the sign-in screen.
+function Brand() {
+  return (
+    <Link to="/" className="rd-word" aria-label="RelæWerks home">
+      <span><i>R</i>elæ<i>W</i>erks</span>
+    </Link>
+  );
+}
+
+// Where the highlight should sit: behind whichever nav link is active.
+function usePill(pathname, count) {
+  const ref = useRef(null);
+  const [pill, setPill] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const measure = () => {
+      const a = el.querySelector("a.active");
+      setPill(a ? { width: a.offsetWidth, height: a.offsetHeight, transform: `translate(${a.offsetLeft}px, ${a.offsetTop}px)` } : null);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    document.fonts?.ready.then(measure);
+    return () => watch.disconnect();
+  }, [pathname, count]);
+  return [ref, pill];
+}
+
+export default function DashShell({ nav }) {
+  const { user, logout } = useAuth();
+  const { dark, ring, toggleTheme } = useTheme();
+  const { pathname } = useLocation();
+  const list = /^\/(meetings|tasks|search|attention)\/?$/.test(pathname);
+  const work = pathname === "/" ? "" : " rd--work" + (list ? " rd--list" : pathname === "/meetings/new" ? " rd--form" : "");
+  const [navRef, pill] = usePill(pathname, nav.length);
+  return (
+    <div className={(dark ? "rx rx--dark rd" : "rx rd") + work}>
+      <div className="rd-ring" aria-hidden="true"><RibbonRing control={ring} dark={dark} className="rd-canvas" calm /></div>
+      <header className="rd-bar rd-glass">
+        <Brand />
+        <nav ref={navRef} aria-label="Main">{pill && <i className="rd-pill" style={pill} aria-hidden="true" />}{nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}</nav>
+        <ThemeSwitch dark={dark} toggleTheme={toggleTheme} />
+        <button type="button" className="rd-out" onClick={logout} aria-label="Sign out" title={user?.email}><LogOut size={17} /></button>
+      </header>
+      <main className={work ? "rd-sheet" : ""}><RouteErrorBoundary resetKey={pathname}><Outlet /></RouteErrorBoundary></main>
+    </div>
+  );
+}

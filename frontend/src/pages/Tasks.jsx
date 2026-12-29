@@ -1,10 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Plus, X } from "lucide-react";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
 import { useAuth } from "../context/AuthContext";
 
 const STATUSES = ["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NEEDS_CLARIFICATION"];
+
+const COLUMNS = [
+  ["NEEDS_CLARIFICATION", "Needs clarification", "Owner or date unclear"],
+  ["ASSIGNED", "Assigned", "Not yet acknowledged"],
+  ["ACKNOWLEDGED", "Acknowledged", "Owner confirmed"],
+  ["IN_PROGRESS", "In progress", "Under way"],
+  ["COMPLETED", "Completed", "Done"],
+  ["CANCELLED", "Cancelled", "Dropped"],
+];
+
+function dueSoon(t) {
+  if (t.status === "COMPLETED" || t.status === "CANCELLED" || !t.deadline_date) return false;
+  return (new Date(`${t.deadline_date.slice(0, 10)}T23:59:59`) - Date.now()) / 86400000 <= 3;
+}
 
 export default function Tasks() {
   const { user } = useAuth();
@@ -28,9 +43,9 @@ export default function Tasks() {
   const load = useCallback(async () => {
     setError("");
     try {
-      setPage(await api("/tasks", { params: { page: 1, page_size: 100, q, status: status || undefined, mine, assignee_id: assigneeId || undefined, project_id: projectId || undefined, due_from: dueFrom || undefined, due_to: dueTo || undefined, overdue: overdue ? true : undefined } }));
+      setPage(await api("/tasks", { params: { page: 1, page_size: 100, q, mine, assignee_id: assigneeId || undefined, project_id: projectId || undefined, due_from: dueFrom || undefined, due_to: dueTo || undefined, overdue: overdue ? true : undefined } }));
     } catch (e) { setError(e.message); }
-  }, [q, status, mine, overdue, assigneeId, projectId, dueFrom, dueTo]);
+  }, [q, mine, overdue, assigneeId, projectId, dueFrom, dueTo]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -59,9 +74,32 @@ export default function Tasks() {
     finally { setBusy(false); }
   }
 
+  const all = page?.items || [];
+  const shown = status ? all.filter((t) => t.status === status) : all;
   return (
-    <div className="page">
-      <header className="page-head page-head--row"><div className="page-heading"><span className="label">WORK QUEUE</span><h1 className="display title">Tasks.</h1><p className="muted">Ownership, deadlines, escalation history and delivery.</p></div>{canManage && <button className="small-action" onClick={() => setShowCreate((v) => !v)}>{showCreate ? "Close" : "Create task"}</button>}</header>
+    <div className="page wk wk--tasks">
+      <div className="rd-hero"><h1>Who owes what,<br />by when.</h1><p className="rd-sub">Owners, deadlines and escalation history for every task.</p>
+        {canManage && <button type="button" className="rd-cta" aria-expanded={showCreate} onClick={() => setShowCreate((v) => !v)}>{showCreate ? "Close" : "Create task"} {showCreate ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}</button>}
+      </div>
+      <div className="wk-stats" role="group" aria-label="Filter by status">{COLUMNS.map(([key, name, hint]) => {
+        const group = all.filter((t) => t.status === key);
+        const n = group.length;
+        return <button type="button" key={key} className="rd-stat rd-glass" aria-pressed={status === key} onClick={() => setStatus(status === key ? "" : key)}><b>{page ? n : "–"}</b><strong>{name}</strong><span>{hint}</span></button>;
+      })}</div>
+      <section className="wk-panel rd-glass">
+        <div className="filters">
+        <input aria-label="Search tasks" placeholder="Search tasks" value={q} onChange={(e) => setQ(e.target.value)}/>
+        {canManage && <>
+          <select aria-label="Filter by assignee" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}><option value="">All assignees</option>{employees.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
+          <select aria-label="Filter by project" value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        </>}
+        <label className="field filter-date"><span className="label">Due from</span><input aria-label="Due from" type="date" value={dueFrom} onChange={(e) => setDueFrom(e.target.value)}/></label>
+        <label className="field filter-date"><span className="label">Due to</span><input aria-label="Due to" type="date" value={dueTo} onChange={(e) => setDueTo(e.target.value)}/></label>
+        <label className="check-field"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)}/> Assigned to me</label>
+        <label className="check-field"><input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)}/> Overdue only</label>
+        <button className="text-button" type="button" onClick={() => { setQ(""); setStatus(""); setMine(false); setOverdue(false); setAssigneeId(""); setProjectId(""); setDueFrom(""); setDueTo(""); }}>Clear filters</button>
+        </div>
+        <div className="wk-scroll">
       {error && <p className="form-error" role="alert">{error}</p>}
       {showCreate && canManage && <form className="form-panel" onSubmit={createTask}>
         <span className="label">New task</span>
@@ -72,27 +110,16 @@ export default function Tasks() {
         <label className="field"><span className="label">Category</span><input maxLength="100" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}/></label>
         <button className="round-btn" disabled={busy}>{busy ? "Creating…" : "Create task"}</button>
       </form>}
-      <div className="task-filters">
-        <input aria-label="Search tasks" placeholder="Search tasks" value={q} onChange={(e) => setQ(e.target.value)}/>
-        <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}</select>
-        {canManage && <>
-          <select aria-label="Filter by assignee" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}><option value="">All assignees</option>{employees.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
-          <select aria-label="Filter by project" value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        </>}
-        <label className="field filter-date"><span className="label">Due from</span><input aria-label="Due from" type="date" value={dueFrom} onChange={(e) => setDueFrom(e.target.value)}/></label>
-        <label className="field filter-date"><span className="label">Due to</span><input aria-label="Due to" type="date" value={dueTo} onChange={(e) => setDueTo(e.target.value)}/></label>
-        <label className="check-field"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)}/> Assigned to me</label>
-        <label className="check-field"><input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)}/> Overdue only</label>
-        <button className="text-button" type="button" onClick={() => { setQ(""); setStatus(""); setMine(false); setOverdue(false); setAssigneeId(""); setProjectId(""); setDueFrom(""); setDueTo(""); }}>Clear filters</button>
-      </div>
-      <div className="rows">
-        {page?.items?.map((t) => <article className="data-row task-row" key={t.id}>
-          <Link to={`/tasks/${t.id}`} className="task-row__main"><strong>{t.title}</strong><p className="muted">{t.assignee_name || t.assignee_name_raw || "Unassigned"} · Due {t.deadline_date ? formatDate(t.deadline_date) : t.deadline_raw || "No deadline"}</p><small>{t.priority} · {t.status.replaceAll("_", " ")}{t.is_overdue ? " · OVERDUE" : ""}</small>{t.clarification_reason && <p className="form-error">{t.clarification_reason}</p>}</Link>
-          <div className="task-row__actions"><Link className="small-action" to={`/tasks/${t.id}`}>Open</Link>{t.status === "ASSIGNED" && t.assignee_id === user?.employee_id && <button className="small-action" disabled={busy} onClick={() => quickAcknowledge(t.id)}>Acknowledge</button>}</div>
-        </article>)}
-        {page && page.items.length === 0 && <p className="empty">No tasks match these filters.</p>}
-      </div>
-      {page && <p className="muted">{page.total} task{page.total === 1 ? "" : "s"} found.</p>}
+          <div className="cards">
+            {shown.map((t) => <article className="task-card" key={t.id}>
+                <Link to={`/tasks/${t.id}`}><strong>{t.title}</strong><span>{t.assignee_name || t.assignee_name_raw || "Unassigned"}</span><span>Due {t.deadline_date ? formatDate(t.deadline_date) : t.deadline_raw || "not set"}</span><small>{t.priority.toLowerCase()} priority{t.is_overdue ? <em> Overdue</em> : dueSoon(t) ? <em> Due soon</em> : null}</small>{t.clarification_reason && <span className="form-error">{t.clarification_reason}</span>}</Link>
+                {t.status === "ASSIGNED" && t.assignee_id === user?.employee_id && <button type="button" className="small-action" disabled={busy} onClick={() => quickAcknowledge(t.id)}>Acknowledge</button>}
+              </article>)}
+          </div>
+          {page && shown.length === 0 && <div className="rd-empty"><h3>{status || q || mine || overdue || assigneeId || projectId || dueFrom || dueTo ? "Nothing matches." : "Nothing here yet."}</h3><p>Tasks from your meetings, and ones you create, will land here.</p></div>}
+          {page && page.total > all.length && <p className="muted">Showing the first {all.length} of {page.total} tasks.</p>}
+        </div>
+      </section>
     </div>
   );
 }
