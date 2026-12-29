@@ -261,3 +261,45 @@
 .rd .wk .severity { background: none; border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
 @media (min-width: 1101px) { .rd.rd--list .page.wk.wk--attention { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "hero panel" "tally panel"; } .wk--attention .tally { grid-area: tally; } }
 @media (max-width: 1100px) { .rd.rd--list .page.wk.wk--attention { grid-template-areas: none; } .wk--attention > * { grid-area: auto; } }
+/* See-through controls get their own frost, like the panels. */
+.rd :is(.wk-quiet, .seg, .tries button, .text-button, .small-action, .back-link, .tally button[aria-pressed="true"]) { -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.rd-menu { display: none; }
+/* Phones and small tablets: menu button instead of a clipped tab strip, tighter type, everything in one column. */
+@media (max-width: 960px) {
+.rd .rd-bar { flex-wrap: wrap; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+.rd .rd-bar > a.rd-word { margin-right: auto; }
+.rd .rd-bar .rd-menu { display: grid; place-items: center; order: 4; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--text); }
+.rd .rd-bar nav { display: none; }
+.rd .rd-bar nav[data-open="true"] { display: grid; order: 9; flex-basis: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; border-radius: 20px; border: 1px solid var(--line); background: rgba(240,243,253,0.96); overflow: visible; }
+.rx--dark.rd .rd-bar nav[data-open="true"] { background: rgba(9,17,52,0.96); }
+.rd .rd-bar nav a { padding: 12px 6px; text-align: center; font-size: 13px; }
+.rd .rd-bar nav a.active { background: var(--text); color: #fff; }
+.rx--dark.rd .rd-bar nav a.active { color: #0b1020; }
+.rd-pill { display: none; }
+}
+@media (max-width: 1100px) {
+.rd.rd--list .page.wk { display: flex; flex-direction: column; height: auto; min-height: 0; }
+.rd .wk > * { grid-area: auto; width: 100%; }
+.wk .wk-panel, .rd.rd--list .page.wk.wk--search .wk-panel { flex: none; min-height: 0; }
+.wk-scroll { flex: none; overflow: visible; }
+.wk .rd-empty { margin: 24px auto; }
+}
+@media (max-width: 600px) {
+.rd .rd-hero { padding: 4px; }
+.rd .wk .rd-hero h1, .rd .rd-hero h1 { font-size: clamp(34px, 11vw, 52px); margin-top: 0; }
+.rd .rd-hero .rd-sub { font-size: 15px; margin-top: 10px; }
+.wk .wk-actions { flex-wrap: nowrap; gap: 8px; }
+.wk .wk-actions > * { margin-top: 16px; }
+.rd .wk-actions :is(.rd-cta, .wk-quiet) { padding: 13px 18px; font-size: 14px; white-space: nowrap; }
+.rd .wk-stats { gap: 8px; }
+.rd .wk--tasks .wk-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rd .wk .rd-stat { padding: 12px; min-width: 0; }
+.rd .wk .rd-stat b { font-size: 28px; }
+.rd .wk .rd-stat strong { font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+.rd .wk--tasks .rd-stat span { display: none; }
+.wk .wk-panel { padding: 16px 14px; }
+.filters > * { flex-basis: 100%; }
+.rd .find button.rd-cta { width: 100%; justify-content: center; }
+.wk--attention .rd-hero { display: flex; align-items: baseline; gap: 12px; }
+.rd .wk--attention .rd-hero h1 { font-size: 64px; }
+}

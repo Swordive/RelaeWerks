@@ -1,3 +1,4 @@
+import { Menu, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LogOut } from "lucide-react";
@@ -41,12 +42,15 @@ export default function DashShell({ nav }) {
   const list = /^\/(meetings|tasks|search|attention)\/?$/.test(pathname);
   const work = pathname === "/" ? "" : " rd--work" + (list ? " rd--list" : pathname === "/meetings/new" ? " rd--form" : "");
   const [navRef, pill] = usePill(pathname, nav.length);
+  const [menuAt, setMenuAt] = useState(null);
+  const menu = menuAt === pathname; // opening is tied to the page, so navigating closes it
   return (
     <div className={(dark ? "rx rx--dark rd" : "rx rd") + work}>
       <div className="rd-ring" aria-hidden="true"><RibbonRing control={ring} dark={dark} className="rd-canvas" calm /></div>
       <header className="rd-bar rd-glass">
         <Brand />
-        <nav ref={navRef} aria-label="Main">{pill && <i className="rd-pill" style={pill} aria-hidden="true" />}{nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}</nav>
+        <button type="button" className="rd-menu" aria-expanded={menu} aria-label="Menu" onClick={() => setMenuAt(menu ? null : pathname)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>
+        <nav data-open={menu} onClick={(e) => e.target.closest("a") && setMenuAt(null)} ref={navRef} aria-label="Main">{pill && <i className="rd-pill" style={pill} aria-hidden="true" />}{nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}</nav>
         <ThemeSwitch dark={dark} toggleTheme={toggleTheme} />
         <button type="button" className="rd-out" onClick={logout} aria-label="Sign out" title={user?.email}><LogOut size={17} /></button>
       </header>
