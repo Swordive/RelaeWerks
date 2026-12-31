@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -143,7 +144,8 @@ export function Meetings() {
           </div>
         );
       })}
-      {page && shown.length === 0 && <div className="rd-empty"><h3>{filtering ? "Nothing matches." : "Nothing here yet."}</h3><p>{filtering ? "Try clearing a filter." : "Your first meeting will land here."}</p></div>}
+      {!page && !error && <Skeleton variant="meeting" />}
+          {page && shown.length === 0 && <div className="rd-empty"><h3>{filtering ? "Nothing matches." : "Nothing here yet."}</h3><p>{filtering ? "Try clearing a filter." : "Your first meeting will land here."}</p></div>}
     </div>
       </div>
     </section>

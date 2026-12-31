@@ -1,6 +1,6 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import { Mail } from "lucide-react";
 
 function Block({ label, value, alert }) {
   return <div className={alert ? "rd-stat rd-glass rd-stat--alert" : "rd-stat rd-glass"}><b>{value ?? "–"}</b><strong>{label}</strong></div>;
@@ -30,7 +30,7 @@ export default function Analytics() {
   );
 
   return (
-    <div className="page wk wk--analytics">
+    <div className={!a && !error ? "page wk wk--analytics is-loading" : "page wk wk--analytics"}>
       <div className="rd-hero">
         <h1>Analytics.</h1>
         <p className="rd-sub">{a ? `Showing ${a.scope === "all" ? "the whole organisation" : "your team"}.` : "Meeting throughput, workload and follow-through."}</p>
@@ -48,11 +48,12 @@ export default function Analytics() {
       <section className="wk-panel an-status rd-glass">
         <header><h2>Tasks by status</h2></header>
         <div className="wk-scroll">
+          {!a && !error && <Skeleton variant="status" rows={5} />}
           {a?.tasks_by_status.map((s) => <div className="an-bar" key={s.key}><span>{pretty(s.key)}</span><b>{s.count}</b><i style={{ width: `${(s.count / most) * 100}%` }} /></div>)}
         </div>
         {a?.email && (
           <div className="an-mail">
-            <h3><Mail size={18} aria-hidden="true" /> Emails</h3>
+            <h3>Emails</h3>
             {[["sent", "Sent"], ["failed", "Failed"], ["pending", "Pending"]].map(([k, label]) => <p key={k} className={k === "failed" && a.email.failed ? "is-late" : undefined}><b>{a.email[k]}</b><span>{label}</span></p>)}
           </div>
         )}
@@ -61,6 +62,7 @@ export default function Analytics() {
         <header><h2>Workload</h2><div className="seg an-seg" role="group" aria-label="Breakdown" style={{ "--n": views.length, "--i": views.indexOf(shown) }}>{views.map((v) => <button type="button" key={v} aria-pressed={shown === v} onClick={() => setView(v)}>{v}</button>)}</div></header>
         <div className="wk-scroll an-view" key={shown}>
           <div className="rows">
+            {!a && !error && <Skeleton variant="load" />}
             {shown === "People" && a?.per_employee.map((p) => load(p.employee_id, p.name, p))}
             {shown === "Departments" && a?.per_department.map((d) => load(d.department, d.department, d))}
             {shown === "Failures" && failures.map((f) => <div className="data-row" key={f.meeting_id}><div><strong>{f.title}</strong><p className="form-error">{f.failure_reason || "Unknown reason"}</p></div><small>{f.failed_stage}</small></div>)}

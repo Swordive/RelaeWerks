@@ -1,3 +1,4 @@
+import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 
@@ -27,7 +28,7 @@ export default function OperationsPanel() {
     if (tab === "rooms") api("/admin/rooms/health").then(setRoomHealth).catch((e) => setError(e.message));
   }, [tab, loadAudit, loadEmails]);
 
-  return <div className="manage-section mg-ops">
+  return <div className={`manage-section mg-ops${!error && ((tab === "audit" && !audit) || (tab === "email" && !emails) || (tab === "feedback" && !feedback) || (tab === "rooms" && !roomHealth)) ? " is-loading" : ""}`}>
     <div><span className="label">Operations</span><p className="muted">Audit trail, outbound email, AI-analysis feedback and room service checks.</p></div>
     <div className="seg an-seg" role="group" aria-label="View" style={{ "--n": 4, "--i": [{ value: "audit", label: "Audit log" }, { value: "email", label: "Email history" }, { value: "feedback", label: "AI feedback" }, { value: "rooms", label: "Room health" }].findIndex((t) => t.value === tab) }}>
       {[{ value: "audit", label: "Audit log" }, { value: "email", label: "Email history" }, { value: "feedback", label: "AI feedback" }, { value: "rooms", label: "Room health" }].map((t) => <button type="button" key={t.value} aria-pressed={tab === t.value} onClick={() => { const v = t.value; setTab(v); setError(""); }}>{t.label}</button>)}
@@ -51,5 +52,6 @@ export default function OperationsPanel() {
       <p className={roomHealth.ok ? "success-note" : "form-error"}>{roomHealth.ok ? "All checked room services are healthy." : "One or more room checks need attention."}</p>
       <div className="rows">{roomHealth.checks?.map((c) => <div className="data-row" key={c.name}><div><strong>{c.name}</strong><p className="muted">{c.detail}</p></div><span className={`status ${c.ok === true ? "done" : c.ok === false ? "failed" : ""}`}>{c.ok === true ? "OK" : c.ok === false ? "Issue" : "Unknown"}</span></div>)}</div>
     </>}
-  </div>;
+    {!error && ((tab === "audit" && !audit) || (tab === "email" && !emails) || (tab === "feedback" && !feedback) || (tab === "rooms" && !roomHealth)) && <Skeleton variant={tab === "feedback" ? "load" : "record"} />}
+    </div>;
 }

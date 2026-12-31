@@ -1,3 +1,4 @@
+import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
@@ -12,9 +13,10 @@ export default function AccountsPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
+  const [loaded, setLoaded] = useState(false);
   const load = useCallback(async () => {
     try { const page = await api("/users", { params: { page: 1, page_size: 200, q: query || undefined } }); setRows(page.items || []); setError(""); }
-    catch (e) { setError(e.message); }
+    catch (e) { setError(e.message); } finally { setLoaded(true); }
   }, [query]);
   useEffect(() => { load(); }, [load]);
 
@@ -41,7 +43,7 @@ export default function AccountsPanel() {
     finally { setBusy(""); }
   }
 
-  return <div className="manage-section">
+  return <div className={`manage-section${!loaded ? " is-loading" : ""}`}>
     <div className="rd-manage-directory-head rd-manage-accounts-head">
       <div className="rd-manage-directory-title"><h2>Accounts & permissions</h2><p className="muted">Manage sign-in identities separately from the employee directory.</p></div>
       <label className="rd-manage-search"><input aria-label="Search accounts" placeholder="Email address or account ID" value={query} onChange={(e) => setQuery(e.target.value)}/></label>
@@ -67,5 +69,6 @@ export default function AccountsPanel() {
         </div>}
       </div>
     </article>)}{visible.length === 0 && <div className="rd-manage-empty rd-manage-empty--account"><span className="rd-manage-empty-index">07</span><div className="rd-manage-empty-copy"><span className="label">ACCESS REGISTER</span><h3>{disabledOnly ? "No disabled accounts." : "No accounts to show."}</h3><p>{disabledOnly ? "Every account in the register is currently active." : "Login accounts will appear here as people are invited into the workspace."}</p></div></div>}</div>
-  </div>;
+    {!loaded && <Skeleton variant="account" />}
+    </div>;
 }

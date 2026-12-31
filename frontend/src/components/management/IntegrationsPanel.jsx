@@ -1,3 +1,4 @@
+import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 
@@ -25,6 +26,8 @@ export default function IntegrationsPanel() {
   const [editingExport, setEditingExport] = useState(null);
   const [exportEditForm, setExportEditForm] = useState({ name: "", site_url: "", account_email: "", project_key: "", issue_type: "Task", api_token: "", plan_id: "", bucket_id: "", client_secret: "" });
 
+  const [loaded, setLoaded] = useState(false);
+
   const load = useCallback(async () => {
     setError("");
     try {
@@ -38,7 +41,7 @@ export default function IntegrationsPanel() {
         const [items, sent] = await Promise.all([api("/task-exports/connections"), api("/task-exports/recent", { params: { limit: 100 } })]);
         setExportConnections(items); setRecentExports(sent);
       }
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(e.message); } finally { setLoaded(true); }
   }, [tab]);
   useEffect(() => { load(); }, [load]);
 
@@ -142,7 +145,7 @@ export default function IntegrationsPanel() {
     await run(`export-delete-${item.id}`, () => api(`/task-exports/connections/${item.id}`, { method: "DELETE" }), "Export destination removed.");
   }
 
-  return <div className="manage-section mg-int">
+  return <div className={`manage-section mg-int${!loaded ? " is-loading" : ""}`}>
     <div><span className="label">Connected services</span><p className="muted">Mail delivery, Slack and Teams notifications, Google/Microsoft Calendar, and Planner/Jira exports.</p></div>
     <div className="seg an-seg" role="group" aria-label="View" style={{ "--n": 4, "--i": [{ value: "mail", label: "Mail" }, { value: "chat", label: "Slack / Teams" }, { value: "calendar", label: "Calendars" }, { value: "exports", label: "Planner / Jira" }].findIndex((t) => t.value === tab) }}>
       {[{ value: "mail", label: "Mail" }, { value: "chat", label: "Slack / Teams" }, { value: "calendar", label: "Calendars" }, { value: "exports", label: "Planner / Jira" }].map((t) => <button type="button" key={t.value} aria-pressed={tab === t.value} onClick={() => { const v = t.value; setTab(v); setError(""); setMessage(""); }}>{t.label}</button>)}
@@ -184,5 +187,6 @@ export default function IntegrationsPanel() {
       <div className="rows">{exportConnections.map((c) => <article className="data-row" key={c.id}><div><strong>{c.name} · {c.provider}</strong><p className="muted">{c.is_active ? "Active" : "Disabled"} · {c.has_credentials ? "Credentials stored" : "Credentials missing"} · Last success {stamp(c.last_success_at)}</p><small className="mono">{c.id}</small></div><div className="row-actions"><button className="text-button" onClick={() => testExport(c.id)}>Test</button><button className="text-button" onClick={() => beginEditExport(c)}>Edit / rotate</button><button className="text-button" onClick={() => toggleExport(c)}>{c.is_active ? "Disable" : "Enable"}</button><button className="text-button danger-link" onClick={() => deleteExport(c)}>Remove</button></div></article>)}</div>
       <section className="manage-panel"><span className="label">Recent exports</span><div className="rows">{recentExports.map((x) => <div className="data-row" key={x.id}><div><strong>{x.connection_name} · {x.provider}</strong><small>{x.status} · Task {x.task_id.slice(0, 8)} · {x.attempts} attempt(s)</small>{x.external_url && <a href={x.external_url} target="_blank" rel="noreferrer">Open external item ↗</a>}{x.error && <p className="form-error">{x.error}</p>}</div><small>{stamp(x.sent_at || x.created_at)}</small></div>)}{recentExports.length === 0 && <p className="muted">No export history yet.</p>}</div></section>
     </>}
-  </div>;
+    {!loaded && <Skeleton variant="link" />}
+    </div>;
 }

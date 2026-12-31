@@ -1,3 +1,4 @@
+import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
@@ -34,6 +35,8 @@ export default function DirectoryPanel({ isAdmin }) {
   const [voiceFile, setVoiceFile] = useState(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
 
+  const [loaded, setLoaded] = useState(false);
+
   const load = useCallback(async () => {
     setError("");
     try {
@@ -43,8 +46,8 @@ export default function DirectoryPanel({ isAdmin }) {
         api("/projects", { params: { page: 1, page_size: 200, q: query || undefined } }),
       ]);
       setEmployees(e.items || []); setDepartments(d.items || []); setProjects(p.items || []);
-    } catch (e) { setError(e.message); }
-  }, [query, showDeactivated]);
+    } catch (e) { setError(e.message); } finally { setLoaded(true); }
+  }, [query, showDeactivated, tab]);
   useEffect(() => { load(); }, [load]);
 
   function startCreate() {
@@ -169,7 +172,7 @@ export default function DirectoryPanel({ isAdmin }) {
   }
 
   return (
-    <div className="manage-section rd-manage-directory">
+    <div className={`manage-section rd-manage-directory${!loaded ? " is-loading" : ""}`}>
       <div className="rd-manage-directory-head">
         <div className="rd-manage-directory-title">
           <h2>People, teams & projects</h2>
@@ -183,7 +186,7 @@ export default function DirectoryPanel({ isAdmin }) {
         </div>
       </div>
       <div className="seg an-seg" role="group" aria-label="Directory lists" style={{ "--n": 3, "--i": ["employees", "departments", "projects"].indexOf(tab) }}>
-        {["employees", "departments", "projects"].map((v) => <button type="button" key={v} aria-pressed={tab === v} onClick={() => { setTab(v); setShowForm(false); setEditing(null); setError(""); }}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+        {["employees", "departments", "projects"].map((v) => <button type="button" key={v} aria-pressed={tab === v} onClick={() => { if (v !== tab) setLoaded(false); setTab(v); setShowForm(false); setEditing(null); setError(""); }}>{v[0].toUpperCase() + v.slice(1)}</button>)}
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
 
@@ -211,6 +214,7 @@ export default function DirectoryPanel({ isAdmin }) {
       {tab === "departments" &&  <div className="rows">{departments.map((d) => <article className="data-row" key={d.id}><div><strong>{d.name}</strong><p className="muted">{d.description || "No description"}</p></div>{isAdmin && <div className="row-actions"><button className="text-button" onClick={() => startEdit("department", d)}>Edit</button><button className="text-button danger-link" onClick={() => remove("department", d)}>Delete</button></div>}</article>)}{departments.length === 0 && <div className="rd-manage-empty"><span className="rd-manage-empty-index">07</span><div className="rd-manage-empty-copy"><span className="label">ROOM TO ORGANISE</span><h3>Give teams a home.</h3><p>Departments help make ownership and workload easier to understand.</p>{isAdmin && <button className="small-action rd-manage-empty-action" onClick={startCreate}>Create a department <span aria-hidden="true">→</span></button>}</div></div>}</div>}
 
       {tab === "projects" &&  <div className="rows">{projects.map((p) => <article className="data-row project-row" key={p.id}><div className="directory-row__main"><strong>{p.name}</strong><p className="muted">{p.code || "No code"} · {departments.find((d) => d.id === p.department_id)?.name || "No department"}</p>{p.description && <small>{p.description}</small>}<button className="text-button" onClick={() => projectMembers[p.id] ? setProjectMembers((prev) => ({ ...prev, [p.id]: null })) : loadMembers(p.id)}>{projectMembers[p.id] ? "Hide members" : "View members"}</button>{Array.isArray(projectMembers[p.id]) && <div className="project-members"><span className="label">Project members</span>{projectMembers[p.id].map((m) => <div className="member-line" key={m.employee_id}><small>{employees.find((e) => e.id === m.employee_id)?.full_name || m.employee_id} · {m.role_in_project || "Member"}</small>{isAdmin && <button className="text-button danger-link" onClick={() => removeMember(p.id, m.employee_id)}>Remove</button>}</div>)}{isAdmin && <div className="inline-form"><select value={memberDraft[p.id]?.employee_id || ""} onChange={(e) => setMemberDraft((prev) => ({ ...prev, [p.id]: { ...prev[p.id], employee_id: e.target.value } }))}><option value="">Add employee</option>{employees.filter((e) => !projectMembers[p.id].some((m) => m.employee_id === e.id)).map((e) => <option value={e.id} key={e.id}>{e.full_name}</option>)}</select><input placeholder="Project role" value={memberDraft[p.id]?.role_in_project || ""} onChange={(e) => setMemberDraft((prev) => ({ ...prev, [p.id]: { ...prev[p.id], role_in_project: e.target.value } }))}/><button className="small-action" onClick={() => addMember(p.id)}>Add</button></div>}</div>}</div>{isAdmin && <div className="row-actions"><button className="text-button" onClick={() => startEdit("project", p)}>Edit</button><button className="text-button danger-link" onClick={() => remove("project", p)}>Delete</button></div>}</article>)}{projects.length === 0 && <div className="rd-manage-empty"><span className="rd-manage-empty-index">07</span><div className="rd-manage-empty-copy"><span className="label">MAKE WORK VISIBLE</span><h3>Projects start with a shared goal.</h3><p>Create a project to bring people, departments and responsibilities together.</p>{isAdmin && <button className="small-action rd-manage-empty-action" onClick={startCreate}>Create a project <span aria-hidden="true">→</span></button>}</div></div>}</div>}
+      {!loaded && <Skeleton variant={tab === "employees" ? "employee" : tab === "departments" ? "department" : "project"} />}
     </div>
   );
 }

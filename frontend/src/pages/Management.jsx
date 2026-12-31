@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import DirectoryPanel from "../components/management/DirectoryPanel";
 import AccountsPanel from "../components/management/AccountsPanel";
@@ -13,11 +14,20 @@ const TAB_COPY = {
   integrations: "Connected services and the routes between them.",
 };
 
+const COUNTS = [["employees", "People"], ["departments", "Departments"], ["projects", "Projects"]];
+
 export default function Management() {
   const { user } = useAuth();
   const canManage = ["MANAGER", "ADMIN", "SUPER_ADMIN"].includes(user?.role);
   const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user?.role);
   const [tab, setTab] = useState("directory");
+  const [counts, setCounts] = useState({});
+  useEffect(() => {
+    if (!canManage) return;
+    COUNTS.forEach(([key]) => api(`/${key}`, { params: { page: 1, page_size: 200 } })
+      .then((r) => setCounts((c) => ({ ...c, [key]: r.total ?? r.items?.length ?? 0 })))
+      .catch(() => setCounts((c) => ({ ...c, [key]: "–" }))));
+  }, [canManage, tab]);
   if (!canManage) return <Navigate to="/" replace />;
 
   const tabs = [
@@ -43,6 +53,11 @@ export default function Management() {
             </button>
           ))}
         </nav>
+        <dl className="mg-counts" aria-label="Workspace at a glance">
+          {COUNTS.map(([key, label]) => (
+            <div className="rd-glass" key={key}><dd className={counts[key] === undefined ? "is-waiting" : undefined}>{counts[key] ?? "0"}</dd><dt>{label}</dt></div>
+          ))}
+        </dl>
       </div>
       <section className="wk-panel rd-glass" aria-label={tab}>
         <div className="wk-scroll" key={tab}>

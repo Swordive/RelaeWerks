@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, X } from "lucide-react";
@@ -116,6 +117,7 @@ export default function Tasks() {
                 {t.status === "ASSIGNED" && t.assignee_id === user?.employee_id && <button type="button" className="small-action" disabled={busy} onClick={() => quickAcknowledge(t.id)}>Acknowledge</button>}
               </article>)}
           </div>
+          {!page && !error && <Skeleton variant="task" />}
           {page && shown.length === 0 && <div className="rd-empty"><h3>{status || q || mine || overdue || assigneeId || projectId || dueFrom || dueTo ? "Nothing matches." : "Nothing here yet."}</h3><p>Tasks from your meetings, and ones you create, will land here.</p></div>}
           {page && page.total > all.length && <p className="muted">Showing the first {all.length} of {page.total} tasks.</p>}
         </div>

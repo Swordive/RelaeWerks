@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
@@ -17,7 +18,7 @@ export default function Attention() {
   const shown = data?.items.filter((i) => !kind || i.kind.toLowerCase() === kind.toLowerCase()) || [];
 
   return (
-    <div className="page wk wk--attention">
+    <div className={!data && !error ? "page wk wk--attention is-loading" : "page wk wk--attention"}>
       <div className="rd-hero"><h1>{data ? data.total : "–"}</h1><p>{data?.total === 1 ? "thing needs" : "things need"} your attention</p></div>
       <nav className="tally wk-panel rd-glass" aria-label="Filter by kind">
         <div className="wk-scroll">
@@ -41,7 +42,8 @@ export default function Attention() {
           );
           return to ? <Link key={n} to={to} className="data-row">{body}</Link> : <div key={n} className="data-row">{body}</div>;
         })}
-        {data && shown.length === 0 && <div className="rd-empty"><h3>All clear.</h3><p>Nothing needs your attention right now.</p></div>}
+        {!data && !error && <Skeleton variant="attention" />}
+          {data && shown.length === 0 && <div className="rd-empty"><h3>All clear.</h3><p>Nothing needs your attention right now.</p></div>}
       </div>
         </div>
       </section>

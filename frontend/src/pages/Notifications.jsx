@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
@@ -45,6 +46,7 @@ export default function Notifications() {
               {!n.read_at && <button className="small-action" onClick={() => mark(n.id)}>Mark read</button>}
             </article>
           ))}
+          {!page && !error && <Skeleton variant="notification" />}
           {page && page.items.length === 0 && <div className="rd-empty"><h3>You're all caught up.</h3><p>New approvals, assignments and workspace updates will appear here.</p></div>}
         </div>
       </section>

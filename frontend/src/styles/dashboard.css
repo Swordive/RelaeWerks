@@ -746,10 +746,56 @@
 /* Light mode readability: a soft white wash in the panels and darker small text. */
 .rx.rd.rd--work:not(.rx--dark) { --text-2: #202839; --text-3: #353e53; }
 .rd:not(.rx--dark) .mg-areas span { opacity: 0.86; }
-/* Cards wait a moment, so they don't flash while a list is still loading. */
-.rd.rd--work :is(.rd-empty, .rd-manage-empty) { animation: mg-in 0.3s 0.45s both; }
-@keyframes mg-in { from { opacity: 0; } }
 /* Panels carry no colour of their own, only a heavy frost. */
 .rd.rd--work .rd-glass:not(.rd-bar) { background: transparent; -webkit-backdrop-filter: blur(90px); backdrop-filter: blur(90px); }
 /* Card numbers follow the order of the top menu. */
 .rd--work { --no: "08"; }
+/* Dropdowns: room for the arrow. */
+.rd.rd.rd--work select { padding-right: 46px !important; }
+/* Smoother switching: quick, no overshoot, and much cheaper frost (the ring itself is blurred instead). */
+.rd-pill { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.rd .rd-bar nav a { transition: color 0.2s, background-color 0.15s, scale 0.1s; }
+.an-seg::before { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); will-change: translate; }
+.rd.rd--work .rd-ring { filter: blur(26px) saturate(0.85); }
+.rd.rd--work .rd-glass:not(.rd-bar), .rd--work :is(.form-panel, .manage-panel, .conflict-panel, .privacy-option, .meeting-list-row, .task-card, .data-row, .hairline-row) { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.manage-section.is-loading > :is(.rows, .rd-empty), .manage-section.is-loading .rd-manage-empty { display: none; }
+/* Manage: workspace counts anchoring the left column. */
+.mg-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; margin: auto 0 0 -20px; }
+.mg-counts div { display: grid; padding: 16px; border-radius: 20px; }
+.mg-counts dd { margin: 0; justify-self: start; font-size: clamp(30px, 5vh, 48px); font-weight: 800; line-height: 1.1; }
+.mg-counts dt { font-size: 12px; font-weight: 600; color: var(--text-2); overflow-wrap: anywhere; }
+.wk--manage .manage-section > .rows:has(> .rd-empty) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.wk--manage .manage-section > .rows > .rd-empty { flex: 1; }
+@media (max-width: 1100px) { .mg-counts { margin-left: 0; } }
+/* Skeletons: flat matte blocks in the shape of each row, fading slowly. No moving highlight. */
+.rd { --sk: rgba(52,66,112,0.13); }
+.rd.rx--dark { --sk: rgba(170,186,255,0.12); }
+.sk { display: flex; flex-direction: column; gap: 10px; width: 100%; animation: sk-in 0.3s ease-out both; }
+.sk.cards { display: grid; }
+.sk i, .is-loading .rd-stat b, .wk--attention.is-loading .rd-hero h1, .mg-counts .is-waiting { display: block; flex: none; max-width: 100%; border-radius: 6px; background: var(--sk); color: transparent; animation: sk-fade 1.8s ease-in-out infinite; }
+.is-loading .rd-stat b, .wk--attention.is-loading .rd-hero h1 { width: 2.2ch; }
+.mg-counts .is-waiting { min-width: 1.6ch; }
+.rd .sk .sk-item { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 16px; margin: 0; }
+.rd .sk .task-card { align-items: flex-start; }
+.sk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sk-line { display: flex; align-items: center; gap: 8px; min-height: 16px; }
+.sk-end { display: flex; align-items: center; gap: 14px; }
+.sk .an-bar i:last-child { grid-column: 1 / -1; }
+@keyframes sk-in { from { opacity: 0; } }
+@keyframes sk-fade { 50% { opacity: 0.5; } }
+@media (max-width: 600px) { .sk-end { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sk, .sk i, .is-loading .rd-stat b, .wk--attention.is-loading .rd-hero h1, .mg-counts .is-waiting { animation: none; } }
+/* While loading, the empty list takes no room, so placeholders start where the rows will. */
+.rd.rd .wk--manage .manage-section.is-loading > .rows { display: none; }
+/* Skeletons fill the room that's left, and fade out at the bottom. */
+.sk > * { flex: none; }
+.rd.rd :is(.wk-scroll, .wk-scroll > .rows, .manage-section) > .sk:not(:has(.an-bar)) { flex: 1 1 0; min-height: 220px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.rd.rd .wk-scroll > .rows:not(:has(> :not(.sk))):has(> .sk) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 220px; }
+.rd.rd .wk-scroll:has(> .sk) > .rows:empty { display: none; }
+.sk.cards { grid-auto-rows: max-content; align-content: start; }
+@media (max-width: 1100px) { .rd.rd .sk:not(:has(.an-bar)) { flex: none; height: 420px; } }
+.rd .sk .an-bar i:not(:last-child) { grid-column: auto; }
+/* Notifications has no fixed-height panel, so stop at the bottom of the screen. */
+.rd-notifications-list + .sk, .rd-notifications-list ~ .sk { height: max(220px, calc(100vh - 340px)); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.rd-notification-panel:has(> .sk) .rd-notifications-list:empty { display: none; }
+.rd-notifications-list > .sk { height: max(220px, calc(100vh - 340px)); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
