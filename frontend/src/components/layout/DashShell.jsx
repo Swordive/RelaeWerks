@@ -39,8 +39,10 @@ export default function DashShell({ nav }) {
   const { user, logout } = useAuth();
   const { dark, ring, toggleTheme } = useTheme();
   const { pathname } = useLocation();
-  const list = /^\/(meetings|tasks|search|attention)\/?$/.test(pathname);
-  const work = pathname === "/" ? "" : " rd--work" + (list ? " rd--list" : pathname === "/meetings/new" ? " rd--form" : "");
+  const list = /^\/(meetings|tasks|search|attention|analytics|manage|management)\/?$/.test(pathname);
+  const form = pathname === "/meetings/new";
+  const room = /\/room\/?$/.test(pathname);
+  const work = pathname === "/" ? "" : " rd--work" + (list ? " rd--list" : form ? " rd--form" : room ? " rd--room" : " rd--detail");
   const [navRef, pill] = usePill(pathname, nav.length);
   const [menuAt, setMenuAt] = useState(null);
   const menu = menuAt === pathname; // opening is tied to the page, so navigating closes it

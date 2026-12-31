@@ -15,6 +15,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "./styles/revamp.css";
 import "./styles/dashboard.css";
+import "./styles/mobile.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

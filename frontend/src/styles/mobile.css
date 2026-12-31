@@ -1,0 +1,133 @@
+/* Phone and tablet layout for the login page. Loaded after revamp.css.
+   Everything is inside this query, so desktop is unaffected. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx { min-height: 100dvh; overflow-x: hidden; padding: 0 20px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .rx .rx-main { display: block; min-width: 0; }
+
+  /* Ring: a full-screen background that stays put while the page scrolls. */
+  .rx .rx-stage { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; margin: 0; pointer-events: none;
+    -webkit-mask-image: none; mask-image: none; }
+  /* A veil over the ring keeps the text readable, heavier where the form sits. */
+  .rx.rx .rx-stage::after { z-index: 1; background: linear-gradient(transparent 55%, rgba(232,235,250,0.25)); }
+  .rx.rx--dark .rx-stage::after { background: linear-gradient(transparent 55%, rgba(7,12,27,0.25)); }
+  .rx .rxn-panel { position: relative; z-index: 1; }
+  .rx .rxn-brand h1, .rx .rxn-form { text-shadow: 0 1px 12px color-mix(in srgb, var(--bg, #090e21) 60%, transparent); }
+  .rx:not(.rx--dark) .rxn-brand h1, .rx:not(.rx--dark) .rxn-form { text-shadow: 0 1px 12px #e8ebfa; }
+  .rx .rxn-form .rx-btn { text-shadow: none; }
+  .rx .rxn-rail button { background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+  .rx .rxn-panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 17svh 0 calc(32px + env(safe-area-inset-bottom, 0px)); gap: 28px; }
+  .rx .rxn-panel .rxn-brand, .rx .rxn-panel .rxn-form { width: 100%; max-width: none; margin: 0; }
+  .rx .rxn-panel .rxn-brand h1 { font-size: clamp(44px, 14vw, 68px); }
+  .rx .rxn-panel .rxn-brand p { margin: 10px 0 0; font-size: 17px; }
+  .rx .rxn-form h2 { font-size: 26px; }
+  .rx .rxn-intro { margin: 6px 0 12px; font-size: 15px; }
+
+  /* Comfortable touch targets. */
+  .rx .rxn-field { margin-bottom: 8px; }
+  .rx .rxn-field input { height: 44px; }
+  .rx .rxn-field label { top: 27px; }
+  .rx .rxn-field input:focus + label, .rx .rxn-field input:not(:placeholder-shown) + label, .rx .rxn-field input:-webkit-autofill + label { top: 2px; }
+  .rx .rxn-show { top: 16px; min-width: 44px; height: 44px; font-size: 14px; }
+  .rx .rxn-panel .rxn-form .rx-btn { width: 100%; height: 52px; }
+  .rx .rxn-form form .rx-btn { margin-top: 12px; }
+  .rx .rxn-links { width: 100%; margin-top: 8px; font-size: 14px; }
+  .rx .rxn-links a { padding: 12px 0; }
+
+  /* Seven steps: a swipeable row in place of the tall list. */
+  .rx .rxn-panel .rxn-rail { position: static; width: auto; margin: 0 -20px; padding: 0 20px 8px; display: flex; gap: 12px; height: auto;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; pointer-events: auto; scrollbar-width: none; }
+  .rx .rxn-rail button { flex: 0 0 74%; width: auto; position: static; align-content: start; scroll-snap-align: start; border-color: var(--line); text-align: left; }
+  .rx .rxn-rail button strong { justify-self: start; }
+  .rx .rxn-rail span { opacity: 1; font-size: 14px; }
+  .rx .rxn-rail button.is-on span em { animation: none; }
+}
+
+/* Clear frosted glass: no tint, strong blur, thin border. Form and step cards match. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx .rxn-panel .rxn-form { padding: 22px 18px 14px; }
+  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-rail button { border: 1px solid rgba(70,80,140,0.22); border-radius: 24px;
+    background: transparent; box-shadow: none; -webkit-backdrop-filter: blur(36px); backdrop-filter: blur(36px); }
+  .rx.rx--dark .rxn-panel .rxn-form, .rx.rx--dark .rxn-panel .rxn-rail button { border-color: rgba(200,210,255,0.2); }
+}
+
+/* Portrait: everything, step cards included, on one screen. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .rx.rx .rxn-panel { padding: 12px 0 calc(10px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
+  .rx.rx .rxn-panel .rxn-brand h1 { font-size: clamp(40px, 12vw, 68px); }
+  .rx.rx .rxn-panel .rxn-brand p { margin-top: 4px; font-size: 15px; }
+  .rx.rx .rxn-panel .rxn-form { padding: 14px 16px 6px; }
+  .rx.rx .rxn-form h2 { font-size: 22px; }
+  .rx.rx .rxn-intro { margin: 2px 0 4px; font-size: 13px; }
+  .rx.rx .rxn-field { margin-bottom: 2px; }
+  .rx.rx .rxn-panel .rxn-form .rx-btn { height: 46px; }
+  .rx.rx .rxn-form form .rx-btn { margin-top: 8px; }
+  .rx.rx .rxn-links { margin-top: 2px; }
+  .rx.rx .rxn-panel .rxn-rail { padding-bottom: 0; }
+  .rx.rx .rxn-panel .rxn-rail button { min-height: 0; height: auto; padding: 12px 14px; }
+  .rx.rx .rxn-rail span { font-size: 13px; line-height: 1.35; }
+}
+
+/* The lit card lifts in; the others sit back. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx .rxn-panel .rxn-rail button { opacity: 0.55; transform: scale(0.95) !important;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1), border-color 0.6s ease; }
+  .rx.rx .rxn-panel .rxn-rail button.is-on { opacity: 1; transform: none !important; border-color: rgba(150,165,255,0.6); }
+}
+@media (prefers-reduced-motion: reduce) { .rx.rx .rxn-panel .rxn-rail button { transition: none; } }
+
+/* Portrait: spread the content over the full height of the screen. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .rx.rx { display: flex; flex-direction: column; min-height: 100dvh; }
+  .rx.rx .rx-main { flex: 1; display: flex; flex-direction: column; }
+  .rx.rx .rxn-panel { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 2.5svh; padding-bottom: calc(2.5svh + env(safe-area-inset-bottom, 0px)); }
+  .rx.rx .rxn-field { margin-bottom: clamp(2px, 1.6svh, 18px); }
+  .rx.rx .rxn-panel .rxn-form { padding-top: clamp(14px, 2.6svh, 30px); padding-bottom: clamp(6px, 1.8svh, 22px); }
+  .rx.rx .rxn-panel .rxn-form .rx-btn { height: clamp(46px, 6svh, 56px); }
+}
+
+/* Short landscape: brand and steps on the left, the form on the right. */
+@media (max-height: 600px) and (pointer: coarse) and (orientation: landscape) {
+  .rx.rx { min-height: 100dvh; padding: 0 28px; }
+  .rx.rx .rx-head { min-height: 0; padding: 6px 0; }
+  .rx.rx .rxn-panel { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto;
+    column-gap: 28px; row-gap: 14px; align-content: center; padding: 8px 0; }
+  .rx.rx .rxn-panel .rxn-brand { grid-column: 1; grid-row: 1; align-self: end; }
+  .rx.rx .rxn-panel .rxn-rail { grid-column: 1; grid-row: 2; margin: 0; padding: 0; scroll-padding: 0; min-width: 0; }
+  .rx.rx .rxn-panel .rxn-rail button { flex-basis: 88%; }
+  .rx.rx .rxn-panel .rxn-form { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 10px 16px 2px; }
+  .rx.rx .rxn-panel .rxn-brand h1 { font-size: clamp(36px, 6vw, 64px); }
+  .rx.rx .rxn-intro { display: none; }
+  .rx.rx .rxn-field { margin-bottom: 0; }
+  .rx.rx .rxn-field input { height: 36px; }
+  .rx.rx .rxn-field label { top: 21px; }
+  .rx.rx .rxn-show { top: 8px; height: 36px; }
+  .rx.rx .rxn-panel .rxn-form .rx-btn { height: 40px; }
+  .rx.rx .rxn-links a { padding: 8px 0; }
+}
+@media (max-height: 600px) and (pointer: coarse) and (orientation: landscape) {
+  .rx.rx .rxn-panel { grid-template-rows: auto auto; padding: 4px 0; row-gap: 10px; }
+  .rx.rx .rxn-panel .rxn-rail { align-self: start; align-items: flex-start; height: auto; }
+  .rx.rx .rxn-panel .rxn-rail button { height: auto; min-height: 0; padding: 10px 14px; }
+  .rx.rx .rxn-rail span { font-size: 13px; line-height: 1.35; }
+  .rx.rx .rxn-panel .rxn-brand p { margin-top: 2px; font-size: 14px; line-height: 1.3; }
+  .rx.rx .rxn-panel .rxn-form { padding: 8px 16px 0; }
+  .rx.rx .rxn-form h2 { font-size: 19px; margin: 0; }
+  .rx.rx .rxn-panel .rxn-form .rx-btn { height: 36px; }
+  .rx.rx .rxn-form form .rx-btn { margin-top: 4px; }
+  .rx.rx .rxn-links { margin-top: 0; }
+  .rx.rx .rxn-links a { padding: 5px 0; }
+}
+@media (max-height: 600px) and (pointer: coarse) and (orientation: landscape) {
+  .rx.rx .rxn-panel .rxn-brand p { display: block; position: static; transform: none; width: auto; margin: 2px 0 0; font-size: 14px; white-space: normal; opacity: 1; visibility: visible; color: var(--text); }
+}
+
+/* Title: the same moving blue, violet and copper as the desktop one. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx .rxn-panel.rxn-panel .rxn-brand h1 { --a: #254fa8; --b: #56479c; --c: #9c4e31; width: fit-content; padding-right: 0.1em; text-shadow: none;
+    color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(90deg, transparent 30%, var(--text) 50%), linear-gradient(100deg, var(--a), var(--b), var(--c), var(--b), var(--a));
+    background-size: 100% 100%, 200% 100%; animation: rxn-hue 9s linear infinite; }
+  .rx.rx--dark .rxn-panel.rxn-panel .rxn-brand h1 { --a: #9dbbff; --b: #d3c2ff; --c: #ffc0a0; }
+}
+@media (prefers-reduced-motion: reduce) { .rx.rx .rxn-panel.rxn-panel .rxn-brand h1 { animation: none; } }

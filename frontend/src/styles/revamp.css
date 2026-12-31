@@ -16,7 +16,7 @@
   background: radial-gradient(40% 35% at 30% 40%, rgba(255,150,100,0.28), transparent 70%), radial-gradient(45% 45% at 68% 62%, rgba(70,150,255,0.32), transparent 70%), conic-gradient(from 105deg at 0% 0%, transparent, #fff 8deg, transparent 17deg, #fff 27deg, transparent 40deg); }
 .rx-ring { width: 100%; height: 100%; }
 .rx-ring canvas { display: block; width: 100%; height: 100%; }
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
 .rx { height: auto; min-height: 100%; }
 .rx-stage { position: relative; z-index: 0; top: 0; width: 100%; height: 56vw; min-height: 260px; }
 .rx-head span:nth-child(2) { display: none; }
@@ -31,7 +31,7 @@
 .rx-stage { top: 0; width: 70%; }
 .rx-stage::after { display: none; }
 .rx-ring { }
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
 .rx-stage { width: 100%; }
 }
 .rx-stage { -webkit-mask-image: linear-gradient(transparent 2%, #000 16%); mask-image: linear-gradient(transparent 2%, #000 16%); }
@@ -136,7 +136,7 @@
 @keyframes rxn-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes rxn-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 @keyframes rxn-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
   .rx-main { display: block; }
   .rx .rx-stage { left: 0; width: 100%; }
   .rxn-panel { width: 100%; }
@@ -186,7 +186,7 @@
   .rxn-form .rx-btn { height: 38px; } .rxn-form form .rx-btn { margin-top: 4px; } .rxn-form .rx-btn--quiet { margin-top: 6px; }
   .rxn-thread { height: 104px; margin: 0; }
 }
-@media (max-width: 1100px) { .rxn-brand, .rxn-form { margin: 16px auto; width: min(100%, 420px); } .rxn-brand h1 { font-size: 56px; } .rxn-brand p { font-size: 16px; } }
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) { .rxn-brand, .rxn-form { margin: 16px auto; width: min(100%, 420px); } .rxn-brand h1 { font-size: 56px; } .rxn-brand p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .rxn-thread path + path, .rxn-thread i { transition: none; } .rxn-thread > p { animation: none; } }
 .rx .rxn-field input[type="password"] { font-family: Arial, sans-serif; font-size: 18px; letter-spacing: 0.12em; }
 
@@ -221,7 +221,7 @@
 @media (min-width: 1101px) and (max-height: 880px) {
   .rxn-panel { --top: 11vh; --near: 1.2vh; --far: 3vh; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
   .rxn-panel .rxn-brand, .rxn-panel .rxn-form, .rxn-panel .rxn-brand p { position: static; white-space: normal; }
   .rxn-panel .rxn-brand p { margin-left: 0; }
   .rxn-panel .rxn-form { min-width: 0; }
@@ -305,7 +305,7 @@
 }
 /* Description lines follow the wave; the stacked mobile list stays straight. */
 .rxn-rail span em { position: relative; }
-@media (max-width: 1100px) { .rxn-rail span em { left: 0 !important; } }
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) { .rxn-rail span em { left: 0 !important; } }
 /* Light mode: darker greys so labels, links and descriptions stay readable on the pale background. */
 .rx:not(.rx--dark) { --text-2: #363f52; --text-3: #465066; }
 .rx:not(.rx--dark) .rxn-field label, .rx:not(.rx--dark) .rxn-show { font-weight: 500; }

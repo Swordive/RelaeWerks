@@ -152,5 +152,16 @@ export default function Settings() {
     ...(user?.employee_id ? [{ value: "voice", label: "Voice profile" }] : []),
     ...(isAdmin ? [{ value: "organisation", label: "Organisation" }] : []),
   ];
-  return <div className="page"><header className="page-head"><span className="label">Preferences and privacy</span><h1 className="display title">Settings.</h1><p className="muted">Account, authentication, privacy controls and organisation policy.</p></header><Tabs value={tab} onChange={setTab} tabs={tabs}/>{tab === "account" && <PersonalSettings user={user} />}{tab === "security" && <SecuritySettings/>}{tab === "voice" && user?.employee_id && <VoiceProfileSettings/>}{tab === "organisation" && isAdmin && <OrganisationSettings/>}</div>;
+  return <div className="page rd-screen rd-screen--settings">
+    <header className="rd-hero rd-screen-hero"><span className="label">Preferences and privacy</span><h1>Settings.</h1><p className="rd-sub">Account, authentication, privacy controls and organisation policy.</p></header>
+    <div className="rd-screen-content">
+      <div className="rd-screen-tabs"><Tabs value={tab} onChange={setTab} tabs={tabs}/></div>
+      <div className="rd-screen-panel" key={tab}>
+        {tab === "account" && <PersonalSettings user={user} />}
+        {tab === "security" && <SecuritySettings/>}
+        {tab === "voice" && user?.employee_id && <VoiceProfileSettings/>}
+        {tab === "organisation" && isAdmin && <OrganisationSettings/>}
+      </div>
+    </div>
+  </div>;
 }

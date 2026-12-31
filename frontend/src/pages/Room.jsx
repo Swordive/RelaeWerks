@@ -119,21 +119,21 @@ export default function Room() {
     if (out) setBreakouts(out);
   }
 
-  if (!room) return <div className="page"><Link to={`/meetings/${id}`}>← Meeting</Link>{error ? <p className="form-error">{error}</p> : <p className="muted">Loading room…</p>}</div>;
+  if (!room) return <div className="page rd-page rd-page--room"><Link className="back-link" to={`/meetings/${id}`}>← Meeting</Link>{error ? <p className="form-error">{error}</p> : <p className="muted">Loading room…</p>}</div>;
   const needsNotice = room.recording && !accepted;
   const inBreakout = join && isBreakout;
 
   return (
-    <div className="page">
-      <Link to={`/meetings/${id}`}>← Meeting details</Link>
-      <header className="page-head">
+    <div className="page rd-page rd-page--room">
+      <Link className="back-link" to={`/meetings/${id}`}>← Meeting details</Link>
+      <header className="page-head rd-hero rd-detail-hero">
         <span className="label">LIVE SESSION</span>
         <h1 className="display title">Meeting room.</h1>
         <p className="muted">Manage the live session, participants, chat and room controls.</p>
       </header>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      {join ? <><LiveRoom join={join} isBreakout={!!inBreakout} onBreakoutAssigned={handleBreakoutAssigned} onReturnToMain={inBreakout ? returnToMain : undefined} onLeave={() => { setJoin(null); setIsBreakout(false); }} />{inBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}</> : (
+      {join ? <div className="rd-live-panel"><LiveRoom join={join} isBreakout={!!inBreakout} onBreakoutAssigned={handleBreakoutAssigned} onReturnToMain={inBreakout ? returnToMain : undefined} onLeave={() => { setJoin(null); setIsBreakout(false); }} />{inBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}</div> : (
         <div className="form-panel">
           <span className="label">Room is {room.room_state.toLowerCase()}{room.locked ? " · locked" : ""} · {room.present_count} present</span>
           {room.recording && <label className="check-field"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />{room.recording_notice || "This meeting is recorded."} I understand.</label>}
@@ -146,7 +146,7 @@ export default function Room() {
         </div>
       )}
 
-      <section>
+      <section className="manage-panel rd-room-participants">
         <span className="label">Participants</span>
         <div className="rows">
           {room.participants.map((p) => <div className="data-row" key={p.identity}>
@@ -200,7 +200,7 @@ export default function Room() {
         </section>
       </>}
 
-      {join && <section><span className="label">Chat</span><div className="chat">{chat.map((m) => <p key={m.id}><strong>{m.display_name}</strong>{m.to_identity ? " (private)" : ""}: {m.text}</p>)}</div><form className="chat__form" onSubmit={send}><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message" maxLength={4000} /><button className="small-action">Send</button></form></section>}
+      {join && <section className="manage-panel rd-room-chat"><span className="label">Chat</span><div className="chat">{chat.map((m) => <p key={m.id}><strong>{m.display_name}</strong>{m.to_identity ? " (private)" : ""}: {m.text}</p>)}</div><form className="chat__form" onSubmit={send}><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message" maxLength={4000} /><button className="small-action">Send</button></form></section>}
     </div>
   );
 }

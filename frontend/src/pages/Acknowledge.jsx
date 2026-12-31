@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
+import AuthPage from "../components/layout/AuthPage";
 
 // Public page for the one-click link in assignment emails: /acknowledge?token=TOKEN
 export default function Acknowledge() {
@@ -25,21 +26,17 @@ export default function Acknowledge() {
 
   const task = info?.task;
   return (
-    <div className="page">
-      <header className="page-head">
-        <span className="label">TASK CONFIRMATION</span>
-        <h1 className="display title">Acknowledge task.</h1>
-        <p className="muted">Review the assignment details and confirm whether you can take ownership.</p>
-      </header>
+    <AuthPage title="Acknowledge task." subtitle="Review the assignment details and confirm whether you can take ownership.">
       {error && <p className="form-error" role="alert">{error}</p>}
       {task && (
-        <div className="form-panel">
+        <div className="form-panel rd-public-task">
+          <span className="label">Task assignment</span>
           <strong>{task.title}</strong>
           <p className="muted">{task.meeting_title || "Meeting"} · {task.assignee_name} · Due {task.deadline_date ? formatDate(task.deadline_date) : task.deadline_raw || "no deadline"}</p>
           <p>{info.message}</p>
           {info.outcome === "can_acknowledge" && <button className="round-btn" disabled={busy} onClick={confirm}>{busy ? "Saving…" : "Yes, I'll take this"}</button>}
         </div>
       )}
-    </div>
+    </AuthPage>
   );
 }

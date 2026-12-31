@@ -9,9 +9,14 @@ const STEPS = [
   ["Assign", "Action items turn into tasks with an owner, and each owner receives theirs by email.", 0.27],
   ["Follow through", "Tasks get acknowledged. Reminders go out, and work that stalls is escalated.", 0.1],
 ];
-const STEP = 5000; // ms the pulse takes from one node to the next
-const LEAD = 2000; // ms from the foot of the wave to the first node
-const LOOP = LEAD + STEP * STEPS.length;
+// Phones and tablets have no wave to watch, so the cards move on sooner.
+const COMPACT = "(max-width: 1100px), (max-height: 600px) and (pointer: coarse)";
+const timing = () => {
+  const compact = window.matchMedia(COMPACT).matches;
+  const step = compact ? 2500 : 5000; // ms the pulse takes from one node to the next
+  const lead = compact ? 0 : 2000; // ms from the foot of the wave to the first node
+  return { STEP: step, LEAD: lead, LOOP: lead + step * STEPS.length };
+};
 const POINTS = 400;
 const HEAD = 56; // px of page header; heights below are fractions of the space under it
 
@@ -60,6 +65,7 @@ export default function FlowThread() {
 
   useEffect(() => {
     const el = rail.current;
+    const { STEP, LEAD, LOOP } = timing();
     const [base, pulse, ...echoes] = el.querySelectorAll("svg > path");
     const nodes = el.querySelectorAll("svg > g");
     const cards = el.querySelectorAll("button");
@@ -131,6 +137,31 @@ export default function FlowThread() {
     resize.observe(el);
     return () => { cancelAnimationFrame(frame); resize.disconnect(); };
   }, []);
+
+  // Phones and tablets: the row slides to whichever step is lit. A swipe pauses it.
+  const touched = useRef(-Infinity);
+  useEffect(() => {
+    const el = rail.current;
+    const mark = () => { touched.current = performance.now(); };
+    const events = ["touchstart", "touchend", "wheel"];
+    events.forEach((name) => el.addEventListener(name, mark, { passive: true }));
+    return () => events.forEach((name) => el.removeEventListener(name, mark));
+  }, []);
+  useEffect(() => {
+    if (active < 0 || !window.matchMedia(COMPACT).matches) return;
+    if (performance.now() - touched.current < 8000) return;
+    const row = rail.current;
+    const cards = [...row.querySelectorAll("button")];
+    const n = cards.length;
+    const left = (card) => card.offsetLeft - Math.min(...cards.map((c) => c.offsetLeft));
+    // Endless loop: move the cards round so one sits before the card on screen and the rest after it.
+    const gap = (card) => Math.abs(left(card) - row.scrollLeft);
+    const shown = cards.reduce((best, card, i) => (gap(card) < gap(cards[best]) ? i : best), 0);
+    cards.forEach((card, i) => { card.style.order = (i - shown + 1 + n) % n; });
+    row.scrollTo({ left: left(cards[shown]), behavior: "instant" }); // same card stays in view
+    // scrollTo on the row only, so the page itself never jumps.
+    row.scrollTo({ left: left(cards[active]), behavior: "smooth" });
+  }, [active]);
 
   return (
     <div ref={rail} className="rxn-rail">

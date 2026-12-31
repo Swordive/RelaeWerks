@@ -1,13 +1,17 @@
-// Shared layout for sign-up, verification and password recovery screens.
+import PublicShell from "./PublicShell";
+
+// Shared visual frame for sign-up, verification and password recovery screens.
 export default function AuthPage({ title, subtitle, children }) {
   return (
-    <div className="auth-page">
-      <header className="page-head">
-        <span className="label">RELAEWERKS ACCOUNT</span>
-        <h1 className="display title">{title}</h1>
-        {subtitle && <p className="muted">{subtitle}</p>}
-      </header>
-      {children}
-    </div>
+    <PublicShell>
+      <div className="rd-public-auth">
+        <header className="rd-hero rd-public-hero">
+          <span className="label">RelaeWerks account</span>
+          <h1>{title}</h1>
+          {subtitle && <p className="rd-sub">{subtitle}</p>}
+        </header>
+        {children}
+      </div>
+    </PublicShell>
   );
 }

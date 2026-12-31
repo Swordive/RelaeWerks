@@ -1,11 +1,17 @@
 import { Navigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import Tabs from "../components/ui/Tabs";
 import DirectoryPanel from "../components/management/DirectoryPanel";
 import AccountsPanel from "../components/management/AccountsPanel";
 import OperationsPanel from "../components/management/OperationsPanel";
 import IntegrationsPanel from "../components/management/IntegrationsPanel";
+
+const TAB_COPY = {
+  directory: "People, departments and the projects that bring them together.",
+  accounts: "Login identities, access levels and account status.",
+  operations: "Workspace rules, queues and operational records.",
+  integrations: "Connected services and the routes between them.",
+};
 
 export default function Management() {
   const { user } = useAuth();
@@ -23,12 +29,29 @@ export default function Management() {
     ] : []),
   ];
 
-  return <div className="page management-page">
-    <header className="page-head"><span className="label">Workspace controls</span><h1 className="display title">Manage.</h1><p className="muted">People, access, operational records and connected services.</p></header>
-    <Tabs value={tab} onChange={setTab} tabs={tabs}/>
-    {tab === "directory" && <DirectoryPanel isAdmin={isAdmin}/>}
-    {tab === "accounts" && isAdmin && <AccountsPanel/>}
-    {tab === "operations" && isAdmin && <OperationsPanel/>}
-    {tab === "integrations" && isAdmin && <IntegrationsPanel/>}
-  </div>;
+  return (
+    <div className="page wk wk--manage">
+      <div className="mg-side">
+        <div className="rd-hero">
+          <h1>Manage.</h1>
+          <p className="rd-sub">The people, permissions and connected services behind the work.</p>
+        </div>
+        <nav className="mg-areas rd-glass" aria-label="Manage sections">
+          {tabs.map((t) => (
+            <button type="button" key={t.value} aria-current={tab === t.value ? "page" : undefined} onClick={() => setTab(t.value)}>
+              <strong>{t.label}</strong><span>{TAB_COPY[t.value]}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <section className="wk-panel rd-glass" aria-label={tab}>
+        <div className="wk-scroll" key={tab}>
+          {tab === "directory" && <DirectoryPanel isAdmin={isAdmin}/>}
+          {tab === "accounts" && isAdmin && <AccountsPanel/>}
+          {tab === "operations" && isAdmin && <OperationsPanel/>}
+          {tab === "integrations" && isAdmin && <IntegrationsPanel/>}
+        </div>
+      </section>
+    </div>
+  );
 }

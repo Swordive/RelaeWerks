@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
-import Tabs from "../ui/Tabs";
 
 const stamp = (v) => v ? new Date(v).toLocaleString("en-IN") : "—";
 export default function OperationsPanel() {
@@ -28,16 +27,20 @@ export default function OperationsPanel() {
     if (tab === "rooms") api("/admin/rooms/health").then(setRoomHealth).catch((e) => setError(e.message));
   }, [tab, loadAudit, loadEmails]);
 
-  return <div className="manage-section">
+  return <div className="manage-section mg-ops">
     <div><span className="label">Operations</span><p className="muted">Audit trail, outbound email, AI-analysis feedback and room service checks.</p></div>
-    <Tabs value={tab} onChange={(v) => { setTab(v); setError(""); }} tabs={[{ value: "audit", label: "Audit log" }, { value: "email", label: "Email history" }, { value: "feedback", label: "AI feedback" }, { value: "rooms", label: "Room health" }]}/>
+    <div className="seg an-seg" role="group" aria-label="View" style={{ "--n": 4, "--i": [{ value: "audit", label: "Audit log" }, { value: "email", label: "Email history" }, { value: "feedback", label: "AI feedback" }, { value: "rooms", label: "Room health" }].findIndex((t) => t.value === tab) }}>
+      {[{ value: "audit", label: "Audit log" }, { value: "email", label: "Email history" }, { value: "feedback", label: "AI feedback" }, { value: "rooms", label: "Room health" }].map((t) => <button type="button" key={t.value} aria-pressed={tab === t.value} onClick={() => { const v = t.value; setTab(v); setError(""); }}>{t.label}</button>)}
+    </div>
     {error && <p className="form-error">{error}</p>}
     {tab === "audit" && <>
       <div className="task-filters"><input placeholder="Action prefix (e.g. task.)" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}/><input placeholder="Entity type" value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)}/><button className="small-action" onClick={loadAudit}>Apply filters</button></div>
-      <div className="rows">{audit?.items?.map((a) => <article className="data-row" key={a.id}><div><strong>{a.action}</strong><p className="muted">{a.entity_type || "Entity"} {a.entity_id ? `· ${a.entity_id}` : ""}</p>{a.details && <details><summary className="text-button">Details</summary><pre className="json-preview">{JSON.stringify(a.details, null, 2)}</pre></details>}</div><small>{stamp(a.created_at)}</small></article>)}{audit && !audit.items.length && <p className="empty">No audit records match.</p>}</div>
+      {audit?.items?.length === 0 && <div className="rd-empty"><h3>A clean record.</h3><p>Changes made across the workspace will be listed here.</p></div>}
+      <div className="rows">{audit?.items?.map((a) => <article className="data-row" key={a.id}><div><strong>{a.action}</strong><p className="muted">{a.entity_type || "Entity"} {a.entity_id ? `· ${a.entity_id}` : ""}</p>{a.details && <details><summary className="text-button">Details</summary><pre className="json-preview">{JSON.stringify(a.details, null, 2)}</pre></details>}</div><small>{stamp(a.created_at)}</small></article>)}</div>
       {audit && <p className="muted">{audit.total} records in this result set.</p>}
     </>}
     {tab === "email" && <>
+      {emails?.items?.length === 0 && <div className="rd-empty"><h3>No mail sent yet.</h3><p>Every outbound email and its delivery status will appear here.</p></div>}
       <div className="rows">{emails?.items?.map((m) => <article className="data-row" key={m.id}><div><strong>{m.subject}</strong><p className="muted">{m.recipient_email} · {m.provider}</p><small>{m.status} · {m.attempts} attempt(s){m.task_id ? ` · Task ${m.task_id.slice(0, 8)}` : ""}</small>{m.error && <p className="form-error">{m.error}</p>}</div><small>{stamp(m.sent_at || m.created_at)}</small></article>)}{emails && !emails.items.length && <p className="empty">No email delivery records found.</p>}</div>
     </>}
     {tab === "feedback" && feedback && <>

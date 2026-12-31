@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import LiveRoom from "../components/room/LiveRoom";
+import AuthPage from "../components/layout/AuthPage";
+import PublicShell from "../components/layout/PublicShell";
 
 // Public page opened from a guest invite link: /join?invite=TOKEN (no account needed).
 export default function GuestJoin() {
@@ -71,19 +73,17 @@ export default function GuestJoin() {
     else setError("Reopen the meeting invite to return to the main room.");
   }, [mainJoin]);
 
-  if (join) return <div className="page">
-    {error && <p className="form-error" role="alert">{error}</p>}
-    <LiveRoom join={join} isBreakout={isBreakout} onBreakoutAssigned={joinBreakout} onReturnToMain={isBreakout ? returnToMain : undefined} onLeave={() => setJoin(null)} />
-    {isBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}
-    <section><span className="label">Chat</span><div className="chat">{chat.map((m) => <p key={m.id}><strong>{m.display_name}</strong>{m.to_identity ? " (private)" : ""}: {m.text}</p>)}</div><form className="chat__form" onSubmit={sendChat}><input value={chatText} onChange={(e) => setChatText(e.target.value)} placeholder="Type a message" maxLength={4000} /><button className="small-action">Send</button></form></section>
-  </div>;
+  if (join) return <PublicShell wide>
+    <div className="rd-public-room">
+      <header className="rd-hero rd-public-hero"><span className="label">RelaeWerks guest access</span><h1>Meeting room.</h1><p className="rd-sub">You're connected as a guest. Keep this page open while you participate.</p></header>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="rd-live-panel"><LiveRoom join={join} isBreakout={isBreakout} onBreakoutAssigned={joinBreakout} onReturnToMain={isBreakout ? returnToMain : undefined} onLeave={() => setJoin(null)} /></div>
+      {isBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}
+      <section className="manage-panel rd-room-chat"><span className="label">Chat</span><div className="chat">{chat.map((m) => <p key={m.id}><strong>{m.display_name}</strong>{m.to_identity ? " (private)" : ""}: {m.text}</p>)}</div><form className="chat__form" onSubmit={sendChat}><input value={chatText} onChange={(e) => setChatText(e.target.value)} placeholder="Type a message" maxLength={4000} /><button className="small-action">Send</button></form></section>
+    </div>
+  </PublicShell>;
   return (
-    <div className="page">
-      <header className="page-head">
-        <span className="label">RELAEWERKS GUEST ACCESS</span>
-        <h1 className="display title">{preview ? preview.meeting_title : "Join meeting"}.</h1>
-        <p className="muted">Review the session details and recording notice before joining.</p>
-      </header>
+    <AuthPage title={`${preview ? preview.meeting_title : "Join meeting"}.`} subtitle="Review the session details and recording notice before joining.">
       {error && <p className="form-error" role="alert">{error}</p>}
       {ticket && <p className="muted">Waiting for the host to let you in…</p>}
       {preview && !ticket && (
@@ -96,6 +96,6 @@ export default function GuestJoin() {
           <button className="round-btn" disabled={!name.trim() || (preview.recording && !accepted) || preview.room_state !== "OPEN"}>Join meeting</button>
         </form>
       )}
-    </div>
+    </AuthPage>
   );
 }

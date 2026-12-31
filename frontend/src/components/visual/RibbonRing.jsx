@@ -117,13 +117,16 @@ export default function RibbonRing({ className = "", dark = false, control, calm
         target.x = e.clientX / window.innerWidth - 0.5;
         target.y = e.clientY / window.innerHeight - 0.5;
       };
+      // Phones and tablets: frame the whole ring, and let it move by itself (no mouse).
+      const compact = window.matchMedia("(max-width: 1100px), (max-height: 600px) and (pointer: coarse)");
       const draw = (time = 0) => {
         const s = still ? 0 : time / 1000;
         now.x += (target.x - now.x) * 0.04;
         now.y += (target.y - now.y) * 0.04;
-        euler.set(now.y * 0.3, now.x * 0.4, 0);
+        const drift = compact.matches ? 1 : 0;
+        euler.set(now.y * 0.3 + drift * Math.sin(s * 0.5) * 0.05, now.x * 0.4 + drift * Math.sin(s * 0.35) * 0.07, 0);
         pose.quaternion.copy(sway.setFromEuler(euler)).multiply(tilt);
-        finish.forEach((mesh) => { mesh.rotation.z = s * 0.05; });
+        finish.forEach((mesh) => { mesh.rotation.z = s * (drift ? 0.14 : 0.05); });
         if (wave) {
           const t = Math.min(1, (performance.now() - wave.at) / 1800);
           for (let i = 0; i < COUNT; i++) if (i / COUNT <= t) wear(i, wave.night);
@@ -158,8 +161,11 @@ export default function RibbonRing({ className = "", dark = false, control, calm
         if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        camera.position.z = (w > 700 ? 6.2 : 7.6) / Math.min(1, camera.aspect * 0.95);
-        pose.position.set(w > 700 ? -0.55 : 0, w > 700 ? 0.08 : 0, 0);
+        const wide = !compact.matches && w > 700;
+        camera.position.z = compact.matches ? (camera.aspect > 1 ? 6.2 : 7.8) : (w > 700 ? 6.2 : 7.6) / Math.min(1, camera.aspect * 0.95);
+        // Compact: the ring is bigger than the screen, centred just past the left edge.
+        const halfWidth = camera.position.z * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+        pose.position.set(compact.matches ? -halfWidth * (camera.aspect > 1 ? 0.85 : 1.25) : wide ? -0.55 : 0, wide ? 0.08 : 0, 0);
         // Far fins fade into the page colour, so the ring sits in the same air as the text.
         scene.fog = new THREE.Fog(fog, camera.position.z - 0.4, camera.position.z + 3.4);
         camera.updateProjectionMatrix();

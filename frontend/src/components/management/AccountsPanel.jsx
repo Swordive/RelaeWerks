@@ -42,20 +42,30 @@ export default function AccountsPanel() {
   }
 
   return <div className="manage-section">
-    <div className="list-head"><div><span className="label">Login accounts</span><p className="muted">Set account roles and access. This is separate from the employee directory.</p></div><input placeholder="Search accounts" value={query} onChange={(e) => setQuery(e.target.value)}/></div>
+    <div className="rd-manage-directory-head rd-manage-accounts-head">
+      <div className="rd-manage-directory-title"><h2>Accounts & permissions</h2><p className="muted">Manage sign-in identities separately from the employee directory.</p></div>
+      <label className="rd-manage-search"><input aria-label="Search accounts" placeholder="Email address or account ID" value={query} onChange={(e) => setQuery(e.target.value)}/></label>
+    </div>
     <label className="check-field"><input type="checkbox" checked={disabledOnly} onChange={(e) => setDisabledOnly(e.target.checked)}/>Show disabled accounts only</label>
     {error && <p className="form-error">{error}</p>}
     {notice && <p className="muted">{notice}</p>}
-    <div className="rows">{visible.map((u) => <article className="data-row account-row" key={u.id}>
-      <div><strong>{u.email}</strong><p className="muted">{u.is_verified ? "Verified" : "Unverified"} · {u.employee_id ? `Employee linked: ${u.employee_id.slice(0, 8)}…` : "No employee link"}</p><small className="mono">{u.id}</small></div>
+    <div className="rows account-list">{visible.map((u) => <article className="data-row account-row" key={u.id}>
+      <div className="account-summary">
+        <strong>{u.email}</strong>
+        <p className="muted">{u.is_verified ? "Verified" : "Unverified"} · {u.employee_id ? `Employee linked: ${u.employee_id.slice(0, 8)}…` : "No employee link"}</p>
+        <div className="account-id-block" title={`Account ID: ${u.id}`}>
+          <span className="account-id-label">ACCOUNT ID <span>· UNIQUE LOGIN IDENTIFIER</span></span>
+          <small className="mono">{u.id}</small>
+        </div>
+      </div>
       <div className="account-controls">
-        <label className="field"><span className="label">Role</span><select value={u.role} disabled={busy === u.id} onChange={(e) => update(u.id, "role", { role: e.target.value })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></label>
-        <label className="check-field"><input type="checkbox" checked={u.is_active} disabled={busy === u.id} onChange={(e) => update(u.id, "active", { is_active: e.target.checked })}/>{u.is_active ? "Active" : "Disabled"}</label>
-        {isSuperAdmin && !u.is_active && u.id !== me?.id && <>
+        <label className="field account-role-control"><span className="label">Access role</span><select aria-label={`Role for ${u.email}`} value={u.role} disabled={busy === u.id} onChange={(e) => update(u.id, "role", { role: e.target.value })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></label>
+        <label className={`check-field account-active-control ${u.is_active ? "is-active" : "is-disabled"}`} title="Toggle whether this account can sign in"><input type="checkbox" checked={u.is_active} disabled={busy === u.id} onChange={(e) => update(u.id, "active", { is_active: e.target.checked })}/><span className="account-status-switch" aria-hidden="true"><i/></span><span className="account-active-copy">{u.is_active ? "Active" : "Disabled"}</span></label>
+        {isSuperAdmin && !u.is_active && u.id !== me?.id && <div className="account-danger-actions">
           <button className="text-button danger-link" disabled={busy === u.id} onClick={() => deletePermanently(u, false)}>{busy === u.id ? "Deleting…" : "Delete account"}</button>
           <button className="text-button danger-link" disabled={busy === u.id} onClick={() => deletePermanently(u, true)}>Erase completely</button>
-        </>}
+        </div>}
       </div>
-    </article>)}{visible.length === 0 && <p className="empty">{disabledOnly ? "No disabled accounts found." : "No accounts found."}</p>}</div>
+    </article>)}{visible.length === 0 && <div className="rd-manage-empty rd-manage-empty--account"><span className="rd-manage-empty-index">07</span><div className="rd-manage-empty-copy"><span className="label">ACCESS REGISTER</span><h3>{disabledOnly ? "No disabled accounts." : "No accounts to show."}</h3><p>{disabledOnly ? "Every account in the register is currently active." : "Login accounts will appear here as people are invited into the workspace."}</p></div></div>}</div>
   </div>;
 }
