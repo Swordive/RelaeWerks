@@ -76,7 +76,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, booting, login, logout, finishLogin }), [user, booting, login, logout, finishLogin]);
+  const refresh = useCallback(async () => setUser(await api("/auth/me")), []);
+
+  const value = useMemo(() => ({ user, booting, login, logout, finishLogin, refresh }), [user, booting, login, logout, finishLogin, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -63,6 +63,8 @@ async def delete_account(db: AsyncSession, user: User, ip: str | None) -> None:
     user.is_verified = False
     user.last_login_at = None
     user.employee_id = None
+    user.avatar = None
+    user.full_name = None
     user.auth_token_version += 1
     user.totp_enabled = False
     user.totp_secret_encrypted = None

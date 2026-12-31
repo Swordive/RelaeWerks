@@ -135,6 +135,16 @@ export default function RibbonRing({ className = "", dark = false, control, calm
         }
         renderer.render(scene, camera);
       };
+      // Behind the app's frosted panels every new frame is re-blurred, so the calm ring
+      // runs at about 30 fps and holds still while someone is typing.
+      let last = 0;
+      const frame = (time) => {
+        if (calm && !wave) {
+          if (document.activeElement?.matches("input:not([type=range], [type=checkbox]), textarea") || time - last < 32) return;
+          last = time;
+        }
+        draw(time);
+      };
       applyRef.current = () => {
         if (held) return; // the wave will bring the new colours
         wave = null;
@@ -153,7 +163,7 @@ export default function RibbonRing({ className = "", dark = false, control, calm
           held = false;
           fogFrom.copy(fog);
           wave = { night: night ? 1 : 0, at: performance.now() };
-          renderer.setAnimationLoop(draw);
+          renderer.setAnimationLoop(frame);
         },
       };
       const observer = new ResizeObserver(() => {
@@ -174,7 +184,7 @@ export default function RibbonRing({ className = "", dark = false, control, calm
       observer.observe(host);
       if (!still) {
         if (!calm) window.addEventListener("pointermove", onMove);
-        renderer.setAnimationLoop(draw);
+        renderer.setAnimationLoop(frame);
       }
       dispose = () => {
         applyRef.current = null;

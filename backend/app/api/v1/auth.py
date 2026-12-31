@@ -1,15 +1,21 @@
 from urllib.parse import urlencode
 
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from sqlalchemy import select
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
-from app.dependencies import AppSettings, CurrentUser, DbSession
-from app.models import Employee
+from app.dependencies import AppSettings, CurrentUser, DbSession, RequireSuperAdmin
+from app.models import Employee, User
+from app.services.audit_service import audit
 from app.schemas.auth import (
     AccountDeletionRequest,
+    AccountName,
+    AccountRead,
+    AvatarUpdate,
     EmailRequest,
     LoginClaimRequest,
     LoginMfaPending,
@@ -133,6 +139,32 @@ async def me(user: CurrentUser, db: DbSession):
     if employee is not None and employee.deleted_at is None:
         data.employee = EmployeeRead.model_validate(employee)
     return data
+
+
+@router.put("/account/avatar", status_code=status.HTTP_204_NO_CONTENT, dependencies=[limited])
+async def set_avatar(body: AvatarUpdate, user: CurrentUser, db: DbSession):
+    user.avatar = body.avatar
+    await db.commit()
+
+
+@router.get("/accounts", response_model=list[AccountRead], dependencies=[RequireSuperAdmin])
+async def list_accounts(db: DbSession):
+    return (await db.scalars(select(User).where(User.deleted_at.is_(None)).order_by(User.email))).all()
+
+
+@router.patch("/accounts/{account_id}/name", response_model=AccountRead, dependencies=[RequireSuperAdmin, limited])
+async def rename_account(account_id: uuid.UUID, body: AccountName, user: CurrentUser, db: DbSession):
+    target = await db.get(User, account_id)
+    if target is None or target.deleted_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Account not found.")
+    name = " ".join(body.full_name.split())
+    if not name:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Enter a name.")
+    target.full_name = name
+    await audit(db, "account.renamed", actor_id=user.id, entity_type="user", entity_id=target.id)
+    await db.commit()
+    await db.refresh(target)
+    return target
 
 
 @router.get("/2fa/status", response_model=TotpStatusResponse)

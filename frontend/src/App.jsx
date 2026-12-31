@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import AppShell from "./components/layout/AppShell";
+import BootScreen from "./components/ui/BootScreen";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import { Meetings, NewMeeting, MeetingDetail } from "./pages/Meetings";
@@ -25,7 +26,7 @@ import SearchAsk from "./pages/SearchAsk";
 function Protected({ children }) {
   const { user, booting } = useAuth();
   const location = useLocation();
-  if (booting) return <div className="loading-screen">Loading RelaeWerks…</div>;
+  if (booting) return <BootScreen />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
 }

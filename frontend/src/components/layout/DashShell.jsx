@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import RibbonRing from "../visual/RibbonRing";
+import Avatar from "../ui/Avatar";
 import ThemeSwitch, { useTheme } from "../visual/ThemeSwitch";
 import RouteErrorBoundary from "../ui/RouteErrorBoundary";
 
@@ -39,7 +40,7 @@ export default function DashShell({ nav }) {
   const { user, logout } = useAuth();
   const { dark, ring, toggleTheme } = useTheme();
   const { pathname } = useLocation();
-  const list = /^\/(meetings|tasks|search|attention|analytics|manage|management)\/?$/.test(pathname);
+  const list = /^\/(meetings|tasks|search|attention|analytics|manage|management|notifications|settings)\/?$/.test(pathname);
   const form = pathname === "/meetings/new";
   const room = /\/room\/?$/.test(pathname);
   const work = pathname === "/" ? "" : " rd--work" + (list ? " rd--list" : form ? " rd--form" : room ? " rd--room" : " rd--detail");
@@ -54,6 +55,7 @@ export default function DashShell({ nav }) {
         <button type="button" className="rd-menu" aria-expanded={menu} aria-label="Menu" onClick={() => setMenuAt(menu ? null : pathname)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>
         <nav data-open={menu} onClick={(e) => e.target.closest("a") && setMenuAt(null)} ref={navRef} aria-label="Main">{pill && <i className="rd-pill" style={pill} aria-hidden="true" />}{nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}</nav>
         <ThemeSwitch dark={dark} toggleTheme={toggleTheme} />
+        <Link to="/settings" aria-label="Your profile"><Avatar user={user} /></Link>
         <button type="button" className="rd-out" onClick={logout} aria-label="Sign out" title={user?.email}><LogOut size={17} /></button>
       </header>
       <main className={work ? "rd-sheet" : ""}><RouteErrorBoundary resetKey={pathname}><Outlet /></RouteErrorBoundary></main>

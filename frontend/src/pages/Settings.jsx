@@ -1,7 +1,10 @@
+import Toast from "../components/ui/Toast";
+import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { api, downloadFile } from "../api/client";
+import { AudioLines, Building2, Camera, Users, ShieldCheck, UserRound } from "lucide-react";
+import Avatar, { displayName } from "../components/ui/Avatar";
 import { useAuth } from "../context/AuthContext";
-import Tabs from "../components/ui/Tabs";
 
 const commaList = (value) => (value || "").split(",").map((x) => x.trim()).filter(Boolean);
 const toForm = (s) => ({
@@ -14,8 +17,52 @@ const toForm = (s) => ({
   company_vocabulary: (s.company_vocabulary || []).join(", "),
 });
 
+function Chips({ label, value, onChange, placeholder, numeric }) {
+  const [draft, setDraft] = useState("");
+  const list = commaList(value);
+  function add() {
+    const next = commaList(draft).filter((x) => !list.includes(x) && (!numeric || Number.isFinite(Number(x))));
+    if (next.length) onChange([...list, ...next].join(", "));
+    setDraft("");
+  }
+  return <div className="field st-chips"><span className="label">{label}</span>
+    <div>{list.map((x, i) => <button type="button" key={x + i} aria-label={`Remove ${x}`} onClick={() => onChange(list.filter((_, n) => n !== i).join(", "))}>{x} ×</button>)}
+      <input aria-label={label} value={draft} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} onBlur={add} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /></div></div>;
+}
+
+function Confidence({ form, set }) {
+  const high = Number(form.high_confidence_threshold), medium = Number(form.medium_confidence_threshold);
+  const pct = (n) => `${Math.round(n * 100)}%`;
+  const handle = (key, label, value, lo, hi) => <input type="range" aria-label={label} min="0" max="1" step="0.01" value={value} onChange={(e) => set(key, Math.min(hi, Math.max(lo, Number(e.target.value))))} />;
+  return <div className="st-band">
+    <div className="st-track">
+      <div aria-hidden="true"><i style={{ flexGrow: medium }} /><i style={{ flexGrow: Math.max(0, high - medium) }} /><i style={{ flexGrow: 1 - high }} /></div>
+      {handle("medium_confidence_threshold", "Medium starts at", medium, 0.01, high - 0.01)}
+      {handle("high_confidence_threshold", "High starts at", high, medium + 0.01, 1)}
+    </div>
+    <dl>{[["Low", `below ${pct(medium)}`], ["Medium", `${pct(medium)} to ${pct(high)}`], ["High", `${pct(high)} and up`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div>;
+}
+
 function PersonalSettings({ user }) {
-  const { logout } = useAuth();
+  const { logout, refresh } = useAuth();
+  async function savePhoto(file) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      let avatar = null;
+      if (file) {
+        const img = await createImageBitmap(file);
+        const side = Math.min(img.width, img.height);
+        const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
+        canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        avatar = canvas.toDataURL("image/jpeg", 0.85);
+      }
+      await api("/auth/account/avatar", { method: "PUT", body: { avatar } });
+      await refresh();
+      setMessage(avatar ? "Photo saved." : "Photo removed.");
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -31,11 +78,57 @@ function PersonalSettings({ user }) {
     try { await api("/auth/account", { method: "DELETE", body: { confirmation } }); await logout(); }
     catch (e) { setError(e.message); setBusy(false); }
   }
+  return <div className="manage-section st-account">
+    <section className="st-hero">
+      <label className="st-photo"><Avatar user={user} size={128} /><span className="st-cam" title={user?.avatar ? "Change photo" : "Add photo"}><Camera size={17} aria-hidden="true" /></span><input type="file" aria-label="Upload a profile photo" accept="image/*" disabled={busy} onChange={(e) => { if (e.target.files?.[0]) savePhoto(e.target.files[0]); e.target.value = ""; }} /></label>
+      <div className="st-id">
+        <h2>{displayName(user)}</h2>
+        <p>{user?.email}</p>
+        <dl>{[["Access", user?.role?.replaceAll("_", " ").toLowerCase()], ["Email", user?.is_verified ? "Verified" : "Not verified"], ["Status", user?.is_active ? "Active" : "Inactive"], ["Employee record", user?.employee?.employee_code || "Not linked"]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {user?.avatar && <button type="button" className="text-button" disabled={busy} onClick={() => savePhoto(null)}>Remove photo</button>}
+      </div>
+    </section>
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
+    <div className="st-duo">
+      <section className="manage-panel"><h3>Take your data with you</h3><p className="muted">A JSON file of your account.</p>
+        <ul className="st-list"><li>Your profile</li><li>Records you created</li><li>Available audit history</li><li className="is-out">Original audio files</li><li className="is-out">Every organisation record</li></ul>
+        <button className="small-action" disabled={busy} onClick={exportAccount}>{busy ? "Please wait…" : "Export my account data"}</button></section>
+      <section className="manage-panel danger-panel"><h3>Delete account</h3><p className="muted">This anonymises your login account and revokes sessions. Meeting, recording, transcript, task and organisation records are retained, with historical references kept against an anonymised account identifier.</p>
+        <form onSubmit={deleteAccount}><label className="field"><span className="label">Type DELETE MY ACCOUNT to confirm</span><input required value={confirmation} onChange={(e) => setConfirmation(e.target.value)} placeholder="DELETE MY ACCOUNT"/></label><button className="small-action danger-action" disabled={busy || confirmation !== "DELETE MY ACCOUNT"}>Delete account</button></form></section>
+    </div>
+  </div>;
+}
+
+function AccountNames() {
+  const { user, refresh } = useAuth();
+  const [rows, setRows] = useState(null);
+  const [drafts, setDrafts] = useState({});
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api("/auth/accounts").then(setRows).catch((e) => setError(e.message)); }, []);
+
+  async function rename(event, row) {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      const saved = await api(`/auth/accounts/${row.id}/name`, { method: "PATCH", body: { full_name: drafts[row.id] } });
+      setRows((list) => list.map((r) => (r.id === saved.id ? saved : r)));
+      setDrafts(({ [row.id]: _, ...rest }) => rest);
+      if (saved.id === user.id) await refresh();
+      setMessage("Name saved.");
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
   return <div className="manage-section">
-    <section className="manage-panel"><span className="label">Your account</span><div className="detail-grid"><div><span className="label">Email</span><h2>{user?.email}</h2><p className="muted">{user?.is_verified ? "Verified" : "Not verified"}</p></div><div><span className="label">Access level</span><h2>{user?.role}</h2><p className="muted">{user?.is_active ? "Active account" : "Inactive account"}</p></div><div><span className="label">Employee record</span><p>{user?.employee?.full_name || "Not linked"}</p><p className="muted">{user?.employee?.employee_code || ""}</p></div></div></section>
-    <section className="manage-panel"><span className="label">Personal data export</span><p className="muted">Download the profile, records directly created by this account, and available audit history as JSON. Original audio files and every organisation record are not included.</p><button className="small-action" disabled={busy} onClick={exportAccount}>{busy ? "Preparing…" : "Export my account data"}</button></section>
-    <section className="manage-panel danger-panel"><span className="label">Delete account</span><p className="muted">This anonymises your login account and revokes sessions. Meeting, recording, transcript, task and organisation records are retained, with historical references kept against an anonymised account identifier.</p><form className="inline-form" onSubmit={deleteAccount}><label className="field"><span className="label">Type DELETE MY ACCOUNT to confirm</span><input required value={confirmation} onChange={(e) => setConfirmation(e.target.value)} placeholder="DELETE MY ACCOUNT"/></label><button className="small-action danger-action" disabled={busy || confirmation !== "DELETE MY ACCOUNT"}>{busy ? "Deleting…" : "Delete account"}</button></form></section>
-    {error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
+    {!rows && !error && <Skeleton variant="account" rows={4} />}
+    {rows?.map((row) => <form className="st-row" key={row.id} onSubmit={(e) => rename(e, row)}>
+      <Avatar user={row} size={42} />
+      <p><strong>{row.full_name || "No name set"}</strong><span>{row.email}, {row.role.replaceAll("_", " ").toLowerCase()}</span></p>
+      <input required maxLength={120} aria-label={`Name for ${row.email}`} placeholder="Full name" value={drafts[row.id] ?? row.full_name ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [row.id]: e.target.value }))} />
+      <button className="small-action" disabled={busy || !drafts[row.id]?.trim()}>Save</button>
+    </form>)}
   </div>;
 }
 
@@ -86,6 +179,7 @@ function SecuritySettings() {
       {status?.enabled && <div className="action-row"><button className="small-action" onClick={() => setShowDisable((v) => !v)}>Disable 2FA</button></div>}
       {showDisable && <form className="inline-form" onSubmit={disable}><label className="field"><span className="label">Current password</span><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}/></label><label className="field"><span className="label">Authenticator or recovery code</span><input required value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action danger-action" disabled={busy}>Confirm disable</button></form>}
     </section>
+    {!status?.enabled && <ol className="st-steps">{[["Confirm your password", "This starts the setup."], ["Add the key", "Enter it in your authenticator app."], ["Enter the 6-digit code", "Then save your recovery codes."]].map(([t, d], i) => <li key={t} aria-current={(setup ? 1 : 0) === i ? "step" : undefined}><b>{i + 1}</b><strong>{t}</strong><span>{d}</span></li>)}</ol>}
     {status?.enabled && <section className="manage-panel"><span className="label">Recovery codes</span><p className="muted">Each code can be used once. Regenerating them invalidates all previous codes.</p><form className="inline-form" onSubmit={regenerate}><label className="field"><span className="label">Current password</span><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}/></label><label className="field"><span className="label">Authenticator or recovery code</span><input required value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action" disabled={busy}>Regenerate recovery codes</button></form></section>}
     {recoveryCodes.length > 0 && <section className="manage-panel"><span className="label">Save these recovery codes now</span><p className="form-error">They are shown only once. Store them somewhere secure.</p><div className="recovery-grid">{recoveryCodes.map((v) => <code key={v}>{v}</code>)}</div><button className="small-action" onClick={() => navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button></section>}
     {error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}
@@ -134,34 +228,61 @@ function OrganisationSettings() {
     finally { setBusy(false); }
   }
   if (!form) return <div className="manage-section">{error ? <p className="form-error">{error}</p> : <p className="muted">Loading organisation settings…</p>}</div>;
-  return <div className="manage-section"><form className="form-panel management-form" onSubmit={save}>
-    <span className="label">Organisation</span><div className="form-grid"><label className="field"><span className="label">Organisation name</span><input required maxLength="200" value={form.organisation_name} onChange={(e) => set("organisation_name", e.target.value)}/></label><label className="field"><span className="label">Timezone</span><input required value={form.timezone} onChange={(e) => set("timezone", e.target.value)} placeholder="Asia/Kolkata"/></label></div>
-    <span className="label">Meeting analysis and assignment</span><label className="check-field"><input type="checkbox" checked={form.auto_assign_enabled} onChange={(e) => set("auto_assign_enabled", e.target.checked)}/> Enable automatic task assignment when confidence is high</label><div className="form-grid"><label className="field"><span className="label">High confidence threshold (0–1)</span><input type="number" min="0.01" max="1" step="0.01" required value={form.high_confidence_threshold} onChange={(e) => set("high_confidence_threshold", e.target.value)}/></label><label className="field"><span className="label">Medium confidence threshold (0–1)</span><input type="number" min="0.01" max="1" step="0.01" required value={form.medium_confidence_threshold} onChange={(e) => set("medium_confidence_threshold", e.target.value)}/></label></div><label className="field"><span className="label">Reminder schedule (hours relative to deadline, comma-separated)</span><input value={form.reminder_schedule_hours} onChange={(e) => set("reminder_schedule_hours", e.target.value)} placeholder="-48, -24, 0, 24"/></label><label className="check-field"><input type="checkbox" checked={form.notify_managers_on_overdue} onChange={(e) => set("notify_managers_on_overdue", e.target.checked)}/> Notify managers about overdue tasks</label>
-    <span className="label">Task escalation (Stage 11)</span><label className="check-field"><input type="checkbox" checked={form.task_escalation_enabled} onChange={(e) => set("task_escalation_enabled", e.target.checked)}/> Enable automatic task escalation</label><div className="form-grid"><label className="field"><span className="label">Unacknowledged task threshold (hours)</span><input type="number" min="1" max="720" required value={form.unacknowledged_escalation_hours} onChange={(e) => set("unacknowledged_escalation_hours", e.target.value)}/></label><label className="field"><span className="label">Maximum delivery attempts</span><input type="number" min="1" max="10" required value={form.task_escalation_max_attempts} onChange={(e) => set("task_escalation_max_attempts", e.target.value)}/></label></div><label className="field"><span className="label">Overdue escalation thresholds (hours, comma-separated)</span><input value={form.overdue_escalation_hours} onChange={(e) => set("overdue_escalation_hours", e.target.value)} placeholder="72, 168"/></label>
-    <span className="label">Minutes and retention</span><div className="event-grid">{["PDF", "DOCX", "HTML"].map((f) => <label className="check-field" key={f}><input type="checkbox" checked={form.mom_formats.includes(f)} onChange={(e) => set("mom_formats", e.target.checked ? [...form.mom_formats, f] : form.mom_formats.filter((x) => x !== f))}/>{f}</label>)}</div><div className="form-grid"><label className="field"><span className="label">MoM template name</span><input value={form.mom_template} onChange={(e) => set("mom_template", e.target.value)}/></label><label className="field"><span className="label">Data retention (days)</span><input type="number" min="1" value={form.data_retention_days} onChange={(e) => set("data_retention_days", e.target.value)} placeholder="No policy set"/></label></div><label className="field"><span className="label">Company vocabulary (comma-separated)</span><textarea rows="2" value={form.company_vocabulary} onChange={(e) => set("company_vocabulary", e.target.value)} placeholder="Product names, acronyms, technical terms"/></label>
-    <button className="round-btn" disabled={busy}>{busy ? "Saving…" : "Save organisation settings"}</button>
+  return <div className="manage-section"><form className="st-org" onSubmit={save}>
+    <section className="st-card is-wide"><h3>Organisation</h3><div className="form-grid"><label className="field"><span className="label">Organisation name</span><input required maxLength="200" value={form.organisation_name} onChange={(e) => set("organisation_name", e.target.value)}/></label><label className="field"><span className="label">Timezone</span><input required value={form.timezone} onChange={(e) => set("timezone", e.target.value)} placeholder="Asia/Kolkata"/></label></div>
+    </section><section className="st-card is-wide"><h3>Meeting analysis and assignment</h3><label className="check-field"><input type="checkbox" checked={form.auto_assign_enabled} onChange={(e) => set("auto_assign_enabled", e.target.checked)}/> Enable automatic task assignment when confidence is high</label><Confidence form={form} set={set}/></section><section className="st-card"><h3>Reminders</h3><Chips numeric label="Reminders (hours from deadline, negative is before)" value={form.reminder_schedule_hours} onChange={(v) => set("reminder_schedule_hours", v)} placeholder="Add hours"/><label className="check-field"><input type="checkbox" checked={form.notify_managers_on_overdue} onChange={(e) => set("notify_managers_on_overdue", e.target.checked)}/> Notify managers about overdue tasks</label>
+    </section><section className="st-card"><h3>Task escalation</h3><label className="check-field"><input type="checkbox" checked={form.task_escalation_enabled} onChange={(e) => set("task_escalation_enabled", e.target.checked)}/> Enable automatic task escalation</label><div className="form-grid"><label className="field"><span className="label">Unacknowledged task threshold (hours)</span><input type="number" min="1" max="720" required value={form.unacknowledged_escalation_hours} onChange={(e) => set("unacknowledged_escalation_hours", e.target.value)}/></label><label className="field"><span className="label">Maximum delivery attempts</span><input type="number" min="1" max="10" required value={form.task_escalation_max_attempts} onChange={(e) => set("task_escalation_max_attempts", e.target.value)}/></label></div><Chips numeric label="Escalate when overdue by (hours)" value={form.overdue_escalation_hours} onChange={(v) => set("overdue_escalation_hours", v)} placeholder="Add hours"/>
+    </section><section className="st-card"><h3>Minutes and retention</h3><div className="event-grid">{["PDF", "DOCX", "HTML"].map((f) => <label className="check-field" key={f}><input type="checkbox" checked={form.mom_formats.includes(f)} onChange={(e) => set("mom_formats", e.target.checked ? [...form.mom_formats, f] : form.mom_formats.filter((x) => x !== f))}/>{f}</label>)}</div><div className="form-grid"><label className="field"><span className="label">MoM template name</span><input value={form.mom_template} onChange={(e) => set("mom_template", e.target.value)}/></label><label className="field"><span className="label">Data retention (days)</span><input type="number" min="1" value={form.data_retention_days} onChange={(e) => set("data_retention_days", e.target.value)} placeholder="No policy set"/></label></div></section><section className="st-card"><h3>Company vocabulary</h3><Chips label="Company vocabulary" value={form.company_vocabulary} onChange={(v) => set("company_vocabulary", v)} placeholder="Add a name or acronym"/>
+    </section>
+    {JSON.stringify(form) !== JSON.stringify(toForm(settings)) && <div className="st-save"><span role="status">You have unsaved changes</span><button type="button" className="text-button" disabled={busy} onClick={() => setForm(toForm(settings))}>Discard</button><button className="round-btn" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button></div>}
   </form>{error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}<p className="muted">Daily digest scheduling is controlled by backend environment settings (DAILY_DIGEST_ENABLED and DAILY_DIGEST_SEND_HOUR); it has no per-user API control. Delivery runs automatically through the existing scheduler and email worker.</p></div>;
 }
+
+const ICONS = { account: UserRound, security: ShieldCheck, voice: AudioLines, organisation: Building2, accounts: Users };
+const COPY = {
+  accounts: "Change the name shown on any account.",
+  account: "Your details, data export and account deletion.",
+  security: "Two-step sign-in and recovery codes.",
+  voice: "Consent and samples for speaker recognition.",
+  organisation: "Assignment, reminders, escalation and retention.",
+};
 
 export default function Settings() {
   const { user } = useAuth();
   const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user?.role);
   const [tab, setTab] = useState("account");
+  const [twoStep, setTwoStep] = useState(null);
+  const [voice, setVoice] = useState(null);
+  useEffect(() => {
+    api("/auth/2fa/status").then((s) => setTwoStep(s.enabled)).catch(() => {});
+    if (user?.employee_id) api("/employees/me/voice-profile").then((p) => setVoice(p.enrolled)).catch(() => {});
+  }, [tab, user?.employee_id]);
   const tabs = [
-    { value: "account", label: "Account" }, { value: "security", label: "Security" },
-    ...(user?.employee_id ? [{ value: "voice", label: "Voice profile" }] : []),
-    ...(isAdmin ? [{ value: "organisation", label: "Organisation" }] : []),
+    ["account", "Account"], ["security", "Security"],
+    ...(user?.employee_id ? [["voice", "Voice profile"]] : []),
+    ...(isAdmin ? [["organisation", "Organisation"]] : []),
+    ...(user?.role === "SUPER_ADMIN" ? [["accounts", "Accounts"]] : []),
   ];
-  return <div className="page rd-screen rd-screen--settings">
-    <header className="rd-hero rd-screen-hero"><span className="label">Preferences and privacy</span><h1>Settings.</h1><p className="rd-sub">Account, authentication, privacy controls and organisation policy.</p></header>
-    <div className="rd-screen-content">
-      <div className="rd-screen-tabs"><Tabs value={tab} onChange={setTab} tabs={tabs}/></div>
-      <div className="rd-screen-panel" key={tab}>
+  return <div className="page wk wk--manage wk--settings">
+    <div className="mg-side">
+      <div className="rd-hero"><h1>Settings.</h1><p className="rd-sub">Your account, your privacy and how the workspace behaves.</p></div>
+      <nav className="mg-areas rd-glass" aria-label="Settings sections">
+        {tabs.map(([value, label]) => { const Icon = ICONS[value]; const on = value === "security" ? twoStep : value === "voice" ? voice : null;
+          return <button type="button" key={value} aria-current={tab === value ? "page" : undefined} onClick={() => setTab(value)}><Icon size={26} aria-hidden="true" /><strong>{label}</strong><span>{COPY[value]}</span>{on != null && <em className={on ? "is-on" : undefined}>{on ? "On" : "Off"}</em>}</button>; })}
+      </nav>
+      <div className="st-pass rd-glass">
+        {[["Email verified", !!user?.is_verified, "account"], ["Two-step sign-in", twoStep, "security"]].map(([label, on, to]) =>
+          <button type="button" key={label} className={on ? "is-on" : undefined} onClick={() => setTab(to)}><i />{label}<span>{on == null ? "–" : on ? "On" : "Off"}</span></button>)}
+      </div>
+    </div>
+    <section className="wk-panel rd-glass" aria-label={tab}>
+      <div className="wk-scroll an-view" key={tab}>
         {tab === "account" && <PersonalSettings user={user} />}
         {tab === "security" && <SecuritySettings/>}
+        {tab === "accounts" && user?.role === "SUPER_ADMIN" && <AccountNames/>}
         {tab === "voice" && user?.employee_id && <VoiceProfileSettings/>}
         {tab === "organisation" && isAdmin && <OrganisationSettings/>}
       </div>
-    </div>
+    </section>
   </div>;
 }

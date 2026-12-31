@@ -64,7 +64,22 @@ class UserRead(BaseModel):
     employee_id: uuid.UUID | None
 
 
+class AvatarUpdate(BaseModel):
+    # A small square JPEG made by the browser; null removes the photo.
+    avatar: str | None = Field(default=None, max_length=200_000, pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$")
+
+
+class AccountName(BaseModel):
+    full_name: str = Field(min_length=1, max_length=120)
+
+
+class AccountRead(UserRead):
+    full_name: str | None = None
+
+
 class MeResponse(UserRead):
+    full_name: str | None = None
+    avatar: str | None = None
     employee: EmployeeRead | None = None
 
 
