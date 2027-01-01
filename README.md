@@ -4,7 +4,7 @@
 
 > **Design principle: the LLM extracts, the backend decides.** Raw model output never creates a task, assigns a person or sends an email. Every claim must cite transcript evidence, is checked a second time by an independent verifier, is validated in code against the employee directory, and can only be *downgraded* by later checks, never upgraded.
 
-Status as of 6 December 2026: **full stack implemented**. The FastAPI backend (Stages 1–11) is feature-complete, and this repository now also contains the React front end that consumes it, plus Render deployment configuration. Production hardening, credential setup, backups and real-provider acceptance in your own tenants remain environment-specific operational work (see [Known limits](#known-limits)).
+Status as of 6 December 2026: **full stack implemented**. The FastAPI backend (Stages 1–11) is feature-complete, and this repository now also contains the React front end that consumes it. Production hardening, credential setup, backups and real-provider acceptance in your own tenants remain environment-specific operational work (see [Known limits](#known-limits)).
 
 ---
 
@@ -32,7 +32,7 @@ Status as of 6 December 2026: **full stack implemented**. The FastAPI backend (S
 20. [API overview](#api-overview)
 21. [Testing](#testing)
 22. [Evaluation and measured results](#evaluation-and-measured-results)
-23. [Deployment](#deployment): Docker production, Render, Windows scripts
+23. [Deployment](#deployment): Docker production, Windows scripts
 24. [Operations notes](#operations-notes)
 25. [Known limits](#known-limits)
 26. [Documentation index](#documentation-index)
@@ -136,7 +136,7 @@ RelaeWerks's goal is a meeting assistant that is **useful because it is conserva
 | Documents | Jinja2 templates, ReportLab (PDF), python-docx (DOCX), HTML |
 | Security | Argon2, PyJWT, Fernet and AES-256-GCM (`cryptography`), TOTP (RFC 6238), PKCE |
 | Front end | React 18, Vite 5, React Router 6, `livekit-client`, `lucide-react` |
-| Infrastructure | Docker Compose (dev, test, prod, GPU), Caddy (TLS proxy), Render blueprint |
+| Infrastructure | Docker Compose (dev, test, prod, GPU), Caddy (TLS proxy) |
 
 ## Repository layout
 
@@ -144,7 +144,6 @@ RelaeWerks's goal is a meeting assistant that is **useful because it is conserva
 RelaeWerks/
 ├── README.md                    this file
 ├── LICENSE                      MIT
-├── render.yaml                  Render blueprint (API, Postgres, Redis, static site)
 ├── start-RelaeWerks.cmd           Windows: start backend + frontend + dev tunnel
 ├── stop-RelaeWerks.cmd            Windows: stop all of the above
 ├── backend/
@@ -165,7 +164,6 @@ RelaeWerks/
 │   ├── docs/                    architecture, deployment, rooms, testing, Stage 6/10/11 guides, Postman
 │   ├── deploy/Caddyfile         TLS proxy for production
 │   ├── docker-compose*.yml      dev, prod, GPU overlay, test
-│   ├── start-render.sh          Render start command
 │   ├── demo.cmd                 one-command demo (Windows)
 │   └── .env.example             every setting, documented
 └── frontend/
@@ -624,16 +622,6 @@ The rescore script recalculates from stored model output without calling the LLM
 
 `docker-compose.prod.yml` is a standalone file (no dev mounts, no published DB/Redis ports, required secrets, restart policies, log rotation, health checks) with a Caddy proxy (automatic TLS, 600 MB uploads, WebSocket passthrough), a one-shot `migrate` service, API, worker, scheduler, PostgreSQL and Redis. Steps: create `.env` (the guide refers to a `.env.production.example`, which is not included in this snapshot, so start from `.env.example` and set every production value), fill every required secret, run `docker compose -f docker-compose.prod.yml run --rm api python scripts/check_production.py`, then `docker compose -f docker-compose.prod.yml up -d --build`, create the first administrator, and check `https://DOMAIN/health` and `/api/v1/health/ready`. Full guide: `backend/docs/DEPLOYMENT.md`. **This has not been run on a real server**; test it on a spare machine first.
 
-### Render (demo hosting)
-
-`render.yaml` is a Render blueprint with:
-
-- a free Postgres database and a free Redis (key-value) instance (Singapore region);
-- a Docker web service for the API running `start-render.sh`, which applies migrations, starts a Celery worker with embedded Beat (`-B`, concurrency 1, all three queues) in the background, then runs Uvicorn;
-- a static site for the front end (`npm ci && npm run build`, SPA rewrite to `index.html`).
-
-Secrets (`JWT_SECRET_KEY`, `AUDIO_ENCRYPTION_KEY` are generated; `TOKEN_ENCRYPTION_KEY`, `OPENAI_API_KEY` you supply). The blueprint is configured for a **demo**, not hardened production: Gemini for LLM *and* transcription, `DIARIZATION_PROVIDER=none`, `MAIL_BACKEND=log`, `ROOMS_ENABLED=false`, `REQUIRE_EMAIL_VERIFICATION=false` and `REGISTRATION_REQUIRES_DIRECTORY_MATCH=false`. Review these before exposing real data. Update the `CORS_ORIGINS`, `FRONTEND_BASE_URL`, `PUBLIC_BASE_URL` and `VITE_API_URL` values to your own service URLs. Free tiers sleep, run one worker process and have limited storage, so long meetings and large uploads suit a paid plan.
-
 ### Windows convenience scripts
 
 `start-RelaeWerks.cmd` waits for Docker, starts the backend with the `rooms` profile, builds and serves the front end, and starts a Microsoft dev tunnel named `RelaeWerks` for sharing; `stop-RelaeWerks.cmd` reverses it. Place them in the folder containing `backend` and `frontend`, and adjust the printed share URL to your own tunnel.
@@ -658,7 +646,7 @@ Secrets (`JWT_SECRET_KEY`, `AUDIO_ENCRYPTION_KEY` are generated; `TOKEN_ENCRYPTI
 - **Indian-script PDFs** may need additional fonts.
 - **Internet guests in rooms** need a public address or TURN relay.
 - **Account deletion** anonymises the login but does not remove a person from audio, transcripts or the directory; organisations still need retention and legal-hold policies.
-- **Free-tier hosting** (Render, free Gemini key) is rate-limited and sleeps; it is suitable for demos, not sustained production load.
+- **A free Gemini key** is rate-limited; it is suitable for demos, not sustained production load.
 
 ## Documentation index
 
