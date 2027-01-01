@@ -1,3 +1,4 @@
+import { confirmDialog } from "../components/ui/confirmDialog";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { api, downloadFile } from "../api/client";
@@ -108,7 +109,7 @@ export default function Room() {
   }
 
   async function closeBreakouts() {
-    if (!window.confirm(`Close breakout rooms and return everyone to the main room after ${closeSeconds} seconds?`)) return;
+    if (!await confirmDialog(`Close breakout rooms and return everyone to the main room after ${closeSeconds} seconds?`)) return;
     const out = await act("/breakouts/close", "POST", { countdown_seconds: Number(closeSeconds) });
     if (out) await loadHostData();
   }

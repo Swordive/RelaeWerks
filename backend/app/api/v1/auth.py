@@ -15,7 +15,7 @@ from app.schemas.auth import (
     AccountDeletionRequest,
     AccountName,
     AccountRead,
-    AvatarUpdate,
+    AvatarUpdate, BirthdayUpdate,
     EmailRequest,
     LoginClaimRequest,
     LoginMfaPending,
@@ -144,6 +144,12 @@ async def me(user: CurrentUser, db: DbSession):
 @router.put("/account/avatar", status_code=status.HTTP_204_NO_CONTENT, dependencies=[limited])
 async def set_avatar(body: AvatarUpdate, user: CurrentUser, db: DbSession):
     user.avatar = body.avatar
+    await db.commit()
+
+
+@router.put("/account/birthday", status_code=status.HTTP_204_NO_CONTENT, dependencies=[limited])
+async def set_birthday(body: BirthdayUpdate, user: CurrentUser, db: DbSession):
+    user.birthday = body.birthday
     await db.commit()
 
 

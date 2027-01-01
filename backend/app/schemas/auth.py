@@ -1,6 +1,7 @@
+import datetime as dt
 import uuid
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.enums import Role
 from app.schemas.employee import EmployeeRead
@@ -69,17 +70,31 @@ class AvatarUpdate(BaseModel):
     avatar: str | None = Field(default=None, max_length=200_000, pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$")
 
 
+class BirthdayUpdate(BaseModel):
+    # "MM-DD"; null removes it.
+    birthday: str | None = Field(default=None, pattern=r"^\d{2}-\d{2}$")
+
+    @field_validator("birthday")
+    @classmethod
+    def real_day(cls, value):
+        if value is not None:
+            dt.date.fromisoformat(f"2000-{value}")  # a leap year, so 29 February is allowed
+        return value
+
+
 class AccountName(BaseModel):
     full_name: str = Field(min_length=1, max_length=120)
 
 
 class AccountRead(UserRead):
     full_name: str | None = None
+    avatar: str | None = None
 
 
 class MeResponse(UserRead):
     full_name: str | None = None
     avatar: str | None = None
+    birthday: str | None = None
     employee: EmployeeRead | None = None
 
 

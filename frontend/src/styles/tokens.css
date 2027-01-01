@@ -15,9 +15,9 @@
   --done: #7db88a;
   --danger: #e5484d;
 
-  --font-display: "Inter", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
   --fs-11: 11px;
   --fs-12: 12px;
@@ -42,3 +42,10 @@
   --rail: 56px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Only places you type can be highlighted. Codes stay selectable for setup keys. */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable="true"], code, pre { -webkit-user-select: text; user-select: text; }
+.rw-copy > button { display: block; margin: 0 0 8px auto; padding: 5px 14px; border: 1px solid currentColor; border-radius: 30px; background: none; color: inherit; font: inherit; font-size: 12px; opacity: 0.7; cursor: pointer; }
+.rw-copy > button:hover, .rw-copy > button:focus-visible { opacity: 1; }
+.is-copying :is(button, input, select, textarea, form) { display: none; }

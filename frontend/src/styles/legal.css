@@ -1,0 +1,116 @@
+/* Help and legal pages: title and links stay on the left, content uses the width. */
+.rx.info .rx-head, .rx.info main { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.rx.info main { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; align-items: start; }
+.info-side { position: sticky; top: 28px; }
+.info-side h1 { font-size: clamp(34px, 4vw, 52px); }
+.info-side .info-links { flex-direction: column; gap: 4px; }
+.rx .info-side .info-links a { padding: 7px 0; font-size: 16px; text-decoration: none; }
+.info-side .info-links a:hover { text-decoration: underline; }
+.info-cookies { margin-top: 18px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); cursor: pointer; }
+.info-body { columns: 2 340px; column-gap: 40px; }
+.info .info-body section { break-inside: avoid; margin: 0 0 28px; padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.info .info-body--faq { columns: 1; }
+.info .info-body--faq details { margin: 0; padding: 20px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.info-body--faq summary { font-size: 19px; }
+@media (max-width: 800px) { .rx.info main { grid-template-columns: 1fr; gap: 24px; } .info-side { position: static; } .info-side .info-links { flex-direction: row; gap: 16px; } }
+
+/* Header help menu. */
+.rd-help { position: relative; }
+.rd-help summary { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; list-style: none; }
+.rd-help summary::-webkit-details-marker { display: none; }
+.rd-help .info-links { position: absolute; right: 0; top: 44px; z-index: 40; flex-direction: column; gap: 2px; width: 210px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #eef0fb; }
+.rx--dark .rd-help .info-links { background: #101633; }
+.rx .rd-help .info-links a { padding: 8px 10px; text-decoration: none; }
+
+/* Getting started sits under the New meeting button as a row of steps. */
+.rx .rd-hero .rw-start { position: static; width: auto; max-width: 640px; margin: 32px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--text); }
+.rd-hero .rw-start ol { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+
+/* Remove photo is a quiet text link under the avatar. */
+.rd .wk--settings .st-avatar { display: grid; justify-items: center; gap: 8px; }
+.rd .wk--settings .st-avatar .st-remove { position: static; display: block; width: auto; height: auto; padding: 2px 6px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 13px; text-decoration: underline; }
+.rd .wk--settings .st-avatar .st-remove:hover { background: none; color: var(--danger); }
+
+.info-back { display: block; min-height: 40px; margin-bottom: 16px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.info-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; background: var(--panel); font-size: 14px; font-weight: 600; }
+.info-back svg { transition: translate 0.2s; }
+.info-back:hover svg { translate: -3px 0; }
+
+/* Cookie card. */
+.rw-cookies { position: fixed; z-index: 55; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow: auto; box-sizing: border-box; padding: 24px; border: 1px solid #33406b; border-radius: 24px; background: #101633; color: #eef1fb; box-shadow: 0 24px 60px rgba(5,8,22,0.45); font-size: 14px; line-height: 1.55; animation: rw-rise 0.3s ease-out both; }
+.rw-cookies header { display: flex; align-items: center; gap: 12px; }
+.rw-cookies h2 { margin: 0; font-size: 19px; color: inherit; }
+.rw-cookies p { margin: 14px 0; color: #c4cae0; }
+.rw-cookies a { color: #fff; }
+.rw-cookies ul { margin: 0 0 16px; padding: 0; list-style: none; }
+.rw-cookies li label { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #2a355c; }
+.rw-cookies li span { flex: 1; color: #c4cae0; font-size: 13px; }
+.rw-cookies li b { display: block; color: #fff; font-size: 14px; }
+.rw-cookies input { appearance: none; position: relative; width: 40px; height: 22px; flex: none; margin: 0; padding: 0; border: 0; border-radius: 20px; background: #3a4570; cursor: pointer; }
+.rw-cookies input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.2s; }
+.rw-cookies input:checked { background: #4f86d9; }
+.rw-cookies input:checked::after { translate: 18px 0; }
+.rw-cookies input:disabled { opacity: 0.6; cursor: default; }
+.rw-cookies div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rw-cookies button { flex: 1; min-height: 42px; padding: 0 14px; border: 1px solid #eef1fb; border-radius: 999px; background: none; color: #eef1fb; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.rw-cookies button.is-main { background: #eef1fb; color: #101633; }
+.rw-cookies button.is-link { flex-basis: 100%; order: 3; border: 0; text-decoration: underline; }
+@keyframes rw-rise { from { opacity: 0; translate: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .rw-cookies { animation: none; } }
+
+/* Confirmation dialog. */
+.rw-confirm { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: #10152b; box-shadow: 0 24px 70px rgba(5,8,22,0.4); }
+.rx--dark .rw-confirm { background: #121a36; color: #eef1fc; }
+.rw-confirm::backdrop { background: rgba(6,10,24,0.6); backdrop-filter: blur(4px); }
+.rw-confirm h2 { margin: 0 0 8px; font-size: 20px; color: inherit; }
+.rx .rw-confirm p { margin: 0 0 20px; line-height: 1.55; color: inherit; overflow-wrap: anywhere; }
+.rw-confirm div { display: flex; justify-content: flex-end; gap: 10px; }
+.rw-confirm button { min-height: 40px; padding: 0 20px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.rw-confirm button.is-danger { border-color: #c0392b; background: #c0392b; color: #fff; }
+
+/* The app's root --panel is near-black, so set the Back pill for each theme. */
+.rx .info-back { background: rgba(255,255,255,0.6); color: var(--text); }
+.rx.rx--dark .info-back { background: rgba(255,255,255,0.06); }
+
+/* Cookie card in light mode (it sits outside the themed root). */
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies { background: #f7f8fe; border-color: #cfd5ec; color: #10152b; box-shadow: 0 24px 60px rgba(20,30,70,0.18); }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies :is(p, li span) { color: #454d68; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies :is(a, li b) { color: #10152b; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies li label { border-color: #dde1f2; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies input:not(:checked) { background: #b9c0da; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies button { border-color: #10152b; color: #10152b; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies button.is-main { background: #10152b; color: #fff; }
+body:has(.rx:not(.rx--dark), .shell:not(.shell--dark)) .rw-cookies button.is-link { border: 0; }
+
+@media (prefers-reduced-motion: reduce) { .rw-fall { display: none; } }
+
+/* Birthday: theme variables only, so it follows light and dark. */
+.rd-hero p.rd-birthday { padding-left: 14px; border-left: 3px solid #a48fd0; color: var(--text); }
+.rd-birthday strong { display: block; font-size: 1.25em; }
+.st-birthday { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-birthday select { width: auto; min-width: 120px; }
+
+.rd .st-forget { margin-top: 10px; padding: 4px 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.rd .st-forget:hover { color: var(--danger); }
+
+/* Brief wait after Google or Microsoft sign-in. Theme variables cover both modes. */
+.rx.rw-signing { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 100dvh; padding: 24px; box-sizing: border-box; text-align: center; }
+.rw-signing i { width: 46px; height: 46px; margin-bottom: 14px; border-radius: 50%; background: conic-gradient(transparent, #4f86d9, #a48fd0, #ee8a5c); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); animation: rw-spin 0.9s linear infinite; }
+.rw-signing h1 { margin: 0; font-size: 28px; color: var(--text); }
+.rx.rw-signing p { margin: 0; color: var(--text-2); }
+@keyframes rw-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .rw-signing i { animation: none; } }
+
+/* Welcome to sign-in: only the form area moves; the rest of the screen stays mounted. */
+.rx .rw-swap > * { animation-duration: 0.45s; }
+.rx .rw-swap.is-leaving > * { animation: rw-out 0.24s ease-in forwards; }
+@keyframes rw-out { to { opacity: 0; transform: translateY(-14px); } }
+.rx .rw-quiet { align-self: flex-start; margin-top: 22px; font-size: 12px; color: var(--text-2); opacity: 0.7; text-decoration: none; }
+.rx .rw-quiet:hover { opacity: 1; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .rx .rw-swap > * { animation: none; } }
+
+/* Cookie box is modal: nothing behind it can be used until a choice is made. */
+dialog.rw-cookies { top: auto; right: auto; margin: 0; }
+dialog.rw-cookies:not([open]) { display: none; }
+.rw-cookies::backdrop { background: rgba(6, 10, 24, 0.6); backdrop-filter: blur(4px); }
+html:has(.rw-cookies:modal) { overflow: hidden; }

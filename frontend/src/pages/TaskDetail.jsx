@@ -1,3 +1,6 @@
+import CopyBlock from "../components/ui/CopyBlock";
+import Toast from "../components/ui/Toast";
+import { confirmDialog } from "../components/ui/confirmDialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
@@ -108,7 +111,7 @@ export default function TaskDetail() {
   }
 
   async function retryExport(exportId) {
-    if (!window.confirm("Check the external destination first. Retry this export now?")) return;
+    if (!await confirmDialog("Check the external destination first. Retry this export now?")) return;
     await action(`retry-${exportId}`, () => api(`/task-exports/${exportId}/retry`, { method: "POST" }), "Export retry queued.");
   }
 
@@ -136,7 +139,7 @@ export default function TaskDetail() {
         </div>
         {canManage && <button className="small-action" onClick={() => setEditing((v) => !v)}>{editing ? "Close editor" : "Edit task"}</button>}
       </header>
-      {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
 
       <section className="detail-grid">
         <div><span className="label">Created</span><h2>{formatDate(task.created_at)}</h2><p className="muted">Updated {formatDate(task.updated_at)}</p></div>
@@ -144,9 +147,9 @@ export default function TaskDetail() {
         <div><span className="label">AI confidence</span><h2>{task.confidence_band || "—"}</h2><p className="muted">{task.ai_verification_status?.replaceAll("_", " ") || "No verification metadata"}</p></div>
       </section>
 
-      {task.description && <Panel title="Description"><p>{task.description}</p></Panel>}
-      {task.clarification_reason && <Panel title="Clarification needed"><p>{task.clarification_reason}</p></Panel>}
-      {task.evidence?.length > 0 && <Panel title="Source evidence"><div className="rows">{task.evidence.map((e, i) => <div className="data-row" key={e.id || i}><div><strong>{e.role || "Evidence"}</strong><p className="muted">{e.text}</p></div>{e.start_time != null && <small className="mono">{Math.floor(e.start_time / 60)}:{String(Math.floor(e.start_time % 60)).padStart(2, "0")}</small>}</div>)}</div></Panel>}
+      {task.description && <Panel title="Description"><CopyBlock><p>{task.description}</p></CopyBlock></Panel>}
+      {task.clarification_reason && <Panel title="Clarification needed"><CopyBlock><p>{task.clarification_reason}</p></CopyBlock></Panel>}
+      {task.evidence?.length > 0 && <Panel title="Source evidence"><CopyBlock><div className="rows">{task.evidence.map((e, i) => <div className="data-row" key={e.id || i}><div><strong>{e.role || "Evidence"}</strong><p className="muted">{e.text}</p></div>{e.start_time != null && <small className="mono">{Math.floor(e.start_time / 60)}:{String(Math.floor(e.start_time % 60)).padStart(2, "0")}</small>}</div>)}</div></CopyBlock></Panel>}
 
       {editing && canManage && <Panel title="Edit task"><form className="form-panel form-panel--inner" onSubmit={saveEdit}>
         <label className="field"><span className="label">Title</span><input required maxLength="300" value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })}/></label>

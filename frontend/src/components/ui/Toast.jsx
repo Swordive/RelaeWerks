@@ -7,7 +7,7 @@ export default function Toast({ message, onDone }) {
   done.current = onDone;
   useEffect(() => {
     if (!message) return undefined;
-    const timer = setTimeout(() => done.current(), 3200);
+    const timer = setTimeout(() => done.current(), Math.max(3500, String(message).length * 60));
     return () => clearTimeout(timer);
   }, [message]);
   return createPortal(

@@ -1,3 +1,5 @@
+import Toast from "../ui/Toast";
+import { confirmDialog } from "../ui/confirmDialog";
 import { useEffect, useRef, useState } from "react";
 import { API_BASE, tokens } from "../../api/client";
 
@@ -265,8 +267,8 @@ export default function LiveAudioCapture({ meeting, onRefresh }) {
     setStatus("finishing");
   }
 
-  function discardRecording() {
-    if (!window.confirm("Discard this live recording? The captured audio will not be saved.")) return;
+  async function discardRecording() {
+    if (!await confirmDialog("Discard this live recording? The captured audio will not be saved.")) return;
     try {
       if (recorderRef.current?.state !== "inactive") recorderRef.current?.stop();
       const socket = socketRef.current;
@@ -294,7 +296,7 @@ export default function LiveAudioCapture({ meeting, onRefresh }) {
     {(state === "idle" || state === "error") && <div className="action-row"><label className="check-field"><input type="checkbox" checked={processOnEnd} onChange={(e) => setProcessOnEnd(e.target.checked)} /> Queue AI processing when saved</label><button className="small-action" onClick={startRecording} disabled={!canStart}>Start microphone recording</button></div>}
     {state === "recording" && <div className="action-row"><button className="small-action" onClick={stopRecording}>Stop and save</button><button className="small-action danger-action" onClick={discardRecording}>Discard</button></div>}
     {(state === "disconnected" || (state === "finishing" && finishingRef.current)) && <div className="action-row"><button className="small-action" onClick={resumeRecording}>Reconnect / resume</button>{finishingRef.current && <button className="small-action" onClick={finishAfterReconnect}>Finish and save after reconnect</button>}</div>}
-    {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
     <p className="muted">Keep this page open until the recording is saved. If the connection drops, the in-page session can be resumed. Refreshing or closing the page loses the browser-side resume handle.</p>
   </section>;
 }

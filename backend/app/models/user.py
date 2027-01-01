@@ -20,6 +20,7 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     last_login_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     full_name: Mapped[str | None] = mapped_column(String(120))
     avatar: Mapped[str | None] = mapped_column(Text)
+    birthday: Mapped[str | None] = mapped_column(String(5))  # "MM-DD"; no year, so no age is stored
     employee_id: Mapped[uuid.UUID | None] = fk(
         "employees.id", nullable=True, ondelete="SET NULL", unique=True
     )

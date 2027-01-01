@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import CookieConsent from "./components/ui/CookieConsent";
 import RouteErrorBoundary from "./components/ui/RouteErrorBoundary";
 import { AuthProvider } from "./context/AuthContext";
 import "./styles/tokens.css";
@@ -13,9 +14,12 @@ import "./styles/extensions.css";
 import "./styles/polish.css";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./styles/revamp.css";
 import "./styles/dashboard.css";
 import "./styles/mobile.css";
+import "./styles/legal.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -23,6 +27,7 @@ createRoot(document.getElementById("root")).render(
       <RouteErrorBoundary>
         <AuthProvider>
           <App />
+          <CookieConsent />
         </AuthProvider>
       </RouteErrorBoundary>
     </BrowserRouter>

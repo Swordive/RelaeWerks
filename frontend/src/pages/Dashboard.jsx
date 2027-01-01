@@ -1,3 +1,5 @@
+import { displayName } from "../components/ui/Avatar";
+import GettingStarted from "../components/ui/GettingStarted";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -27,15 +29,23 @@ export default function Dashboard() {
   const canCreate = user && user.role !== "EMPLOYEE";
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const name = user?.employee?.full_name?.split(" ")[0];
+  const name = user ? displayName(user).split(" ")[0] : "";
+  const today = new Date();
+  const mmdd = `${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  // 29 February birthdays are greeted on the 28th in other years.
+  const leap = new Date(today.getFullYear(), 1, 29).getMonth() === 1;
+  const isBirthday = user?.birthday === mmdd || (!leap && mmdd === "02-28" && user?.birthday === "02-29");
   const meetings = data?.recent_meetings ?? [];
   return (
     <div className="rd-grid">
       <section className="rd-hero">
-        <p>{hello}{name ? `, ${name}` : ""}.</p>
+        {isBirthday
+          ? <p className="rd-birthday"><strong>Happy birthday{name ? `, ${name}` : ""}.</strong> Wishing you a wonderful year ahead.</p>
+          : <p>{hello}{name ? `, ${name}` : ""}.</p>}
         <h1>Meetings end.<br />Work starts.</h1>
         <p className="rd-sub">Every recording becomes minutes, decisions and tasks with an owner and a deadline.</p>
         {canCreate && <Link to="/meetings/new" className="rd-cta">New meeting <ArrowRight size={18} aria-hidden="true" /></Link>}
+        {data && <GettingStarted role={user?.role} hasMeetings={meetings.length > 0} />}
       </section>
       {error && <p className="form-error rd-error" role="alert">{error}</p>}
       <section className="rd-recent rd-glass">

@@ -71,7 +71,7 @@ export default function FlowThread() {
     const cards = el.querySelectorAll("button");
     const words = [...cards].map((card) => [...card.querySelectorAll("em")]);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let path = [], at = [], knots = [], frame = 0, offset = null, start = performance.now();
+    let path = [], at = [], knots = [], frame = 0, offset = null, start = performance.now(), lit = null;
 
     const draw = (now) => {
       const t = still ? 0 : now / 1000;
@@ -87,37 +87,62 @@ export default function FlowThread() {
         for (let i = from; i <= to; i++) d += `${i > from ? "L" : "M"}${point(i, sway, speed).map((v) => v.toFixed(1)).join(" ")}`;
         return d;
       };
-      base.setAttribute("d", line(0, last));
       echoes.forEach((echo, n) => echo.setAttribute("d", line(0, last, [5, -6][n], 0.5)));
-      pulse.setAttribute("d", line(Math.round(Math.max(0, head - last * 0.05)), Math.round(head)));
+      // The pulse ends between points, so it glides instead of hopping from one to the next.
+      const between = (i) => {
+        const a = Math.floor(i), b = Math.min(last, a + 1), f = i - a;
+        return [0, 1].map((j) => (path[a][j] + (path[b][j] - path[a][j]) * f).toFixed(2));
+      };
+      const tail = Math.max(0, head - last * 0.05);
+      let d = `M${between(tail).join(" ")}`;
+      for (let i = Math.floor(tail) + 1; i < head; i++) d += `L${path[i].join(" ")}`;
+      pulse.setAttribute("d", `${d}L${between(head).join(" ")}`);
+      if (!still) {
+        if (k !== lit) {
+          lit = k;
+          setActive(k - 1); // nothing is lit on the way to the first node
+          requestAnimationFrame(bendWords); // after the lit card has re-rendered
+        }
+        frame = requestAnimationFrame(draw);
+      }
+    };
+
+    // Nodes, cards and words do not move with time, so place them only when the layout changes.
+    const place = () => {
+      if (!path.length) return;
+      let d = "";
+      path.forEach(([x, y], i) => { d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; });
+      base.setAttribute("d", d);
       at.forEach((i, n) => {
-        const [x, y] = point(i);
+        const [x, y] = path[i];
         nodes[n].setAttribute("transform", `translate(${x} ${y})`);
         // The bottom nodes write centred underneath themselves; the others write to the right.
         cards[n].style.transform = STEPS[n][2].across ? `translate(calc(${x}px - 50%), ${y + 10}px)` : `translate(${x + 8}px, ${y}px) translateY(-18px)`;
       });
+      bendWords();
+    };
+
+    const bendWords = () => {
+      if (!path.length) return;
       // Each line of a description bends with the wave beside it and then holds still.
       const right = path.filter(([x]) => x > el.clientWidth * 0.78);
       const waveX = (y) => right.reduce((best, q) => (Math.abs(q[1] - y) < Math.abs(best[1] - y) ? q : best))[0];
       const tops = words.map((list) => list.map((word) => word.offsetTop));
       words.forEach((list, n) => {
-        const [x, y] = point(at[n]);
+        const [x, y] = path[at[n]];
         list.forEach((word, w) => {
           const top = tops[n][w];
           const bend = STEPS[n][2].across || !right.length ? 0 : Math.max(-40, Math.min(40, waveX(y - 18 + top + 9) - x));
           word.style.left = `${bend.toFixed(1)}px`;
         });
       });
-      if (!still) {
-        setActive(k - 1); // nothing is lit on the way to the first node
-        frame = requestAnimationFrame(draw);
-      }
     };
 
     jump.current = (n) => {
       start = performance.now();
       offset = LEAD + n * STEP;
       setActive(n);
+      lit = null;
     };
     const resize = new ResizeObserver(() => {
       const width = el.clientWidth, height = el.clientHeight;
@@ -132,9 +157,11 @@ export default function FlowThread() {
       cards.forEach((card) => card.style.setProperty("--dur", `${STEP}ms`));
       if (offset === null) offset = LEAD;
       cancelAnimationFrame(frame);
+      place();
       draw(performance.now());
     });
     resize.observe(el);
+    document.fonts?.ready.then(bendWords);
     return () => { cancelAnimationFrame(frame); resize.disconnect(); };
   }, []);
 

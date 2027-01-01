@@ -1,7 +1,10 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import AppShell from "./components/layout/AppShell";
+import Info from "./pages/Info";
+import NotFound from "./pages/NotFound";
 import BootScreen from "./components/ui/BootScreen";
+import OverlayScrollbar from "./components/ui/OverlayScrollbar";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import { Meetings, NewMeeting, MeetingDetail } from "./pages/Meetings";
@@ -27,15 +30,26 @@ function Protected({ children }) {
   const { user, booting } = useAuth();
   const location = useLocation();
   if (booting) return <BootScreen />;
+  if (!user && location.pathname === "/") return <Navigate to="/welcome" replace />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
 }
 
 export default function App() {
   return (
+    <>
+    <OverlayScrollbar />
     <Routes>
       {/* Public pages: no account needed */}
-      <Route path="/login" element={<Login />} />
+      <Route path="/help" element={<Info />} />
+      <Route path="/privacy" element={<Info />} />
+      <Route path="/terms" element={<Info />} />
+      <Route path="/security" element={<Info />} />
+      {/* One shared Login instance, so the ring and wave survive the move to sign-in */}
+      <Route element={<Login />}>
+        <Route path="/welcome" element={null} />
+        <Route path="/login" element={null} />
+      </Route>
       <Route path="/register" element={<Register />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -59,8 +73,9 @@ export default function App() {
         <Route path="analytics" element={<Analytics />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="*" element={<Dashboard />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </>
   );
 }

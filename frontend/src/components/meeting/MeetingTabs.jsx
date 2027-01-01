@@ -1,3 +1,5 @@
+import CopyBlock from "../ui/CopyBlock";
+import Toast from "../ui/Toast";
 import { useCallback, useEffect, useState } from "react";
 import { api, downloadFile } from "../../api/client";
 import { formatDate } from "../../api/format";
@@ -143,7 +145,7 @@ function AnalysisFeedback({ meetingId, targetType, targetId }) {
     } catch (e) { setMessage(e.message); }
     finally { setBusy(false); }
   }
-  return <div className="analysis-feedback"><button className="text-button" onClick={() => setOpen((v) => !v)}>{open ? "Close feedback" : "Report AI result"}</button>{open && <form className="inline-form" onSubmit={submit}><label className="field"><span className="label">Feedback type</span><select value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)}><option value="WRONG">Incorrect item</option><option value="CORRECTION">Suggest correction</option></select></label>{feedbackType === "CORRECTION" && <label className="field"><span className="label">Corrected value</span><textarea rows="2" required value={correctedValue} onChange={(e) => setCorrectedValue(e.target.value)}/></label>}<label className="field"><span className="label">Note (optional)</span><input maxLength="2000" value={note} onChange={(e) => setNote(e.target.value)}/></label><button className="small-action" disabled={busy}>{busy ? "Sending…" : "Submit feedback"}</button></form>}{message && <small className="muted">{message}</small>}</div>;
+  return <div className="analysis-feedback"><button className="text-button" onClick={() => setOpen((v) => !v)}>{open ? "Close feedback" : "Report AI result"}</button>{open && <form className="inline-form" onSubmit={submit}><label className="field"><span className="label">Feedback type</span><select value={feedbackType} onChange={(e) => setFeedbackType(e.target.value)}><option value="WRONG">Incorrect item</option><option value="CORRECTION">Suggest correction</option></select></label>{feedbackType === "CORRECTION" && <label className="field"><span className="label">Corrected value</span><textarea rows="2" required value={correctedValue} onChange={(e) => setCorrectedValue(e.target.value)}/></label>}<label className="field"><span className="label">Note (optional)</span><input maxLength="2000" value={note} onChange={(e) => setNote(e.target.value)}/></label><button className="small-action" disabled={busy}>{busy ? "Sending…" : "Submit feedback"}</button></form>}<Toast message={message} onDone={() => setMessage("")} /></div>;
 }
 
 function Transcript({ id, canEdit }) {
@@ -294,10 +296,12 @@ export default function MeetingTabs({ id, done }) {
         { value: "minutes", label: "Minutes" }, { value: "transcript", label: "Transcript" },
         { value: "decisions", label: "Decisions" }, { value: "tasks", label: "Tasks" }, { value: "speakers", label: "Speakers" },
       ]} />
-      {tab === "minutes" && <Minutes id={id} done={done} />}
-      {tab === "transcript" && <Transcript id={id} canEdit={canEdit} />}
-      {tab === "decisions" && <Decisions id={id} />}
-      {tab === "tasks" && <MeetingTasks id={id} />}
+      {tab !== "speakers" && <CopyBlock key={tab}>
+        {tab === "minutes" && <Minutes id={id} done={done} />}
+        {tab === "transcript" && <Transcript id={id} canEdit={canEdit} />}
+        {tab === "decisions" && <Decisions id={id} />}
+        {tab === "tasks" && <MeetingTasks id={id} />}
+      </CopyBlock>}
       {tab === "speakers" && <Speakers id={id} canEdit={canEdit} />}
     </section>
   );

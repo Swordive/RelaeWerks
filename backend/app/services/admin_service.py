@@ -20,7 +20,7 @@ from app.services.errors import ServiceError
 from app.services.org_settings_service import get_org_config
 from app.services.task_service import visibility_clause
 from app.utils.crypto import encrypt_text
-from app.utils.branding import RELAEWERKS_FAVICON_LINK
+from app.utils.result_pages import page
 
 STATE_MINUTES = 10
 
@@ -207,9 +207,8 @@ async def disconnect(db: AsyncSession, user: User, connection_id: uuid.UUID, ip:
 
 
 def success_page(email: str) -> str:
-    return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>{RELAEWERKS_FAVICON_LINK}"
-            f"<title>Connected · RelaeWerks</title></head><body style='font-family:system-ui;margin:3rem'>"
-            f"<h2>Mail account connected</h2><p>{html.escape(email)} can now send task assignments. You can close this window.</p></body></html>")
+    return page("Connected", "Mail account connected",
+                f"<p><strong>{html.escape(email)}</strong> can now send task assignments.</p><p>You can close this window.</p>")
 
 
 async def send_test_email(db: AsyncSession, settings: Settings, user: User, ip: str | None) -> dict:

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, tokens } from "../api/client";
+import { pendingLogin } from "../api/pendingLogin";
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,27 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, []);
 
+  // Another tab may finish (or end) the sign-in, and a resumed tab may hold
+  // tokens whose profile never loaded. Catch up in both cases.
+  useEffect(() => {
+    let active = true;
+    const sync = () => {
+      if (!tokens.get()) { setUser(null); return; }
+      if (user || document.visibilityState === "hidden") return;
+      api("/auth/me").then((profile) => { if (active) setUser(profile); }).catch(() => {});
+    };
+    const onStorage = (event) => { if (event.key === null || event.key === "homingo.tokens") sync(); };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [user]);
+
   const finishLogin = useCallback(async (pair) => {
     // Persist the tokens before loading the profile. If /auth/me briefly fails,
     // callers can retry this function with the same pair without another approval.
@@ -48,6 +70,7 @@ export function AuthProvider({ children }) {
       throw new Error("The sign-in response was incomplete. Please try signing in again.");
     }
     tokens.set(pair);
+    pendingLogin.clear();
     setBooting(true);
     try {
       const profile = await loadCurrentUser();
@@ -73,6 +96,7 @@ export function AuthProvider({ children }) {
       }
     } catch { /* logging out locally is enough */ }
     tokens.clear();
+    pendingLogin.clear();
     setUser(null);
   }, []);
 

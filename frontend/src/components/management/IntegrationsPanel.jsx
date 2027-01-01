@@ -1,3 +1,5 @@
+import Toast from "../ui/Toast";
+import { confirmDialog } from "../ui/confirmDialog";
 import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
@@ -58,7 +60,7 @@ export default function IntegrationsPanel() {
   }
   async function testEmail() { await run("test-email", () => api("/admin/integrations/test-email", { method: "POST" }), "Test email request completed."); }
   async function disconnectMail(id) {
-    if (!window.confirm("Disconnect this mail account? Mail delivery through this account will stop.")) return;
+    if (!await confirmDialog("Disconnect this mail account? Mail delivery through this account will stop.")) return;
     await run(`mail-disconnect-${id}`, () => api(`/admin/integrations/${id}`, { method: "DELETE" }), "Mail account disconnected.");
   }
 
@@ -86,7 +88,7 @@ export default function IntegrationsPanel() {
   async function testChat(id) { await run(`chat-test-${id}`, () => api(`/admin/chat-integrations/${id}/test`, { method: "POST" }), "Test message sent to the provider."); }
   async function toggleChat(item) { await run(`chat-toggle-${item.id}`, () => api(`/admin/chat-integrations/${item.id}`, { method: "PATCH", body: { is_active: !item.is_active } }), "Chat destination updated."); }
   async function deleteChat(item) {
-    if (!window.confirm(`Remove ${item.name}? This revokes its webhook and cancels unsent deliveries.`)) return;
+    if (!await confirmDialog(`Remove ${item.name}? This revokes its webhook and cancels unsent deliveries.`)) return;
     await run(`chat-delete-${item.id}`, () => api(`/admin/chat-integrations/${item.id}`, { method: "DELETE" }), "Chat destination removed.");
   }
   function changeEvent(event) {
@@ -98,7 +100,7 @@ export default function IntegrationsPanel() {
     if (out?.authorization_url) window.location.assign(out.authorization_url);
   }
   async function disconnectCalendar(item) {
-    if (!window.confirm(`Disconnect ${item.provider} calendar for ${item.account_email}? Existing linked events remain in the audit history.`)) return;
+    if (!await confirmDialog(`Disconnect ${item.provider} calendar for ${item.account_email}? Existing linked events remain in the audit history.`)) return;
     await run(`calendar-disconnect-${item.id}`, () => api(`/admin/calendar-integrations/${item.id}`, { method: "DELETE" }), "Calendar disconnected.");
   }
   async function copyConnectionId(id) {
@@ -141,7 +143,7 @@ export default function IntegrationsPanel() {
   async function testExport(id) { await run(`export-test-${id}`, () => api(`/task-exports/connections/${id}/test`, { method: "POST" }), "Connection test completed."); }
   async function toggleExport(item) { await run(`export-toggle-${item.id}`, () => api(`/task-exports/connections/${item.id}`, { method: "PATCH", body: { is_active: !item.is_active } }), "Export destination updated."); }
   async function deleteExport(item) {
-    if (!window.confirm(`Disable and remove ${item.name}? Stored credentials will be cleared while export history is retained.`)) return;
+    if (!await confirmDialog(`Disable and remove ${item.name}? Stored credentials will be cleared while export history is retained.`)) return;
     await run(`export-delete-${item.id}`, () => api(`/task-exports/connections/${item.id}`, { method: "DELETE" }), "Export destination removed.");
   }
 
@@ -150,7 +152,7 @@ export default function IntegrationsPanel() {
     <div className="seg an-seg" role="group" aria-label="View" style={{ "--n": 4, "--i": [{ value: "mail", label: "Mail" }, { value: "chat", label: "Slack / Teams" }, { value: "calendar", label: "Calendars" }, { value: "exports", label: "Planner / Jira" }].findIndex((t) => t.value === tab) }}>
       {[{ value: "mail", label: "Mail" }, { value: "chat", label: "Slack / Teams" }, { value: "calendar", label: "Calendars" }, { value: "exports", label: "Planner / Jira" }].map((t) => <button type="button" key={t.value} aria-pressed={tab === t.value} onClick={() => { const v = t.value; setTab(v); setError(""); setMessage(""); }}>{t.label}</button>)}
     </div>
-    {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
 
     {tab === "mail" && mail && <>
       <section className="detail-grid"><div><span className="label">Active mail backend</span><h2>{mail.active_mail_backend}</h2><p className="muted">The backend uses this provider for assignment and notification emails.</p></div><div><span className="label">OAuth readiness</span><p>Gmail: {mail.configured?.gmail ? "Configured" : "Not configured"}</p><p>Microsoft: {mail.configured?.microsoft ? "Configured" : "Not configured"}</p><button className="small-action" onClick={testEmail} disabled={!!busy}>Send test email to me</button></div></section>

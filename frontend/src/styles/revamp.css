@@ -365,3 +365,106 @@
 /* Turn the same way as the big ring (anticlockwise), both at rest and on click. */
 .rx-fins { animation-direction: reverse; }
 .rx--dark .rx-roll { rotate: -360deg; }
+
+/* Waiting states and the account screens that share the sign-in layout. */
+.rxn-pending p, .rxn-form > p, .rxn-form form > p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+.rxn-pending strong { color: var(--text); }
+.rx .rxn-form .form-error { color: var(--danger); }
+.rx .rxn-form .form-error:empty { margin: 0; }
+.rxn-status { display: flex; align-items: center; gap: 10px; }
+.rx .rxn-status { color: var(--text); font-weight: 600; }
+.rxn-status span { width: 9px; height: 9px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #4f86d9, #a48fd0, #ee8a5c); animation: rxn-wait 1.4s ease-in-out infinite alternate; }
+@keyframes rxn-wait { to { opacity: 0.25; transform: scale(0.75); } }
+.rx .rxn-links a { color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .rxn-status span { animation: none; } }
+
+/* Help, privacy and terms: long reading pages that scroll normally. */
+.rx.info { height: auto; min-height: 100dvh; overflow: visible; }
+.info main { width: min(720px, 100% - 40px); margin: 0 auto; padding: 32px 0 56px; }
+.info h1 { margin: 0 0 16px; font-size: clamp(38px, 8vw, 60px); line-height: 1.05; }
+.info section, .info details { margin-top: 12px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; }
+.info h2 { margin: 0 0 6px; font-size: 18px; }
+.info summary { min-height: 24px; cursor: pointer; font-weight: 600; }
+.info p { margin: 8px 0 0; line-height: 1.6; color: var(--text-2); }
+.info-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; }
+.rx .info-links a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.rxn-form .info-links { justify-content: center; margin-top: 16px; font-size: 13px; }
+.st-account > .info-links { margin-top: 18px; }
+.info-links a[href] { min-height: 24px; }
+
+/* Not found, quick jump and the getting-started card. */
+.rw-lost { display: grid; justify-items: center; gap: 10px; padding: 12vh 16px; text-align: center; }
+.rw-lost strong { font-size: clamp(90px, 20vw, 180px); line-height: 1; background: linear-gradient(160deg, #3f62b5, #6c529f 55%, #ad553a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rx--dark .rw-lost strong { background-image: linear-gradient(160deg, #7f9fe0, #b3a4d6 55%, #dfa08c); }
+.rw-jump { width: min(460px, calc(100vw - 32px)); margin: 16vh auto auto; padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: #eef0fb; color: #10141c; }
+.rx--dark .rw-jump { background: #101633; color: #eef1fb; }
+.rw-jump::backdrop { background: rgba(6, 10, 24, 0.5); }
+.rw-jump input { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
+.rw-jump ul { max-height: 50vh; overflow: auto; margin: 8px 0 0; padding: 0; list-style: none; }
+.rw-jump li button { width: 100%; padding: 10px 14px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rw-jump li button:hover, .rw-jump li button:focus-visible, .rw-jump li:first-child button { background: rgba(79, 134, 217, 0.18); }
+.rw-start { position: fixed; z-index: 20; right: 20px; bottom: 20px; width: min(300px, calc(100vw - 40px)); padding: 16px 18px; border: 1px solid var(--line); border-radius: 20px; background: #eef0fb; color: #10141c; box-shadow: 0 16px 40px rgba(10, 16, 40, 0.2); }
+.rx--dark .rw-start { background: #101633; color: #eef1fb; }
+.rw-start header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rw-start header button { min-height: 28px; border: 0; background: none; color: inherit; opacity: 0.75; cursor: pointer; }
+.rw-start ol { margin: 10px 0 0; padding-left: 20px; line-height: 2; }
+.rx .rw-start a { color: inherit; }
+.rw-start li[data-done="true"] a { opacity: 0.6; text-decoration: line-through; }
+@media (max-width: 900px) { .rw-start { position: static; width: auto; margin: 16px; } }
+
+/* Landing: a spoken line and its outcome. One gradient per theme drives every accent. */
+.rw-cta { display: flex; align-items: center; gap: 22px; }
+.rxn-form .rw-cta .rx-btn { width: 234px; flex: none; }
+.rw-cta .rw-quiet { margin: 0; font-size: 13px; color: var(--text-2); text-decoration: none; }
+.rw-cta .rw-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.s2d { --g1: #254fa8; --g2: #6c4a9c; --g3: #ad4a25; --g: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); position: relative; margin: 6vh 0 0; padding-top: 22px; width: calc(var(--sub) * 16.7); min-width: 340px; }
+.rx--dark .s2d { --g1: #7fa8ff; --g2: #c7a9f0; --g3: #ff9d6c; }
+.s2d::before, .s2d-time { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: var(--line); }
+.s2d-time { z-index: 1; transform-origin: left; background: var(--g); animation: s2d-time 8s linear both; }
+.s2d.is-paused .s2d-time { animation-play-state: paused; }
+.s2d-body { transition: opacity 0.45s ease, translate 0.45s ease; animation: s2d-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.s2d.is-leaving .s2d-body { opacity: 0; translate: 0 -6px; }
+.s2d figcaption { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.s2d figcaption svg { color: var(--g2); }
+.s2d figcaption svg path { transform-box: fill-box; transform-origin: center; animation: s2d-talk 0.5s ease-in-out infinite alternate; }
+.s2d figcaption svg path:nth-child(2n) { animation-delay: -0.35s; }
+.s2d figcaption svg path:nth-child(3n) { animation-delay: -0.18s; }
+.s2d.is-paused figcaption svg path { animation-play-state: paused; }
+.s2d blockquote { position: relative; margin: 10px 0 16px; min-height: 2.8em; padding-right: 60px; font-family: "Bricolage Grotesque Variable", sans-serif; font-size: 18px; line-height: 1.4; color: var(--text-2); }
+.s2d blockquote::before { content: "“"; position: absolute; right: 0; top: -6px; font-size: 64px; font-weight: 800; line-height: 1; background: var(--g); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.s2d mark { color: var(--text); font-weight: 600; padding-bottom: 2px; background: var(--g) 0 100% / 100% 2px no-repeat; animation: s2d-line 1s 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.s2d-result { display: flex; align-items: center; gap: 12px; margin: 0; font-family: "Bricolage Grotesque Variable", sans-serif; font-size: min(36px, 3.6vh); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); animation: s2d-in 1s 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.s2d-result em { font-style: normal; background: var(--g); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.s2d-result svg { width: 0.95em; height: 0.95em; flex: none; fill: none; stroke: url(#s2d-tick); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.s2d-result path { stroke-dasharray: 1; animation: s2d-draw 0.9s 1.1s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+#s2d-tick stop:nth-child(1) { stop-color: var(--g1); }
+#s2d-tick stop:nth-child(2) { stop-color: var(--g2); }
+#s2d-tick stop:nth-child(3) { stop-color: var(--g3); }
+.s2d-ctl { display: flex; gap: 24px; margin-top: 20px; }
+.s2d-ctl button { padding: 4px 0; border: 0; background: none; color: var(--text-2); font-size: 13px; cursor: pointer; transition: color 0.25s; }
+.s2d-ctl button:hover { color: var(--text); }
+.rx--dark .rxn-rail button:not(.is-on) span { opacity: 0.8; }
+@keyframes s2d-time { from { scale: 0 1; } }
+@keyframes s2d-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes s2d-line { from { background-size: 0 2px; } }
+@keyframes s2d-talk { from { scale: 1 0.45; } to { scale: 1 1.25; } }
+@keyframes s2d-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+@media (min-width: 1101px) and (min-height: 881px) {
+  .rxn-panel .rxn-form { top: calc(14.7vh + min(11.2vw, 19.8vh) * 0.86 + var(--sub) * 1.3 + 4.4vh); }
+  .rxn-panel .rxn-intro { margin: 12px 0 28px; font-size: 15px; }
+  .rxn-panel .rw-cta { margin-top: 0; }
+  .rxn-panel .s2d { margin-top: 5.6vh; }
+}
+@media (min-width: 1101px) and (max-height: 880px) {
+  .s2d { margin-top: 2.4vh; padding-top: 12px; } .s2d blockquote { min-height: 0; margin: 4px 0 8px; font-size: 14px; } .s2d-result { font-size: 24px; } .s2d-ctl { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .s2d-time, .s2d-ctl button:first-child { display: none; } .s2d-body, .s2d mark, .s2d-result, .s2d-result path, .s2d figcaption svg path { animation: none; } }
+
+/* Longer lines: the name lights up, then the date, then the outcome. Less waiting afterwards. */
+.s2d-time { animation-duration: 7.5s; }
+.s2d blockquote { min-height: 4.2em; font-size: 17px; }
+.s2d mark { animation-delay: 1.1s; }
+.s2d mark ~ mark { animation-delay: 1.7s; }
+.s2d-result { animation-delay: 2.2s; }
+.s2d-result path { animation-delay: 2.6s; }
+@media (min-width: 1101px) and (max-height: 880px) { .s2d blockquote { min-height: 0; font-size: 13.5px; } }

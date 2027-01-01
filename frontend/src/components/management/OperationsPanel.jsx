@@ -42,11 +42,11 @@ export default function OperationsPanel() {
     </>}
     {tab === "email" && <>
       {emails?.items?.length === 0 && <div className="rd-empty"><h3>No mail sent yet.</h3><p>Every outbound email and its delivery status will appear here.</p></div>}
-      <div className="rows">{emails?.items?.map((m) => <article className="data-row" key={m.id}><div><strong>{m.subject}</strong><p className="muted">{m.recipient_email} · {m.provider}</p><small>{m.status} · {m.attempts} attempt(s){m.task_id ? ` · Task ${m.task_id.slice(0, 8)}` : ""}</small>{m.error && <p className="form-error">{m.error}</p>}</div><small>{stamp(m.sent_at || m.created_at)}</small></article>)}{emails && !emails.items.length && <p className="empty">No email delivery records found.</p>}</div>
+      <div className="rows">{emails?.items?.map((m) => <article className="data-row" key={m.id}><div><strong>{m.subject}</strong><p className="muted">{m.recipient_email} · {m.provider}</p><small>{m.status} · {m.attempts} attempt(s){m.task_id ? ` · Task ${m.task_id.slice(0, 8)}` : ""}</small>{m.error && <p className="form-error">{m.error}</p>}</div><small>{stamp(m.sent_at || m.created_at)}</small></article>)}</div>
     </>}
     {tab === "feedback" && feedback && <>
       <section className="stats stats--three"><div className="stat"><strong className="stat__n">{feedback.total_submissions}</strong><span className="label">Feedback submissions</span></div><div className="stat"><strong className="stat__n">{feedback.total_distinct_items}</strong><span className="label">Distinct items</span></div><div className="stat"><strong className="stat__n">{feedback.breakdown?.length || 0}</strong><span className="label">Feedback categories</span></div></section>
-      <div className="rows">{feedback.breakdown?.map((b) => <div className="data-row" key={`${b.target_type}-${b.feedback_type}`}><strong>{b.target_type} · {b.feedback_type}</strong><span className="mono">{b.submissions} submissions · {b.distinct_items} items</span></div>)}</div>
+      <div className="rows">{!feedback.breakdown?.length && <div className="rd-empty"><h3>No feedback yet.</h3><p>Ratings of the AI analysis will be summarised here.</p></div>}{feedback.breakdown?.map((b) => <div className="data-row" key={`${b.target_type}-${b.feedback_type}`}><strong>{b.target_type} · {b.feedback_type}</strong><span className="mono">{b.submissions} submissions · {b.distinct_items} items</span></div>)}</div>
     </>}
     {tab === "rooms" && roomHealth && <>
       <p className={roomHealth.ok ? "success-note" : "form-error"}>{roomHealth.ok ? "All checked room services are healthy." : "One or more room checks need attention."}</p>

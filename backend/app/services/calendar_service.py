@@ -26,7 +26,7 @@ from app.models.enums import Role, TaskStatus
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
 from app.utils.crypto import decrypt_text, encrypt_text
-from app.utils.branding import RELAEWERKS_FAVICON_LINK
+from app.utils.result_pages import page
 
 log = logging.getLogger(__name__)
 STATE_MINUTES = 10
@@ -190,18 +190,13 @@ async def disconnect(db: AsyncSession, user: User, connection_id: uuid.UUID, ip:
 
 
 def error_page(message: str) -> str:
-    return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{RELAEWERKS_FAVICON_LINK}<title>Calendar connection failed · RelaeWerks</title></head>"
-            "<body style='font-family:system-ui;margin:3rem'><h2>Calendar connection failed</h2>"
-            f"<p>{html.escape(message)}</p><p>Close this window and start again from the administrator calendar integrations page.</p></body>")
+    return page("Calendar connection failed", "Calendar connection failed",
+                f"<p class='error'>{html.escape(message)}</p><p>Close this window and start again from the calendar integrations page.</p>")
 
 
 def success_page(email: str) -> str:
-    return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='theme-color' content='#0a0a0b'>"
-            f"{RELAEWERKS_FAVICON_LINK}<title>Calendar connected · RelaeWerks</title></head>"
-            "<body style='font-family:system-ui;margin:3rem'><h2>Calendar connected</h2>"
-            f"<p>{html.escape(email)} is now available for explicit RelaeWerks calendar sync.</p>"
-            "<p>You can close this window.</p></body>")
+    return page("Calendar connected", "Calendar connected",
+                f"<p><strong>{html.escape(email)}</strong> is now available for calendar sync.</p><p>You can close this window.</p>")
 
 
 async def _refresh_token(db: AsyncSession, settings: Settings, connection: CalendarConnection) -> str:

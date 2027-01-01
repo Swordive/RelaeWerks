@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import AuthPage from "../components/layout/AuthPage";
+import AuthField from "../components/ui/AuthField";
 
 // Two steps on one page: ask for a reset code, then type the code with a new password.
 export default function ForgotPassword() {
@@ -26,25 +27,25 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthPage title="Reset password." subtitle="Recover access to your RelaeWerks account." >
+    <AuthPage title="Reset password." subtitle="Recover access to your account.">
       {step === 1 && (
-        <form className="form-panel" onSubmit={send}>
-          <label className="field"><span className="label">Email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <form key="ask" onSubmit={send}>
+          <AuthField label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="round-btn">Send reset code</button>
+          <button type="submit" className="rx-btn">Send reset code</button>
         </form>
       )}
       {step === 2 && (
-        <form className="form-panel" onSubmit={reset}>
-          <p>{message}</p>
-          <label className="field"><span className="label">6-digit code</span><input required minLength={6} value={code} onChange={(e) => setCode(e.target.value)} /></label>
-          <label className="field"><span className="label">New password</span><input type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <form key="reset" onSubmit={reset}>
+          <p role="status">{message}</p>
+          <AuthField label="6-digit code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} value={code} onChange={setCode} />
+          <AuthField label="New password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} />
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="round-btn">Change password</button>
+          <button type="submit" className="rx-btn">Change password</button>
         </form>
       )}
-      {step === 3 && <div className="form-panel"><p>{message}</p><Link to="/login">Go to sign in</Link></div>}
-      {step < 3 && <Link to="/login">Back to sign in</Link>}
+      {step === 3 && <p role="status">{message}</p>}
+      <p className="rxn-links"><Link to="/login">{step === 3 ? "Go to sign in" : "Back to sign in"}</Link></p>
     </AuthPage>
   );
 }

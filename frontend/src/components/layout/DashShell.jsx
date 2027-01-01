@@ -1,11 +1,13 @@
 import { Menu, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { CircleHelp, LogOut } from "lucide-react";
+import { InfoLinks } from "../../pages/Info";
 import { useAuth } from "../../context/AuthContext";
 import RibbonRing from "../visual/RibbonRing";
 import Avatar from "../ui/Avatar";
 import ThemeSwitch, { useTheme } from "../visual/ThemeSwitch";
+import QuickJump from "../ui/QuickJump";
 import RouteErrorBoundary from "../ui/RouteErrorBoundary";
 
 // Wordmark, lettered and coloured like the sign-in screen.
@@ -50,10 +52,15 @@ export default function DashShell({ nav }) {
   return (
     <div className={(dark ? "rx rx--dark rd" : "rx rd") + work}>
       <div className="rd-ring" aria-hidden="true"><RibbonRing control={ring} dark={dark} className="rd-canvas" calm /></div>
+      <QuickJump nav={nav} />
       <header className="rd-bar rd-glass">
         <Brand />
         <button type="button" className="rd-menu" aria-expanded={menu} aria-label="Menu" onClick={() => setMenuAt(menu ? null : pathname)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>
         <nav data-open={menu} onClick={(e) => e.target.closest("a") && setMenuAt(null)} ref={navRef} aria-label="Main">{pill && <i className="rd-pill" style={pill} aria-hidden="true" />}{nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}</nav>
+        <details className="rd-help" key={pathname}>
+          <summary aria-label="Help and legal" title="Help and legal"><CircleHelp size={18} aria-hidden="true" /></summary>
+          <InfoLinks />
+        </details>
         <ThemeSwitch dark={dark} toggleTheme={toggleTheme} />
         <Link to="/settings" aria-label="Your profile"><Avatar user={user} /></Link>
         <button type="button" className="rd-out" onClick={logout} aria-label="Sign out" title={user?.email}><LogOut size={17} /></button>

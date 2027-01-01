@@ -3,9 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { API_BASE, api } from "../api/client";
+import { InfoLinks } from "./Info";
+import { pendingLogin } from "../api/pendingLogin";
 import { useAuth } from "../context/AuthContext";
 import FlowThread from "../components/visual/FlowThread";
 import RibbonRing from "../components/visual/RibbonRing";
+import SaidToDone from "../components/visual/SaidToDone";
 import Reveal from "../components/ui/Reveal";
 
 export default function Login() {
@@ -57,14 +60,59 @@ export default function Login() {
   }
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("");
+  const [resumed] = useState(() => pendingLogin.get());
+  const [email, setEmail] = useState(resumed?.email || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState(null); // set when the login must be approved from an email
+  const [pending, setPending] = useState(resumed); // set when the login must be approved from an email
+  const [wake, setWake] = useState(0);
+  const from = location.state?.from || pending?.from || "/";
   const [pollNotice, setPollNotice] = useState("");
   const [mfa, setMfa] = useState(location.state?.mfaChallenge || null);
   const [mfaCode, setMfaCode] = useState("");
+  // "/welcome" is the same screen with an invitation where the form goes.
+  const landing = location.pathname === "/welcome" && !pending && !mfa;
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => { setLeaving(false); }, [location.pathname]);
+  function goToSignIn() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate("/login");
+    setLeaving(true);
+    window.setTimeout(() => navigate("/login"), 240);
+  }
+
+  // Check again the moment the person comes back. A request frozen with the tab
+  // may never return, so the polling loop is restarted rather than waited on.
+  useEffect(() => {
+    if (!pending?.login_id) return undefined;
+    const onReturn = () => { if (document.visibilityState === "visible") setWake((n) => n + 1); };
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("pageshow", onReturn);
+    window.addEventListener("online", onReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("pageshow", onReturn);
+      window.removeEventListener("online", onReturn);
+    };
+  }, [pending?.login_id]);
+
+  function waitForApproval(request) {
+    const saved = {
+      login_id: request.login_id,
+      email: email.trim(),
+      from: location.state?.from || "/",
+      expiresAt: Date.now() + (request.expires_in || 600) * 1000,
+    };
+    pendingLogin.set(saved);
+    setPollNotice("");
+    setPending(saved);
+  }
+
+  function cancelPending() {
+    pendingLogin.clear();
+    setPending(null);
+    setError("");
+  }
 
   // Poll sequentially: setInterval could overlap slow claim requests and create
   // duplicate one-time claims. Brief socket resets are transient while approval is pending.
@@ -101,6 +149,7 @@ export default function Login() {
           schedule(delay);
           return;
         }
+        pendingLogin.clear();
         setPending(null);
         setPollNotice("");
         setError(err.message);
@@ -111,7 +160,7 @@ export default function Login() {
       setPollNotice("");
       try {
         await finishLogin(pair);
-        if (!cancelled) navigate(location.state?.from || "/", { replace: true });
+        if (!cancelled) navigate(from, { replace: true });
       } catch (err) {
         // finishLogin stores the token pair before loading /auth/me. Keep the
         // session tokens; a refresh can complete the profile load after a reset.
@@ -122,14 +171,14 @@ export default function Login() {
       }
     };
 
-    schedule(1200);
+    schedule(wake ? 0 : 1200);
     return () => {
       cancelled = true;
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [pending?.login_id, finishLogin, navigate, location.state?.from]);
+  }, [pending?.login_id, wake, finishLogin, navigate, from]);
 
-  if (user) return <Navigate to={location.state?.from || "/"} replace />;
+  if (user) return <Navigate to={from} replace />;
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -138,7 +187,7 @@ export default function Login() {
     try {
       const waiting = await login(email.trim(), password);
       if (waiting?.mfa_required) setMfa(waiting);
-      else if (waiting?.login_id) { setPollNotice(""); setPending(waiting); }
+      else if (waiting?.login_id) waitForApproval(waiting);
       else navigate(location.state?.from || "/", { replace: true });
     } catch (err) {
       setError(err.status === 0
@@ -155,7 +204,7 @@ export default function Login() {
     try {
       const result = await api("/auth/login/2fa", { method: "POST", auth: false, body: { challenge_id: mfa.challenge_id, code: mfaCode.trim() } });
       setMfa(null); setMfaCode("");
-      if (result.login_id) { setPollNotice(""); setPending(result); }
+      if (result.login_id) waitForApproval(result);
       else { await finishLogin(result); navigate(location.state?.from || "/", { replace: true }); }
     } catch (err) {
       setError(err.status === 0
@@ -194,23 +243,26 @@ export default function Login() {
             <h1 aria-label="RelaeWerks"><span className="rw-cap">R</span>elæ<span className="rw-cap">W</span>erks</h1>
             <p>From conversation to execution.</p>
           </div>
-          <section className="rxn-form">
-            <h2>Welcome back.</h2>
-            <p className="rxn-intro">Your meetings kept talking. We kept track.</p>
+          {landing ? (
+          <section key="welcome" className={leaving ? "rxn-form rw-swap is-leaving" : "rxn-form rw-swap"}>
+            <h2>Said in the room.<br />Done by Friday.</h2>
+            <p className="rxn-intro">Big talk, meet RelaeWerks. Every promise gets a name, a date and a nudge.</p>
+            <div className="rw-cta"><button type="button" className="rx-btn" disabled={leaving} onClick={goToSignIn}>Make it happen<ArrowRight size={17} aria-hidden="true" /></button>
+              <Link to="/privacy" className="rw-quiet">Privacy</Link></div>
+            <SaidToDone />
+          </section>
+          ) : (
+          <section key="signin" className="rxn-form rw-swap">
+            <h2>{pending ? "Check your inbox." : "Welcome back."}</h2>
+            <p className="rxn-intro">{pending ? "One more step to sign you in." : "Your meetings kept talking. We kept track."}</p>
         {pending ? (
-          <Reveal i={3} className="login__pending">
-            <span className="label">Sign-in approval</span>
-            <h3 className="display login__pending-title">Check your inbox.</h3>
+          <Reveal i={3} className="rxn-pending">
             <p>We sent an approval request to <strong>{email}</strong>.</p>
-            <p className="muted">Open the email, review the sign-in request and choose Approve. This page will finish signing you in automatically.</p>
-            <div className="login__pending-status" role="status" aria-live="polite">
-              <span className="login__pending-dot" /> Waiting for approval
-            </div>
-            {pollNotice && <p className="muted" role="status" aria-live="polite">{pollNotice}</p>}
+            <p>Open the email and choose Approve, then come back here. You’ll be signed in automatically.</p>
+            <p className="rxn-status" role="status"><span aria-hidden="true" />Waiting for approval</p>
+            {pollNotice && <p role="status">{pollNotice}</p>}
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button type="button" className="text-button" onClick={() => { setPending(null); setError(""); }}>
-              Use a different account
-            </button>
+            <button type="button" className="rx-btn rx-btn--quiet" onClick={cancelPending}>Use a different account</button>
           </Reveal>
         ) : mfa ? (
           <Reveal as="form" i={3} onSubmit={onMfaSubmit}>
@@ -247,7 +299,9 @@ export default function Login() {
             </Reveal>
           </>
         )}
+            <InfoLinks />
           </section>
+          )}
           <FlowThread />
         </div>
       </main>

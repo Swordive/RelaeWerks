@@ -1,3 +1,5 @@
+import Toast from "../ui/Toast";
+import { confirmDialog } from "../ui/confirmDialog";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, downloadFile } from "../../api/client";
@@ -54,7 +56,7 @@ export default function MeetingActions({ meeting, onRefresh }) {
   }
   async function savePrivacy() {
     const enabled = !meeting.do_not_process;
-    if (enabled && deleteAudio && !window.confirm("This permanently deletes the stored audio recording. Continue?")) return;
+    if (enabled && deleteAudio && !await confirmDialog("This permanently deletes the stored audio recording. Continue?")) return;
     await run("privacy", () => api(`/meetings/${id}/do-not-process`, { method: "PUT", body: { do_not_process: enabled, reason: reason || null, delete_audio: enabled && deleteAudio } }), enabled ? "Privacy restriction enabled." : "Privacy restriction disabled.");
     setDeleteAudio(false);
   }
@@ -70,11 +72,11 @@ export default function MeetingActions({ meeting, onRefresh }) {
     await run(`track-${track.id}`, () => api(`/meetings/${id}/tracks/${track.id}`, { method: "PATCH", body: patch }), "Track mapping updated.");
   }
   async function deleteTrack(track) {
-    if (!window.confirm(`Delete track ${track.original_filename}?`)) return;
+    if (!await confirmDialog(`Delete track ${track.original_filename}?`)) return;
     await run(`track-delete-${track.id}`, () => api(`/meetings/${id}/tracks/${track.id}`, { method: "DELETE" }), "Track deleted.");
   }
   async function confirmRecordingConsent() {
-    const accepted = window.confirm("Confirm that every participant has been informed about the recording and has agreed to it. Only continue when that is true.");
+    const accepted = await confirmDialog("Confirm that every participant has been informed about the recording and has agreed to it. Only continue when that is true.");
     if (!accepted) return;
     await run("consent", () => api(`/meetings/${id}/consent`, { method: "POST" }), "Recording consent confirmed.");
   }
@@ -91,14 +93,14 @@ export default function MeetingActions({ meeting, onRefresh }) {
     await run("reschedule", () => api(`/meetings/${id}/schedule`, { method: "PATCH", body: { scheduled_start: new Date(when).toISOString() } }), "Meeting rescheduled. Invited employees have been notified.");
   }
   async function deleteMeeting() {
-    if (!window.confirm("Delete this meeting and its related meeting data? This action cannot be undone.")) return;
+    if (!await confirmDialog("Delete this meeting and its related meeting data? This action cannot be undone.")) return;
     setBusy("delete"); setError("");
     try { await api(`/meetings/${id}`, { method: "DELETE" }); navigate("/meetings"); }
     catch (e) { setError(e.message); setBusy(""); }
   }
 
   return <section className="meeting-actions">
-    {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
     <section className="manage-panel consent-panel"><div><span className="label">Recording consent</span><p className="muted">{meeting.recording_consent_confirmed ? `Consent confirmed${meeting.recording_consent_at ? ` · ${stamp(meeting.recording_consent_at)}` : ""}.` : "Recording and processing require confirmation that all participants have been informed and agreed."}</p></div>{canManage && !meeting.recording_consent_confirmed && <button className="small-action" disabled={!!busy} onClick={confirmRecordingConsent}>Confirm participant consent</button>}</section>
     <div className="action-row"><button className="small-action" onClick={() => downloadFile(`/meetings/${id}/calendar.ics`, "meeting.ics").catch((e) => setError(e.message))}>Download calendar invite (.ics)</button>{canManage && <button className="small-action danger-action" onClick={deleteMeeting} disabled={!!busy}>Delete meeting</button>}</div>
     {canManage && <section className="manage-panel"><span className="label">Reschedule</span><form className="inline-form" onSubmit={reschedule}><label className="field"><span className="label">New date and time</span><input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></label><button className="small-action" disabled={busy === "reschedule"}>Reschedule meeting</button></form><p className="muted">Invited employees with an account get a notification with the new time. If you synced this meeting to an external calendar, sync it again afterwards.</p></section>}

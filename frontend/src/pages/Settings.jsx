@@ -1,8 +1,9 @@
+import { confirmDialog } from "../components/ui/confirmDialog";
 import Toast from "../components/ui/Toast";
 import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { api, downloadFile } from "../api/client";
-import { AudioLines, Building2, Camera, Users, ShieldCheck, UserRound } from "lucide-react";
+import { Camera } from "lucide-react";
 import Avatar, { displayName } from "../components/ui/Avatar";
 import { useAuth } from "../context/AuthContext";
 
@@ -44,6 +45,37 @@ function Confidence({ form, set }) {
   </div>;
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const pad = (n) => String(n).padStart(2, "0");
+
+function Birthday({ user }) {
+  const { refresh } = useAuth();
+  const [month, setMonth] = useState(user?.birthday?.slice(0, 2) || "");
+  const [day, setDay] = useState(user?.birthday?.slice(3) || "");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const days = month ? new Date(2000, Number(month), 0).getDate() : 31;
+  async function save(birthday) {
+    setError("");
+    try {
+      await api("/auth/account/birthday", { method: "PUT", body: { birthday } });
+      await refresh();
+      if (!birthday) { setMonth(""); setDay(""); }
+      setMessage(birthday ? "Birthday saved." : "Birthday removed.");
+    } catch (e) { setError(e.message); }
+  }
+  return <section className="manage-panel">
+    <h3>Birthday</h3><p className="muted">Optional. Day and month only, used to greet you on the day.</p>
+    <form className="st-birthday" onSubmit={(e) => { e.preventDefault(); save(`${month}-${day}`); }}>
+      <select required aria-label="Day" value={day} onChange={(e) => setDay(e.target.value)}><option value="">Day</option>{Array.from({ length: days }, (_, i) => <option key={i} value={pad(i + 1)}>{i + 1}</option>)}</select>
+      <select required aria-label="Month" value={month} onChange={(e) => { setMonth(e.target.value); if (Number(day) > new Date(2000, Number(e.target.value), 0).getDate()) setDay(""); }}><option value="">Month</option>{MONTHS.map((name, i) => <option key={name} value={pad(i + 1)}>{name}</option>)}</select>
+      <button className="small-action">Save</button>
+    </form>
+    {user?.birthday && <button type="button" className="st-forget" onClick={() => save(null)}>Remove birthday</button>}
+    {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
+  </section>;
+}
+
 function PersonalSettings({ user }) {
   const { logout, refresh } = useAuth();
   async function savePhoto(file) {
@@ -80,15 +112,18 @@ function PersonalSettings({ user }) {
   }
   return <div className="manage-section st-account">
     <section className="st-hero">
+      <div className="st-avatar">
       <label className="st-photo"><Avatar user={user} size={128} /><span className="st-cam" title={user?.avatar ? "Change photo" : "Add photo"}><Camera size={17} aria-hidden="true" /></span><input type="file" aria-label="Upload a profile photo" accept="image/*" disabled={busy} onChange={(e) => { if (e.target.files?.[0]) savePhoto(e.target.files[0]); e.target.value = ""; }} /></label>
+        {user?.avatar && <button type="button" className="st-remove" disabled={busy} onClick={() => savePhoto(null)}>Remove photo</button>}
+      </div>
       <div className="st-id">
         <h2>{displayName(user)}</h2>
         <p>{user?.email}</p>
         <dl>{[["Access", user?.role?.replaceAll("_", " ").toLowerCase()], ["Email", user?.is_verified ? "Verified" : "Not verified"], ["Status", user?.is_active ? "Active" : "Inactive"], ["Employee record", user?.employee?.employee_code || "Not linked"]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {user?.avatar && <button type="button" className="text-button" disabled={busy} onClick={() => savePhoto(null)}>Remove photo</button>}
       </div>
     </section>
     {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
+    <Birthday user={user} />
     <div className="st-duo">
       <section className="manage-panel"><h3>Take your data with you</h3><p className="muted">A JSON file of your account.</p>
         <ul className="st-list"><li>Your profile</li><li>Records you created</li><li>Available audit history</li><li className="is-out">Original audio files</li><li className="is-out">Every organisation record</li></ul>
@@ -182,7 +217,7 @@ function SecuritySettings() {
     {!status?.enabled && <ol className="st-steps">{[["Confirm your password", "This starts the setup."], ["Add the key", "Enter it in your authenticator app."], ["Enter the 6-digit code", "Then save your recovery codes."]].map(([t, d], i) => <li key={t} aria-current={(setup ? 1 : 0) === i ? "step" : undefined}><b>{i + 1}</b><strong>{t}</strong><span>{d}</span></li>)}</ol>}
     {status?.enabled && <section className="manage-panel"><span className="label">Recovery codes</span><p className="muted">Each code can be used once. Regenerating them invalidates all previous codes.</p><form className="inline-form" onSubmit={regenerate}><label className="field"><span className="label">Current password</span><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}/></label><label className="field"><span className="label">Authenticator or recovery code</span><input required value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action" disabled={busy}>Regenerate recovery codes</button></form></section>}
     {recoveryCodes.length > 0 && <section className="manage-panel"><span className="label">Save these recovery codes now</span><p className="form-error">They are shown only once. Store them somewhere secure.</p><div className="recovery-grid">{recoveryCodes.map((v) => <code key={v}>{v}</code>)}</div><button className="small-action" onClick={() => navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button></section>}
-    {error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}
+    {error && <p className="form-error">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
   </div>;
 }
 
@@ -195,12 +230,12 @@ function VoiceProfileSettings() {
   async function load() { try { setProfile(await api("/employees/me/voice-profile")); } catch (e) { setError(e.message); } }
   useEffect(() => { load(); }, []);
   async function consent() { setBusy(true); setError(""); try { const out = await api("/employees/me/voice-profile/consent", { method: "POST" }); setMessage(out.message); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
-  async function revoke() { if (!window.confirm("Revoke voice-profile consent and delete the stored voice vector and sample recording?")) return; setBusy(true); setError(""); try { const out = await api("/employees/me/voice-profile", { method: "DELETE" }); setMessage(out.message); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
+  async function revoke() { if (!await confirmDialog("Revoke voice-profile consent and delete the stored voice vector and sample recording?")) return; setBusy(true); setError(""); try { const out = await api("/employees/me/voice-profile", { method: "DELETE" }); setMessage(out.message); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
   async function upload(e) { e.preventDefault(); if (!file) return; setBusy(true); setError(""); try { const fd = new FormData(); fd.append("file", file); const out = await api("/employees/me/voice-profile/sample", { method: "POST", body: fd }); setMessage(out.message); setFile(null); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
   async function rebuild() { setBusy(true); setError(""); try { const out = await api("/employees/me/voice-profile/rebuild", { method: "POST" }); setMessage(out.message); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); } }
   return <div className="manage-section"><section className="manage-panel"><span className="label">Speaker recognition consent</span><p className="muted">This optional feature stores a voice embedding for matching your speaker label in later meetings. It is separate from consent to record a particular meeting. Revoking consent deletes the stored voice vector and retained sample.</p>{profile && <p>Status: {profile.consent_given ? "Consent granted" : "Not enrolled"} · {profile.enrolled ? "Voice profile enrolled" : "No profile yet"} · Sample stored: {profile.sample_stored ? "Yes" : "No"}{profile.enrollment_status ? ` · ${profile.enrollment_status}` : ""}</p>}<div className="action-row">{!profile?.consent_given ? <button className="small-action" disabled={busy} onClick={consent}>Give consent</button> : <button className="small-action danger-action" disabled={busy} onClick={revoke}>Revoke consent and delete data</button>}</div></section>
     {profile?.consent_given && <section className="manage-panel"><span className="label">Add or rebuild voice sample</span><p className="muted">Upload a short recording of only you speaking, ideally 30–60 seconds in a quiet place. The recording is kept so the profile can be rebuilt.</p><form className="inline-form" onSubmit={upload}><input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required onChange={(e) => setFile(e.target.files?.[0] || null)}/><button className="small-action" disabled={busy || !file}>Upload sample</button></form><button className="text-button" disabled={busy || !profile.sample_stored} onClick={rebuild}>Rebuild from stored sample</button></section>}
-    {error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}</div>;
+    {error && <p className="form-error">{error}</p>}<Toast message={message} onDone={() => setMessage("")} /></div>;
 }
 
 function OrganisationSettings() {
@@ -235,10 +270,9 @@ function OrganisationSettings() {
     </section><section className="st-card"><h3>Minutes and retention</h3><div className="event-grid">{["PDF", "DOCX", "HTML"].map((f) => <label className="check-field" key={f}><input type="checkbox" checked={form.mom_formats.includes(f)} onChange={(e) => set("mom_formats", e.target.checked ? [...form.mom_formats, f] : form.mom_formats.filter((x) => x !== f))}/>{f}</label>)}</div><div className="form-grid"><label className="field"><span className="label">MoM template name</span><input value={form.mom_template} onChange={(e) => set("mom_template", e.target.value)}/></label><label className="field"><span className="label">Data retention (days)</span><input type="number" min="1" value={form.data_retention_days} onChange={(e) => set("data_retention_days", e.target.value)} placeholder="No policy set"/></label></div></section><section className="st-card"><h3>Company vocabulary</h3><Chips label="Company vocabulary" value={form.company_vocabulary} onChange={(v) => set("company_vocabulary", v)} placeholder="Add a name or acronym"/>
     </section>
     {JSON.stringify(form) !== JSON.stringify(toForm(settings)) && <div className="st-save"><span role="status">You have unsaved changes</span><button type="button" className="text-button" disabled={busy} onClick={() => setForm(toForm(settings))}>Discard</button><button className="round-btn" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button></div>}
-  </form>{error && <p className="form-error">{error}</p>}{message && <p className="success-note">{message}</p>}<p className="muted">Daily digest scheduling is controlled by backend environment settings (DAILY_DIGEST_ENABLED and DAILY_DIGEST_SEND_HOUR); it has no per-user API control. Delivery runs automatically through the existing scheduler and email worker.</p></div>;
+  </form>{error && <p className="form-error">{error}</p>}<Toast message={message} onDone={() => setMessage("")} /><p className="muted">Daily digest scheduling is controlled by backend environment settings (DAILY_DIGEST_ENABLED and DAILY_DIGEST_SEND_HOUR); it has no per-user API control. Delivery runs automatically through the existing scheduler and email worker.</p></div>;
 }
 
-const ICONS = { account: UserRound, security: ShieldCheck, voice: AudioLines, organisation: Building2, accounts: Users };
 const COPY = {
   accounts: "Change the name shown on any account.",
   account: "Your details, data export and account deletion.",
@@ -267,8 +301,8 @@ export default function Settings() {
     <div className="mg-side">
       <div className="rd-hero"><h1>Settings.</h1><p className="rd-sub">Your account, your privacy and how the workspace behaves.</p></div>
       <nav className="mg-areas rd-glass" aria-label="Settings sections">
-        {tabs.map(([value, label]) => { const Icon = ICONS[value]; const on = value === "security" ? twoStep : value === "voice" ? voice : null;
-          return <button type="button" key={value} aria-current={tab === value ? "page" : undefined} onClick={() => setTab(value)}><Icon size={26} aria-hidden="true" /><strong>{label}</strong><span>{COPY[value]}</span>{on != null && <em className={on ? "is-on" : undefined}>{on ? "On" : "Off"}</em>}</button>; })}
+        {tabs.map(([value, label]) => { const on = value === "security" ? twoStep : value === "voice" ? voice : null;
+          return <button type="button" key={value} aria-current={tab === value ? "page" : undefined} onClick={() => setTab(value)}><strong>{label}</strong><span>{COPY[value]}</span>{on != null && <em className={on ? "is-on" : undefined}>{on ? "On" : "Off"}</em>}</button>; })}
       </nav>
       <div className="st-pass rd-glass">
         {[["Email verified", !!user?.is_verified, "account"], ["Two-step sign-in", twoStep, "security"]].map(([label, on, to]) =>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import AuthPage from "../components/layout/AuthPage";
+import AuthField from "../components/ui/AuthField";
 
 // Enter the 6-digit code from the verification email.
 export default function VerifyEmail() {
@@ -25,18 +26,16 @@ export default function VerifyEmail() {
   }
 
   return (
-    <AuthPage title="Verify email." subtitle="Confirm your email address to activate your account." >
-      <form className="form-panel" onSubmit={verify}>
-        <label className="field"><span className="label">Email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="field"><span className="label">6-digit code</span><input required minLength={6} inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} /></label>
+    <AuthPage title="Verify email." subtitle="Enter the 6-digit code we emailed you.">
+      <form onSubmit={verify}>
+        <AuthField label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
+        <AuthField label="6-digit code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} value={code} onChange={setCode} />
         {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p>{message}</p>}
-        <div className="action-row">
-          <button className="round-btn" disabled={done}>Verify</button>
-          <button type="button" className="text-button" onClick={resend}>Send a new code</button>
-        </div>
-        {done && <Link to="/login">Go to sign in</Link>}
+        {message && <p role="status">{message}</p>}
+        <button type="submit" className="rx-btn" disabled={done}>Verify</button>
+        <button type="button" className="rx-btn rx-btn--quiet" onClick={resend}>Send a new code</button>
       </form>
+      <p className="rxn-links"><Link to="/login">{done ? "Go to sign in" : "Back to sign in"}</Link></p>
     </AuthPage>
   );
 }

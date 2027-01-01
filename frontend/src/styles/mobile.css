@@ -131,3 +131,28 @@
   .rx.rx--dark .rxn-panel.rxn-panel .rxn-brand h1 { --a: #9dbbff; --b: #d3c2ff; --c: #ffc0a0; }
 }
 @media (prefers-reduced-motion: reduce) { .rx.rx .rxn-panel.rxn-panel .rxn-brand h1 { animation: none; } }
+
+/* Readability on phones: solid surfaces and a faded ring, in both themes. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx .rx-stage { opacity: 0.4; }
+  .rx.rx--dark .rx-stage { opacity: 0.5; }
+  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-form * { text-shadow: none; }
+  /* Panels stay uncoloured: a heavy frost that drains the colour behind them. */
+  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-rail button { background: transparent; -webkit-backdrop-filter: blur(44px) saturate(0.15) brightness(1.3); backdrop-filter: blur(44px) saturate(0.15) brightness(1.3); }
+  .rx.rx--dark .rxn-panel .rxn-form, .rx.rx--dark .rxn-panel .rxn-rail button { -webkit-backdrop-filter: blur(44px) saturate(0.15) brightness(0.45); backdrop-filter: blur(44px) saturate(0.15) brightness(0.45); }
+  /* Haze behind the title, like desktop. */
+  .rx.rx .rxn-panel .rxn-brand { position: relative; --haze: #e9e8f6; }
+  .rx.rx--dark .rxn-panel .rxn-brand { --haze: #090e21; }
+  .rx.rx .rxn-panel .rxn-brand::before { content: ""; position: absolute; z-index: -1; inset: -36px -20px -30px; pointer-events: none; background: radial-gradient(closest-side, var(--haze) 35%, color-mix(in srgb, var(--haze) 75%, transparent) 65%, transparent); }
+  .rx.rx .rxn-panel .rxn-rail button { opacity: 0.85; }
+  .rx.rx .rxn-panel .rxn-rail button.is-on { opacity: 1; }
+  .rx.rx .rxn-panel .rxn-brand p { color: var(--text); }
+  .rx.rx .rw-cta { flex-direction: column; align-items: stretch; gap: 4px; }
+  .rx.rx .rw-cta .rw-quiet { align-self: center; padding: 10px 16px; }
+  .rx.rx .s2d { width: 100%; min-width: 0; margin-top: 12px; padding-top: 16px; }
+  .rx.rx .s2d blockquote { min-height: 7em; margin: 8px 0 10px; padding-right: 0; font-size: 16px; }
+  .rx.rx .s2d blockquote::before { content: none; }
+  .rx.rx .s2d-result { font-size: clamp(19px, 5.8vw, 26px); gap: 8px; }
+  .rx.rx .s2d-ctl { margin-top: 8px; justify-content: space-between; padding-bottom: 6px; }
+  .rx.rx .s2d-ctl button { min-height: 44px; font-size: 14px; }
+}

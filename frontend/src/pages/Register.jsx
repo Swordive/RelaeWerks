@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import AuthPage from "../components/layout/AuthPage";
+import AuthField from "../components/ui/AuthField";
 
 // Create an account. The backend then emails a 6-digit code to verify the address.
 export default function Register() {
@@ -22,14 +23,14 @@ export default function Register() {
   }
 
   return (
-    <AuthPage title="Create account." subtitle="Set up your RelaeWerks workspace account." >
-      <form className="form-panel" onSubmit={submit}>
-        <label className="field"><span className="label">Work email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="field"><span className="label">Password</span><input type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+    <AuthPage title="Create account." subtitle="Set up your RelaeWerks workspace account.">
+      <form onSubmit={submit}>
+        <AuthField label="Work email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
+        <AuthField label="Password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} />
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="round-btn" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
-        <Link to="/login">Already have an account? Sign in</Link>
+        <button type="submit" className="rx-btn" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
       </form>
+      <p className="rxn-links"><Link to="/login">Already have an account? Sign in</Link></p>
     </AuthPage>
   );
 }

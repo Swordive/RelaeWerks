@@ -1,3 +1,5 @@
+import Toast from "../ui/Toast";
+import { confirmDialog } from "../ui/confirmDialog";
 import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api/client";
@@ -33,7 +35,7 @@ export default function AccountsPanel() {
     const question = erase
       ? `Erase ${u.email} completely?\n\nThis deletes the login account AND the linked employee record (so the employee code and email are free again), plus assignment history, voice profile, email logs and meeting attendance. Meeting transcripts, task titles and meeting audio are not rewritten. This cannot be undone.`
       : `Permanently delete the login account ${u.email}?\n\nThe employee record (code, email, history) stays in the directory. This cannot be undone.`;
-    if (!window.confirm(question)) return;
+    if (!await confirmDialog(question)) return;
     setBusy(u.id); setError(""); setNotice("");
     try {
       await api(`/users/${u.id}/permanent`, { method: "DELETE", params: erase ? { erase: true } : undefined });
@@ -50,7 +52,7 @@ export default function AccountsPanel() {
     </div>
     <label className="check-field"><input type="checkbox" checked={disabledOnly} onChange={(e) => setDisabledOnly(e.target.checked)}/>Show disabled accounts only</label>
     {error && <p className="form-error">{error}</p>}
-    {notice && <p className="muted">{notice}</p>}
+    <Toast message={notice} onDone={() => setNotice("")} />
     <div className="rows account-list">{visible.map((u) => <article className="data-row account-row" key={u.id}>
       <div className="account-summary">
         <strong>{u.email}</strong>

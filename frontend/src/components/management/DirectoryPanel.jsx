@@ -1,3 +1,5 @@
+import Toast from "../ui/Toast";
+import { confirmDialog } from "../ui/confirmDialog";
 import Skeleton from "../ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
@@ -94,7 +96,7 @@ export default function DirectoryPanel({ isAdmin }) {
   }
 
   async function remove(kind, item) {
-    if (!window.confirm(`Delete ${kind} “${item.name || item.full_name}”? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete ${kind} “${item.name || item.full_name}”? This cannot be undone.`)) return;
     try {
       const path = kind === "employee" ? `/employees/${item.id}` : kind === "department" ? `/departments/${item.id}` : `/projects/${item.id}`;
       await api(path, { method: "DELETE" }); setMessage(`${kind[0].toUpperCase()}${kind.slice(1)} deleted.`); await load();
@@ -102,7 +104,7 @@ export default function DirectoryPanel({ isAdmin }) {
   }
 
   async function purgeEmployee(e) {
-    if (!window.confirm(`Permanently delete ${e.full_name} (${e.employee_code})? Their assignment history, voice profile, email logs and meeting attendance are removed and the code and email become free again. This cannot be undone.`)) return;
+    if (!await confirmDialog(`Permanently delete ${e.full_name} (${e.employee_code})? Their assignment history, voice profile, email logs and meeting attendance are removed and the code and email become free again. This cannot be undone.`)) return;
     setError(""); setMessage("");
     try {
       await api(`/employees/${e.id}/permanent`, { method: "DELETE" });
@@ -188,7 +190,7 @@ export default function DirectoryPanel({ isAdmin }) {
       <div className="seg an-seg" role="group" aria-label="Directory lists" style={{ "--n": 3, "--i": ["employees", "departments", "projects"].indexOf(tab) }}>
         {["employees", "departments", "projects"].map((v) => <button type="button" key={v} aria-pressed={tab === v} onClick={() => { if (v !== tab) setLoaded(false); setTab(v); setShowForm(false); setEditing(null); setError(""); }}>{v[0].toUpperCase() + v.slice(1)}</button>)}
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="success-note">{message}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
 
       {showForm && isAdmin && <form className="form-panel management-form" onSubmit={tab === "employees" ? saveEmployee : tab === "departments" ? saveDepartment : saveProject}>
         <div className="list-head"><span className="label">{editing ? "Edit" : "Create"} {tab.slice(0, -1)}</span><button type="button" className="text-button" onClick={() => setShowForm(false)}>Close</button></div>

@@ -33,7 +33,7 @@ async def export_account_data(db: AsyncSession, user: User) -> dict:
     return jsonable_encoder({
         "exported_at": dt.datetime.now(dt.UTC),
         "account": {
-            "id": user.id, "email": user.email, "role": user.role,
+            "id": user.id, "email": user.email, "role": user.role, "birthday": user.birthday,
             "is_active": user.is_active, "is_verified": user.is_verified,
             "created_at": user.created_at, "last_login_at": user.last_login_at,
         },
@@ -64,6 +64,7 @@ async def delete_account(db: AsyncSession, user: User, ip: str | None) -> None:
     user.last_login_at = None
     user.employee_id = None
     user.avatar = None
+    user.birthday = None
     user.full_name = None
     user.auth_token_version += 1
     user.totp_enabled = False

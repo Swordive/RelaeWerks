@@ -49,6 +49,7 @@ export default function Analytics() {
         <header><h2>Tasks by status</h2></header>
         <div className="wk-scroll">
           {!a && !error && <Skeleton variant="status" rows={5} />}
+          {a && !a.tasks_by_status.length && <div className="rd-empty"><h3>No tasks yet.</h3><p>Counts for each status will show here.</p></div>}
           {a?.tasks_by_status.map((s) => <div className="an-bar" key={s.key}><span>{pretty(s.key)}</span><b>{s.count}</b><i style={{ width: `${(s.count / most) * 100}%` }} /></div>)}
         </div>
         {a?.email && (
