@@ -998,3 +998,37 @@ html:has(.wk--settings), body:has(.wk--settings) { overflow: hidden; }
 .rd .wk--settings .st-avatar .st-remove:hover { background: var(--danger); }
 .rd .wk--settings .st-avatar .st-remove:disabled { opacity: 0.6; cursor: progress; }
 @media (pointer: fine) { .st-totp-body .st-open-app { display: none; } }
+
+/* Room page: undo the two-column detail layout it inherits (shrunken cards, sticky centred title). */
+.rd.rd--room .page.rd-page--room { display: flex; flex-direction: column; align-items: stretch; }
+.rd.rd--room .page.rd-page--room > * { margin: 0; }
+.rd.rd--room .page.rd-page--room > header.rd-hero { position: static; align-self: stretch; margin: 0; padding: 4px 8px 8px; }
+.rd.rd--room .page.rd-page--room > :is(a:first-child, .back-link) { position: static; align-self: flex-start; margin: 0; }
+
+/* Live room: video stage with controls underneath, tabbed side panel. */
+.rd.rd--room .room-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rd.rd--room .room-side > section { margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.rd.rd--room .room-side .two-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.rd.rd--room .room-tabs { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 2; }
+.rd.rd--room .room-tabs [aria-pressed="true"] { background: var(--text); color: var(--panel-solid, #10142a); }
+.rd.rd--room .is-live .live { display: flex; flex-direction: column; gap: 10px; }
+.rd.rd--room .is-live .live__bar { order: 9; justify-content: center; }
+.rd.rd--room .is-live .live__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.rd.rd--room .is-live .live__stage { height: clamp(300px, calc(100vh - 340px), 820px); }
+.rd.rd--room .is-live [data-tab="chat"] > :not(.room-tabs, .rd-room-chat),
+.rd.rd--room .is-live [data-tab="people"] > :not(.room-tabs, .rd-room-participants),
+.rd.rd--room .is-live [data-tab="host"] > :is(.rd-room-participants, .rd-room-chat) { display: none; }
+@media (min-width: 1000px) {
+  .rd.rd--room .page.rd-page--room.is-live { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; max-width: 1840px; padding: 0 20px; }
+  .rd.rd--room .page.rd-page--room.is-live > * { grid-column: 1 / -1; grid-row: auto; }
+  .rd.rd--room .page.rd-page--room.is-live > header.rd-hero h1 { font-size: 30px; }
+  .rd.rd--room .page.rd-page--room.is-live > .rd-live-panel { grid-column: 1; }
+  .rd.rd--room .page.rd-page--room.is-live > .room-side { grid-column: 2; max-height: calc(100vh - 170px); overflow-y: auto; }
+}
+
+/* Room side panel: no second card around it, tabs never cover content, controls stay on screen. */
+.rd.rd--room .page.rd-page--room > aside.room-side.room-side { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rd.rd--room .room-side > * { flex-shrink: 0; }
+.rd.rd--room .room-side .room-tabs { position: static; }
+.rd.rd--room .page.rd-page--room.is-live > header.rd-hero { display: none; }
+.rd.rd--room .is-live .live__stage { height: calc(100vh - 430px); min-height: 240px; }

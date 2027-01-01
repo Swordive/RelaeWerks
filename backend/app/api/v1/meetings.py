@@ -233,6 +233,13 @@ async def list_meeting_tasks(meeting_id: uuid.UUID, db: DbSession, user: Current
     return await meeting_outputs_service.list_meeting_tasks(db, user, meeting.id)
 
 
+@router.get("/{meeting_id}/carry-over", response_model=list[TaskRead])
+async def list_carried_over_tasks(meeting_id: uuid.UUID, db: DbSession, user: CurrentUser):
+    """Still-open tasks from earlier meetings in the same project or with the same title."""
+    meeting = await meeting_service.get_visible_meeting(db, user, meeting_id)
+    return await meeting_outputs_service.list_carried_over(db, user, meeting)
+
+
 @router.get("/{meeting_id}/mom", response_model=MoMResponse)
 async def get_mom(meeting_id: uuid.UUID, db: DbSession, user: CurrentUser):
     """The minutes and generated files. Non-approvers see them only after approval."""

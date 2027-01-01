@@ -223,6 +223,26 @@ function Decisions({ id }) {
   );
 }
 
+function CarriedOver({ id }) {
+  const { data, error } = useLoad(`/meetings/${id}/carry-over`, true);
+  if (error) return <p className="form-error">{error}</p>;
+  const items = data ? responseItems(data) : [];
+  if (!items.length) return null;
+  return (
+    <div className="rows">
+      <span className="label">Still open from earlier meetings</span>
+      {items.map((t) => (
+        <div className="data-row" key={t.id}>
+          <div>
+            <strong>{t.title}</strong>
+            <p className="muted">{t.assignee_name || t.assignee_name_raw || "Unassigned"} · Due {t.deadline_date ? formatDate(t.deadline_date) : t.deadline_raw || "no deadline"}{t.is_overdue ? " · OVERDUE" : ""}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function MeetingTasks({ id }) {
   const { data, error } = useLoad(`/meetings/${id}/tasks`, true);
   if (error) return <p className="form-error">{error}</p>;
@@ -300,7 +320,7 @@ export default function MeetingTabs({ id, done }) {
         {tab === "minutes" && <Minutes id={id} done={done} />}
         {tab === "transcript" && <Transcript id={id} canEdit={canEdit} />}
         {tab === "decisions" && <Decisions id={id} />}
-        {tab === "tasks" && <MeetingTasks id={id} />}
+        {tab === "tasks" && <><CarriedOver id={id} /><MeetingTasks id={id} /></>}
       </CopyBlock>}
       {tab === "speakers" && <Speakers id={id} canEdit={canEdit} />}
     </section>

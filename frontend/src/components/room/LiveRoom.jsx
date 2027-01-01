@@ -35,6 +35,8 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
   const roomRef = useRef(null);
   const attachedTracks = useRef(new Map());
   const micMeterRef = useRef({ context: null, frame: null });
+  const [sharing, setSharing] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [connection, setConnection] = useState("connecting");
   const [connectionError, setConnectionError] = useState("");
   const [mediaError, setMediaError] = useState("");
@@ -104,6 +106,8 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
     setMic(false);
     setCam(false);
     setVideoCount(0);
+    setSharing(false);
+    setAudioBlocked(false);
 
     const removeTrack = (track) => {
       if (!track) return;
@@ -144,7 +148,19 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
         });
         roomRef.current = room;
 
-        room.on(RoomEvent.TrackSubscribed, (track) => attachTrack(track, false));
+        const showVideo = (publication) => {
+          if (publication.kind !== "video") return;
+          publication.track?.attachedElements.forEach((element) => { element.style.display = publication.isMuted ? "none" : ""; });
+        };
+        const onMuteChange = (publication, participant) => {
+          showVideo(publication);
+          // Keeps the button honest when the host mutes this person.
+          if (participant === room.localParticipant && publication.source === "microphone") setMic(!publication.isMuted);
+        };
+        room.on(RoomEvent.TrackSubscribed, (track, publication) => { attachTrack(track, false); showVideo(publication); });
+        room.on(RoomEvent.TrackMuted, onMuteChange);
+        room.on(RoomEvent.TrackUnmuted, onMuteChange);
+        room.on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room.canPlaybackAudio));
         room.on(RoomEvent.TrackUnsubscribed, removeTrack);
         room.on(RoomEvent.LocalTrackPublished, (publication) => {
           if (publication.kind === "video" && publication.track) attachTrack(publication.track, true);
@@ -153,6 +169,7 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
         room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
           if (publication.track) removeTrack(publication.track);
           if (publication.kind === "audio") stopMicMeter();
+          if (publication.source === "screen_share") setSharing(false);
         });
         room.on(RoomEvent.ActiveSpeakersChanged, (participants) => {
           const identity = room?.localParticipant?.identity;
@@ -192,6 +209,7 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
           return;
         }
         setConnection("connected");
+        setAudioBlocked(!room.canPlaybackAudio);
 
         if (!join.start_muted) {
           setMicBusy(true);
@@ -255,6 +273,17 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
     }
   }
 
+  async function toggleShare() {
+    if (!connected || !roomRef.current) return;
+    setMediaError("");
+    try {
+      await roomRef.current.localParticipant.setScreenShareEnabled(!sharing);
+      setSharing(!sharing);
+    } catch (error) {
+      if (error?.name !== "NotAllowedError") setMediaError("Screen sharing is not available in this browser.");
+    }
+  }
+
   async function toggleCam() {
     if (!connected || camBusy || !roomRef.current) return;
     const next = !cam;
@@ -295,6 +324,8 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
           <button className="small-action" onClick={toggleCam} disabled={!connected || camBusy} aria-busy={camBusy}>
             {camBusy ? <><span className="live__spinner" aria-hidden="true" /> Enabling camera…</> : cam ? "Camera off" : "Camera on"}
           </button>
+          <button className="small-action" onClick={toggleShare} disabled={!connected}>{sharing ? "Stop sharing" : "Share screen"}</button>
+          {audioBlocked && <button className="small-action" onClick={() => roomRef.current?.startAudio()}>Click to hear others</button>}
           {isBreakout && onReturnToMain && <button className="small-action" onClick={onReturnToMain}>Return to main room</button>}
           {(connection === "error" || connection === "disconnected") && <button className="small-action" onClick={() => setAttempt((value) => value + 1)}>Retry connection</button>}
           <button className="small-action" onClick={onLeave}>Leave</button>

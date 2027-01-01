@@ -173,7 +173,8 @@ def parse_event(payload: dict) -> Event:
         room_name=room.get("name") or egress.get("roomName") or egress.get("room_name"),
         identity=participant.get("identity"),
         track_sid=track.get("sid") or (egress.get("track") or {}).get("trackId") or (egress.get("track") or {}).get("track_id"),
-        track_type=_enum(track.get("type"), _TRACK_TYPES),
+        # LiveKit's JSON leaves out zero values, and AUDIO is 0: a microphone track arrives with no "type" at all.
+        track_type=_enum(track.get("type", 0 if track else None), _TRACK_TYPES),
         track_source=_enum(track.get("source"), _TRACK_SOURCES),
         egress_id=egress.get("egressId") or egress.get("egress_id"),
         egress_status=str(egress.get("status") or "").upper() or None,

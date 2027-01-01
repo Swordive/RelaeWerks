@@ -9,6 +9,7 @@ export default function Room() {
   const location = useLocation();
   const base = `/meetings/${id}/room`;
   const [room, setRoom] = useState(null);
+  const [panel, setPanel] = useState("chat");
   const [join, setJoin] = useState(location.state?.instantJoin || null);
   const [waiting, setWaiting] = useState([]);
   const [chat, setChat] = useState([]);
@@ -125,7 +126,7 @@ export default function Room() {
   const inBreakout = join && isBreakout;
 
   return (
-    <div className="page rd-page rd-page--room">
+    <div className={`page rd-page rd-page--room${join ? " is-live" : ""}`}>
       <Link className="back-link" to={`/meetings/${id}`}>← Meeting details</Link>
       <header className="page-head rd-hero rd-detail-hero">
         <span className="label">LIVE SESSION</span>
@@ -147,6 +148,11 @@ export default function Room() {
         </div>
       )}
 
+      <aside className="room-side" data-tab={panel}>
+        {join && <nav className="room-tabs">
+          {[["chat", "Chat"], ["people", "People"], ...(room.can_manage ? [["host", waiting.length ? `Host (${waiting.length} waiting)` : "Host"]] : [])].map(([key, label]) =>
+            <button type="button" key={key} className="small-action" aria-pressed={panel === key} onClick={() => setPanel(key)}>{label}</button>)}
+        </nav>}
       <section className="manage-panel rd-room-participants">
         <span className="label">Participants</span>
         <div className="rows">
@@ -202,6 +208,7 @@ export default function Room() {
       </>}
 
       {join && <section className="manage-panel rd-room-chat"><span className="label">Chat</span><div className="chat">{chat.map((m) => <p key={m.id}><strong>{m.display_name}</strong>{m.to_identity ? " (private)" : ""}: {m.text}</p>)}</div><form className="chat__form" onSubmit={send}><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message" maxLength={4000} /><button className="small-action">Send</button></form></section>}
+      </aside>
     </div>
   );
 }

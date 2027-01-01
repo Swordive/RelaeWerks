@@ -1,5 +1,10 @@
 """Read access to what the pipeline produced: decisions, extracted tasks, minutes and their files."""
 import uuid
+
+from sqlalchemy import and_, func
+from app.models import Meeting
+from app.models.enums import TaskStatus
+from app.services.meeting_service import visibility_clause
 from pathlib import Path
 
 from sqlalchemy import select
@@ -58,9 +63,28 @@ async def get_decision(db: AsyncSession, user: User, decision_id: uuid.UUID) -> 
     return (await _decision_reads(db, [row]))[0]
 
 
+async def list_carried_over(db: AsyncSession, user: User, meeting: Meeting) -> list[TaskRead]:
+    """Unfinished tasks from earlier meetings of the same project (or, with no project, the same title)."""
+    held_at = func.coalesce(Meeting.scheduled_start, Meeting.created_at)
+    same_series = (
+        Meeting.project_id == meeting.project_id if meeting.project_id
+        else and_(Meeting.project_id.is_(None), func.lower(Meeting.title) == meeting.title.lower())
+    )
+    earlier = select(Meeting.id).where(
+        Meeting.id != meeting.id, Meeting.deleted_at.is_(None), same_series,
+        held_at < (meeting.scheduled_start or meeting.created_at), visibility_clause(user),
+    )
+    still_open = Task.status.not_in([TaskStatus.COMPLETED, TaskStatus.CANCELLED])
+    return await _list_tasks(db, user, and_(Task.meeting_id.in_(earlier), still_open))
+
+
 async def list_meeting_tasks(db: AsyncSession, user: User, meeting_id: uuid.UUID) -> list[TaskRead]:
     """Managers and admins see every extracted task; employees only the ones assigned to them."""
-    stmt = select(Task).options(selectinload(Task.evidence)).where(Task.meeting_id == meeting_id, Task.deleted_at.is_(None))
+    return await _list_tasks(db, user, Task.meeting_id == meeting_id)
+
+
+async def _list_tasks(db: AsyncSession, user: User, condition) -> list[TaskRead]:
+    stmt = select(Task).options(selectinload(Task.evidence)).where(condition, Task.deleted_at.is_(None))
     if ROLE_RANK[user.role] < ROLE_RANK[Role.MANAGER]:
         if user.employee_id is None:
             return []

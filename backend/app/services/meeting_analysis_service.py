@@ -84,6 +84,15 @@ ACTION CANDIDATES — use `action_items[].assignment_kind` precisely:
 - A tentative request can be a TENTATIVE action candidate even when the response is noncommittal. Candidate extraction does not mean a confirmed commitment or permission to assign automatically.
 - `accepted_by_assignee=true` only when the named person clearly accepts or volunteers (for example, "Sure, I'll handle that"). Statements such as "I'll see whether I can get to it" are not acceptance.
 
+HARD CASES (apply the rules above like this):
+- "Priya, tum Friday tak report bhej dena." / "Haan, bhej dungi." -> CONFIRMED, accepted, deadline_text "Friday tak".
+- "Dekhte hain, try karunga." -> TENTATIVE, not accepted.
+- "Rahul will do it... actually no, give it to Anita." -> one action, for Anita; cite both lines.
+- "Let's drop that, we're not doing the demo." -> the earlier demo task is withdrawn; do not list it as CONFIRMED.
+- "If the vendor delays, Vikram can call them." -> conditional, so TENTATIVE and keep the condition in the description.
+- "We should not move the date." then agreement -> the decision is to keep the date; never drop the "not".
+- "I already sent the invoice." -> a status update, not a new action.
+
 LANGUAGE AND VOCABULARY:
 - Meetings may mix Hindi and English within a sentence. Understand code-switching without treating it as a language change or dropping either part.
 - Preserve technical terms, acronyms, product names and company vocabulary as spoken. Do not translate, expand or "correct" unfamiliar names into a more common word.
