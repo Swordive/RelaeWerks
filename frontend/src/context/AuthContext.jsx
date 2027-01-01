@@ -97,7 +97,9 @@ export function AuthProvider({ children }) {
     } catch { /* logging out locally is enough */ }
     tokens.clear();
     pendingLogin.clear();
-    setUser(null);
+    // A fresh load of the landing page. Clearing the user here instead would let
+    // the signed-in route redirect to the sign-in screen first.
+    window.location.replace("/welcome");
   }, []);
 
   const refresh = useCallback(async () => setUser(await api("/auth/me")), []);

@@ -1,0 +1,10 @@
+.rw-crop { max-height: calc(100dvh - 24px); overflow: auto; }
+.rx .rw-crop p { margin-bottom: 14px; }
+.rw-crop .rw-crop__frame { display: block; position: relative; width: min(300px, 100%, 50dvh); margin: 0 auto; overflow: hidden; border-radius: 16px; }
+.rw-crop canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: none; }
+.rw-crop canvas:active { cursor: grabbing; }
+/* The circle shows what the round avatar will keep. */
+.rw-crop__frame::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(6, 10, 24, 0.5); pointer-events: none; }
+.rw-crop input[type="range"] { display: block; width: 100%; min-height: 44px; margin: 8px 0; accent-color: #4f86d9; }
+.rw-crop .rw-crop__actions { display: flex; justify-content: flex-end; gap: 10px; }
+.rw-crop button.is-main { border-color: #243a6b; background: #243a6b; color: #fff; }

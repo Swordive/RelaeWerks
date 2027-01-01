@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, downloadFile } from "../api/client";
 import { Camera } from "lucide-react";
 import Avatar, { displayName } from "../components/ui/Avatar";
+import PhotoCropper from "../components/ui/PhotoCropper";
 import { useAuth } from "../context/AuthContext";
 
 const commaList = (value) => (value || "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -78,17 +79,10 @@ function Birthday({ user }) {
 
 function PersonalSettings({ user }) {
   const { logout, refresh } = useAuth();
-  async function savePhoto(file) {
-    setBusy(true); setError(""); setMessage("");
+  const [cropping, setCropping] = useState(null); // the picked file, while it is being cropped
+  async function savePhoto(avatar) {
+    setCropping(null); setBusy(true); setError(""); setMessage("");
     try {
-      let avatar = null;
-      if (file) {
-        const img = await createImageBitmap(file);
-        const side = Math.min(img.width, img.height);
-        const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
-        canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-        avatar = canvas.toDataURL("image/jpeg", 0.85);
-      }
       await api("/auth/account/avatar", { method: "PUT", body: { avatar } });
       await refresh();
       setMessage(avatar ? "Photo saved." : "Photo removed.");
@@ -113,8 +107,9 @@ function PersonalSettings({ user }) {
   return <div className="manage-section st-account">
     <section className="st-hero">
       <div className="st-avatar">
-      <label className="st-photo"><Avatar user={user} size={128} /><span className="st-cam" title={user?.avatar ? "Change photo" : "Add photo"}><Camera size={17} aria-hidden="true" /></span><input type="file" aria-label="Upload a profile photo" accept="image/*" disabled={busy} onChange={(e) => { if (e.target.files?.[0]) savePhoto(e.target.files[0]); e.target.value = ""; }} /></label>
+      <label className="st-photo"><Avatar user={user} size={128} /><span className="st-cam" title={user?.avatar ? "Change photo" : "Add photo"}><Camera size={17} aria-hidden="true" /></span><input type="file" aria-label="Upload a profile photo" accept="image/*" disabled={busy} onChange={(e) => { if (e.target.files?.[0]) { setError(""); setMessage(""); setCropping(e.target.files[0]); } e.target.value = ""; }} /></label>
         {user?.avatar && <button type="button" className="st-remove" disabled={busy} onClick={() => savePhoto(null)}>Remove photo</button>}
+        {cropping && <PhotoCropper file={cropping} onSave={savePhoto} onCancel={() => setCropping(null)} onError={(text) => { setCropping(null); setError(text); }} />}
       </div>
       <div className="st-id">
         <h2>{displayName(user)}</h2>
