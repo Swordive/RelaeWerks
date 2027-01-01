@@ -20,6 +20,7 @@ import "./styles/revamp.css";
 import "./styles/dashboard.css";
 import "./styles/mobile.css";
 import "./styles/legal.css";
+import "./styles/auth.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

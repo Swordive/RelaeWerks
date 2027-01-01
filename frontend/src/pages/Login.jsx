@@ -1,63 +1,16 @@
-import { ArrowRight, Moon, Sun } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { API_BASE, api } from "../api/client";
 import { InfoLinks } from "./Info";
 import { pendingLogin } from "../api/pendingLogin";
 import { useAuth } from "../context/AuthContext";
-import FlowThread from "../components/visual/FlowThread";
-import RibbonRing from "../components/visual/RibbonRing";
 import SaidToDone from "../components/visual/SaidToDone";
 import Reveal from "../components/ui/Reveal";
 
 export default function Login() {
   const { user, login, finishLogin } = useAuth();
-  const [dark, setDark] = useState(() => {
-    try {
-      const saved = localStorage.getItem("relaewerks-theme");
-      if (saved) return saved === "dark";
-    } catch { /* storage blocked */ }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
   const [reveal, setReveal] = useState(false);
-  const themeRun = useRef(null);
-  const ring = useRef(null);
-
-  // The new theme opens as a circle growing out of the switch.
-  function toggleTheme(e) {
-    const next = !dark;
-    const apply = () => {
-      setDark(next);
-      try { localStorage.setItem("relaewerks-theme", next ? "dark" : "light"); } catch { /* storage blocked */ }
-    };
-    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      apply();
-      return;
-    }
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = box.left + box.width / 2, y = box.top + box.height / 2;
-    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    const root = document.documentElement;
-    root.classList.add("rx-theming");
-    ring.current?.hold(); // still until the reveal begins
-    const run = document.startViewTransition(() => flushSync(apply));
-    themeRun.current = run;
-    run.ready.then(() => {
-      ring.current?.release(next); // recolour in step with the reveal
-      const d = r * 2.5; // the mask is solid to 80%, so this still covers the far corner
-      root.animate(
-        { maskSize: ["0px 0px", `${d}px ${d}px`], maskPosition: [`${x}px ${y}px`, `${x - d / 2}px ${y - d / 2}px`] },
-      { duration: 1200, fill: "both", easing: "cubic-bezier(0.45, 0, 0.25, 1)", pseudoElement: "::view-transition-new(root)" },
-    );
-    }).catch(() => { // Skipped runs must not leave the ring frozen.
-      if (themeRun.current === run) ring.current?.release(next);
-    });
-    run.finished.finally(() => {
-      if (themeRun.current !== run) return;
-      root.classList.remove("rx-theming");
-    });
-  }
   const navigate = useNavigate();
   const location = useLocation();
   const [resumed] = useState(() => pendingLogin.get());
@@ -215,34 +168,7 @@ export default function Login() {
   }
 
   return (
-    <div className={dark ? "rx rx--dark" : "rx"}>
-      <header className="rx-head"><span>RelaeWerks</span><span>EVERY WORD ACCOUNTED FOR</span><button type="button" role="switch" aria-checked={dark} aria-label="Dark mode" className="rx-theme" title={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>
-        <Sun className="rx-sun" size={15} aria-hidden="true" /><Moon className="rx-moon" size={15} aria-hidden="true" /><span className="rx-knob">
-          <svg viewBox="-13 -13 26 26" aria-hidden="true">
-            <defs>
-              <linearGradient id="rx-ringfill" gradientUnits="userSpaceOnUse" x1="-9" y1="-9" x2="9" y2="9">
-                <stop offset="0.08" /><stop offset="0.52" /><stop offset="0.92" />
-              </linearGradient>
-              <mask id="rx-finmask" maskUnits="userSpaceOnUse" x="-13" y="-13" width="26" height="26">
-                <g className="rx-roll"><g className="rx-fins">
-              {Array.from({ length: 11 }, (_, i) => (
-                <ellipse key={i} rx="2.3" ry="5" cy="-6.4" transform={`rotate(${(i * 360) / 11}) skewX(-22)`}
-                  style={{ "--i": i, "--mix": `${Math.round((1 - Math.abs(i - 5.5) / 5.5) * 100)}%` }} />
-              ))}
-            </g></g>
-              </mask>
-            </defs>
-            <rect x="-13" y="-13" width="26" height="26" fill="url(#rx-ringfill)" mask="url(#rx-finmask)" />
-          </svg>
-        </span>
-      </button></header>
-      <main className="rx-main">
-        <div className="rx-stage"><RibbonRing className="rx-ring" dark={dark} control={ring} /><div className="rx-beams" /></div>
-        <div className="rxn-panel">
-          <div className="rxn-brand">
-            <h1 aria-label="RelaeWerks"><span className="rw-cap">R</span>elæ<span className="rw-cap">W</span>erks</h1>
-            <p>From conversation to execution.</p>
-          </div>
+    <>
           {landing ? (
           <section key="welcome" className={leaving ? "rxn-form rw-swap is-leaving" : "rxn-form rw-swap"}>
             <h2>Said in the room.<br />Done by Friday.</h2>
@@ -279,13 +205,13 @@ export default function Login() {
               <div className="rxn-field">
                 <input id="rx-email" type="email" autoComplete="email" placeholder=" " required value={email} onChange={(e) => setEmail(e.target.value)} />
                 <label htmlFor="rx-email">Your email</label>
-                <svg className="rxn-wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rxn-line" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0"><stop offset="0" stopColor="#4f86d9" /><stop offset="0.5" stopColor="#a48fd0" /><stop offset="1" stopColor="#ee8a5c" /></linearGradient></defs><path d="M0 7 C50 7 60 2 110 2 S190 12 250 12 S340 7 400 7" pathLength="1" /></svg>
+                <svg className="rxn-wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 C50 7 60 2 110 2 S190 12 250 12 S340 7 400 7" pathLength="1" /></svg>
               </div>
               <div className="rxn-field">
                 <input id="rx-password" type={reveal ? "text" : "password"} autoComplete="current-password" placeholder=" " required value={password} onChange={(e) => setPassword(e.target.value)} />
                 <label htmlFor="rx-password">Your password</label>
                 <button type="button" className="rxn-show" aria-pressed={reveal} onClick={() => setReveal(!reveal)}>{reveal ? "Hide" : "Show"}</button>
-                <svg className="rxn-wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rxn-line" gradientUnits="userSpaceOnUse" x1="0" x2="400" y1="0" y2="0"><stop offset="0" stopColor="#4f86d9" /><stop offset="0.5" stopColor="#a48fd0" /><stop offset="1" stopColor="#ee8a5c" /></linearGradient></defs><path d="M0 7 C50 7 60 2 110 2 S190 12 250 12 S340 7 400 7" pathLength="1" /></svg>
+                <svg className="rxn-wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 C50 7 60 2 110 2 S190 12 250 12 S340 7 400 7" pathLength="1" /></svg>
               </div>
               <p className="form-error" role="alert">{error}</p>
               <button type="submit" className="rx-btn" disabled={busy}>{busy ? "Signing in" : "Pick up where you left off"}<ArrowRight size={17} aria-hidden="true" /></button>
@@ -302,9 +228,6 @@ export default function Login() {
             <InfoLinks />
           </section>
           )}
-          <FlowThread />
-        </div>
-      </main>
-    </div>
+    </>
   );
 }

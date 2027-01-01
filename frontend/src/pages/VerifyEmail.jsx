@@ -25,17 +25,32 @@ export default function VerifyEmail() {
     catch (err) { setError(err.message); }
   }
 
+  if (done) {
+    return (
+      <AuthPage title="Email verified." subtitle={message}>
+        <div className="rxn-done">
+          <svg className="rxn-tick" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" pathLength="1" />
+            <path d="M20 33 L28.5 41.5 L45 24" pathLength="1" />
+          </svg>
+          <Link to="/login" className="rx-btn">Go to sign in</Link>
+        </div>
+      </AuthPage>
+    );
+  }
+
+  const sentTo = params.get("email");
   return (
-    <AuthPage title="Verify email." subtitle="Enter the 6-digit code we emailed you.">
+    <AuthPage title={sentTo ? "Check your inbox." : "Verify email."} subtitle={sentTo ? `Enter the 6-digit code we emailed to ${sentTo}.` : "Enter the 6-digit code we emailed you."}>
       <form onSubmit={verify}>
         <AuthField label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
         <AuthField label="6-digit code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} value={code} onChange={setCode} />
-        {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-        <button type="submit" className="rx-btn" disabled={done}>Verify</button>
+        <p className="form-error" role="alert">{error}</p>
+        {message && <p className="rxn-status" role="status"><span aria-hidden="true" />{message}</p>}
+        <button type="submit" className="rx-btn">Verify email</button>
         <button type="button" className="rx-btn rx-btn--quiet" onClick={resend}>Send a new code</button>
       </form>
-      <p className="rxn-links"><Link to="/login">{done ? "Go to sign in" : "Back to sign in"}</Link></p>
+      <p className="rxn-links"><Link to="/login">Back to sign in</Link></p>
     </AuthPage>
   );
 }

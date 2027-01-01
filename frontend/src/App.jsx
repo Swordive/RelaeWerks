@@ -6,6 +6,7 @@ import NotFound from "./pages/NotFound";
 import BootScreen from "./components/ui/BootScreen";
 import OverlayScrollbar from "./components/ui/OverlayScrollbar";
 import Login from "./pages/Login";
+import AuthShell from "./components/layout/AuthShell";
 import Dashboard from "./pages/Dashboard";
 import { Meetings, NewMeeting, MeetingDetail } from "./pages/Meetings";
 import Tasks from "./pages/Tasks";
@@ -45,15 +46,17 @@ export default function App() {
       <Route path="/privacy" element={<Info />} />
       <Route path="/terms" element={<Info />} />
       <Route path="/security" element={<Info />} />
-      {/* One shared Login instance, so the ring and wave survive the move to sign-in */}
-      <Route element={<Login />}>
-        <Route path="/welcome" element={null} />
-        <Route path="/login" element={null} />
+      {/* One shared screen: the ring and wave stay put while only the form changes */}
+      <Route element={<AuthShell rail />}>
+        <Route element={<Login />}>
+          <Route path="/welcome" element={null} />
+          <Route path="/login" element={null} />
+        </Route>
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ForgotPassword />} />
       </Route>
-      <Route path="/register" element={<Register />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ForgotPassword />} />
       <Route path="/auth/callback" element={<OAuthCallback />} />
       <Route path="/join" element={<GuestJoin />} />
       <Route path="/acknowledge" element={<Acknowledge />} />

@@ -1,0 +1,29 @@
+/* Account screens (create, verify, reset). Spacing comes from the sign-in styles; only the extras are here. */
+.rx .rxn-auth .rxn-links { justify-content: center; }
+
+/* Verified: the ring draws, then the tick, then the button arrives. */
+.rxn-done { display: grid; justify-items: center; gap: 24px; padding-top: 4px; }
+.rx.rx .rxn-done .rx-btn { width: 100%; }
+.rxn-tick { width: 72px; height: 72px; fill: none; stroke: url(#rxn-tick); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.rxn-tick circle, .rxn-tick path { stroke-dasharray: 1; animation: s2d-draw 0.8s 0.15s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.rxn-tick path { animation-duration: 0.5s; animation-delay: 0.75s; }
+.rxn-done .rx-btn { animation: rxn-in 0.6s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+/* Fields and buttons arrive one after another. */
+.rxn-auth form > * { animation: rxn-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.rxn-auth form > :nth-child(2) { animation-delay: 0.07s; }
+.rxn-auth form > :nth-child(3) { animation-delay: 0.14s; }
+.rxn-auth form > :nth-child(4) { animation-delay: 0.21s; }
+.rxn-auth form > :nth-child(n+5) { animation-delay: 0.28s; }
+
+/* Short laptop screens */
+@media (min-width: 1101px) and (max-height: 880px) {
+  .rxn-done { gap: 16px; }
+  .rxn-tick { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .rxn-auth form > *, .rxn-tick circle, .rxn-tick path, .rxn-done .rx-btn { animation: none; } }
+
+/* Phones: the same breathing room above the main button as on sign-in. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .rx.rx .rxn-auth form .rx-btn:not(.rx-btn--quiet) { margin-top: 24px; }
+}
