@@ -143,6 +143,14 @@ export default function Login() {
       else if (waiting?.login_id) waitForApproval(waiting);
       else navigate(location.state?.from || "/", { replace: true });
     } catch (err) {
+      // Right password, unverified address: send a fresh code and go straight to where it is entered.
+      if (err.status === 403 && /not verified/i.test(err.message)) {
+        try {
+          await api("/auth/resend-verification", { method: "POST", auth: false, body: { email: email.trim() } });
+          navigate(`/verify-email?email=${encodeURIComponent(email.trim())}`);
+          return;
+        } catch { /* could not send: show the reason below */ }
+      }
       setError(err.status === 0
         ? "RelæWerks lost its connection while signing in. Your password was not rejected; check that the backend is running and try again."
         : err.message);

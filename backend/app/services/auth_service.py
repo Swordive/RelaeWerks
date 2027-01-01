@@ -148,7 +148,7 @@ async def login(
         await db.commit()
         raise ServiceError(401, INVALID_LOGIN)
     if settings.require_email_verification and not user.is_verified:
-        raise ServiceError(403, "Email address not verified. Enter the code from your inbox (POST /auth/verify-email) or request a new one (POST /auth/resend-verification).")
+        raise ServiceError(403, "Email address not verified. Enter the code we emailed you, or request a new one.")
     if needs_rehash(user.hashed_password):
         user.hashed_password = hash_password(password)
     if user.totp_enabled:

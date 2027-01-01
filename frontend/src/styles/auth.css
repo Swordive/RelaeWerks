@@ -27,3 +27,9 @@
 @media (max-width: 1100px) and (orientation: portrait) {
   .rx.rx .rxn-auth form .rx-btn:not(.rx-btn--quiet) { margin-top: 24px; }
 }
+
+/* Password requirements tick off as they are met. */
+.rxn-rules { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-3); }
+.rxn-rules li { transition: color 0.25s; }
+.rxn-rules li.is-met { color: var(--text); }
+.rxn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

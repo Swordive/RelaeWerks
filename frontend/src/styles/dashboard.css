@@ -860,11 +860,18 @@
 .st-list li::before { content: "✓"; font-weight: 800; color: #3f74c4; }
 .st-list li.is-out { color: var(--text-2); }
 .st-list li.is-out::before { content: "✕"; color: var(--danger); }
-.st-steps { flex: 1 0 auto; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
-.st-steps li { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 180px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; }
-.st-steps li[aria-current] { border-color: #4f86d9; box-shadow: inset 0 0 0 1px #4f86d9; }
-.st-steps b { font-size: 64px; line-height: 1; color: #6d86cf; }
-.st-steps span { color: var(--text-2); }
+.st-steps { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 4px 0 16px; padding: 0; color: var(--text-2); }
+.st-steps li { display: flex; align-items: center; gap: 8px; }
+.st-steps b { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; font-size: 12px; }
+.st-steps li[aria-current] { color: inherit; font-weight: 600; }
+.st-steps li[aria-current] b { border-color: #4f86d9; background: #4f86d9; color: #fff; }
+.st-totp { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; animation: rxn-in 0.4s both; }
+.st-qr { width: 220px; height: 220px; flex: none; overflow: hidden; border-radius: 16px; background: #fff; }
+.st-qr img { display: block; width: 100%; height: 100%; }
+.st-totp-body { display: grid; gap: 12px; flex: 1 1 260px; min-width: 0; justify-items: start; }
+.st-totp-body p { margin: 0; }
+.st-totp-body form { width: 100%; }
+.st-key { display: block; margin-top: 8px; font-size: 16px; overflow-wrap: anywhere; user-select: all; }
 .st-org { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .st-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 22px; }
 .st-card.is-wide, .st-save { grid-column: 1 / -1; }
@@ -990,3 +997,4 @@ html:has(.wk--settings), body:has(.wk--settings) { overflow: hidden; }
 .rd .wk--settings .st-avatar .st-remove { position: absolute; left: 2px; bottom: 2px; display: grid; place-items: center; width: 38px; height: 38px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 3px solid #fff; background: #243a6b; color: #fff; cursor: pointer; }
 .rd .wk--settings .st-avatar .st-remove:hover { background: var(--danger); }
 .rd .wk--settings .st-avatar .st-remove:disabled { opacity: 0.6; cursor: progress; }
+@media (pointer: fine) { .st-totp-body .st-open-app { display: none; } }

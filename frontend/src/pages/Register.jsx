@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import AuthPage from "../components/layout/AuthPage";
 import AuthField from "../components/ui/AuthField";
+import PasswordRules from "../components/ui/PasswordRules";
 
 // Create an account. The backend then emails a 6-digit code to verify the address.
 export default function Register() {
@@ -32,6 +33,7 @@ export default function Register() {
       <form onSubmit={submit}>
         <AuthField label="Work email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
         <AuthField label="Create password" type="password" autoComplete="new-password" required value={password} onChange={(v) => { setPassword(v); setError(""); }} />
+        <PasswordRules password={password} />
         <AuthField label="Confirm password" type="password" autoComplete="new-password" required value={confirm} onChange={(v) => { setConfirm(v); setError(""); }} />
         <p className="form-error" role="alert">{error || (mismatch ? "Passwords don't match." : "")}</p>
         <button type="submit" className="rx-btn" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>

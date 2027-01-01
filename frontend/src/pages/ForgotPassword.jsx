@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import AuthPage from "../components/layout/AuthPage";
 import AuthField from "../components/ui/AuthField";
+import PasswordRules from "../components/ui/PasswordRules";
 
 // Two steps on one page: ask for a reset code, then type the code with a new password.
 export default function ForgotPassword() {
@@ -31,7 +32,7 @@ export default function ForgotPassword() {
       {step === 1 && (
         <form key="ask" onSubmit={send}>
           <AuthField label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <p className="form-error" role="alert">{error}</p>
           <button type="submit" className="rx-btn">Send reset code</button>
         </form>
       )}
@@ -40,7 +41,8 @@ export default function ForgotPassword() {
           <p role="status">{message}</p>
           <AuthField label="6-digit code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} value={code} onChange={setCode} />
           <AuthField label="New password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} />
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <PasswordRules password={password} />
+          <p className="form-error" role="alert">{error}</p>
           <button type="submit" className="rx-btn">Change password</button>
         </form>
       )}

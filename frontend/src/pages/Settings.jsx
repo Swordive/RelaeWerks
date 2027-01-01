@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import { confirmDialog } from "../components/ui/confirmDialog";
 import Toast from "../components/ui/Toast";
 import Skeleton from "../components/ui/Skeleton";
@@ -167,6 +168,7 @@ function SecuritySettings() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState(null);
+  const [qr, setQr] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -175,10 +177,14 @@ function SecuritySettings() {
 
   async function load() { try { setStatus(await api("/auth/2fa/status")); setError(""); } catch (e) { setError(e.message); } }
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    setQr("");
+    if (setup) QRCode.toDataURL(setup.provisioning_uri, { width: 440, margin: 2 }).then(setQr).catch(() => {});
+  }, [setup]);
 
   async function begin(e) {
     e.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try { setSetup(await api("/auth/2fa/setup", { method: "POST", body: { password } })); setCode(""); setMessage("Setup started. Add the secret to your authenticator app, then verify a current code."); }
+    try { setSetup(await api("/auth/2fa/setup", { method: "POST", body: { password } })); setCode(""); }
     catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
@@ -201,18 +207,29 @@ function SecuritySettings() {
     finally { setBusy(false); }
   }
 
+  const step = setup ? 1 : 0;
   return <div className="manage-section">
-    <section className="manage-panel"><span className="label">Authenticator-based two-factor authentication</span>
-      {status && <p className="muted">Status: {status.enabled ? "Enabled" : "Not enabled"} · Recovery codes remaining: {status.recovery_codes_remaining}</p>}
-      {!status?.enabled && !setup && <form className="inline-form" onSubmit={begin}><label className="field"><span className="label">Confirm your password to begin setup</span><input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}/></label><button className="small-action" disabled={busy}>Set up 2FA</button></form>}
-      {setup && <div className="totp-setup"><p>Enter this key manually in an authenticator app, or open the provisioning URI on a supported device.</p><div className="secret-box"><span className="label">One-time setup secret</span><code>{setup.secret}</code></div><p className="muted">Issuer: {setup.issuer} · Account: {setup.account} · Setup expires in {setup.expires_in}s</p><details><summary className="text-button">Show provisioning URI</summary><p className="mono uri-text">{setup.provisioning_uri}</p></details><form className="inline-form" onSubmit={enable}><label className="field"><span className="label">6-digit authenticator code</span><input inputMode="numeric" autoComplete="one-time-code" required minLength="6" maxLength="32" value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action" disabled={busy}>Verify and enable</button></form></div>}
+    {recoveryCodes.length > 0 && <section className="manage-panel"><span className="label">Save these recovery codes now</span><p className="form-error">They are shown only once. Store them somewhere secure. They get you in if you lose your phone.</p><div className="recovery-grid">{recoveryCodes.map((v) => <code key={v}>{v}</code>)}</div><button className="small-action" onClick={() => navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button></section>}
+    <section className="manage-panel"><span className="label">Two-step sign-in</span>
+      {status && <p className="muted">{status.enabled ? `On. Recovery codes remaining: ${status.recovery_codes_remaining}` : "Off. Add a second check at sign-in, using a code from an app on your phone."}</p>}
+      {status && !status.enabled && <ol className="st-steps">{["Confirm your password", "Scan the QR code", "Enter the 6-digit code"].map((t, i) => <li key={t} aria-current={step === i ? "step" : undefined}><b>{i + 1}</b>{t}</li>)}</ol>}
+      {status && !status.enabled && !setup && <form className="inline-form" onSubmit={begin}><label className="field"><span className="label">Your password</span><input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}/></label><button className="small-action" disabled={busy}>Continue</button></form>}
+      {setup && <div className="st-totp">
+        <div className="st-qr">{qr && <img src={qr} alt="QR code for your authenticator app" width="220" height="220" />}</div>
+        <div className="st-totp-body">
+          <p>Open Google Authenticator, Microsoft Authenticator or a similar app on your phone, tap <strong>+</strong> and scan this code.</p>
+          <a className="text-button st-open-app" href={setup.provisioning_uri}>On this phone already? Open your authenticator app</a>
+          <details><summary className="text-button">Can’t scan? Enter a key instead</summary><p className="muted">Account: {setup.account}. Type: time-based.</p><code className="st-key">{setup.secret.match(/.{1,4}/g).join(" ")}</code></details>
+          <form className="inline-form" onSubmit={enable}><label className="field"><span className="label">6-digit code from the app</span><input inputMode="numeric" autoComplete="one-time-code" required minLength="6" maxLength="32" value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action" disabled={busy}>Turn on</button></form>
+          <p className="muted">This setup expires in {Math.round(setup.expires_in / 60)} minutes.</p>
+        </div>
+      </div>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       {status?.enabled && <div className="action-row"><button className="small-action" onClick={() => setShowDisable((v) => !v)}>Disable 2FA</button></div>}
       {showDisable && <form className="inline-form" onSubmit={disable}><label className="field"><span className="label">Current password</span><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}/></label><label className="field"><span className="label">Authenticator or recovery code</span><input required value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action danger-action" disabled={busy}>Confirm disable</button></form>}
     </section>
-    {!status?.enabled && <ol className="st-steps">{[["Confirm your password", "This starts the setup."], ["Add the key", "Enter it in your authenticator app."], ["Enter the 6-digit code", "Then save your recovery codes."]].map(([t, d], i) => <li key={t} aria-current={(setup ? 1 : 0) === i ? "step" : undefined}><b>{i + 1}</b><strong>{t}</strong><span>{d}</span></li>)}</ol>}
     {status?.enabled && <section className="manage-panel"><span className="label">Recovery codes</span><p className="muted">Each code can be used once. Regenerating them invalidates all previous codes.</p><form className="inline-form" onSubmit={regenerate}><label className="field"><span className="label">Current password</span><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}/></label><label className="field"><span className="label">Authenticator or recovery code</span><input required value={code} onChange={(e) => setCode(e.target.value)}/></label><button className="small-action" disabled={busy}>Regenerate recovery codes</button></form></section>}
-    {recoveryCodes.length > 0 && <section className="manage-panel"><span className="label">Save these recovery codes now</span><p className="form-error">They are shown only once. Store them somewhere secure.</p><div className="recovery-grid">{recoveryCodes.map((v) => <code key={v}>{v}</code>)}</div><button className="small-action" onClick={() => navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button></section>}
-    {error && <p className="form-error">{error}</p>}<Toast message={message} onDone={() => setMessage("")} />
+    <Toast message={message} onDone={() => setMessage("")} />
   </div>;
 }
 
