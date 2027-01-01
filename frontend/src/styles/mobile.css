@@ -132,18 +132,17 @@
 }
 @media (prefers-reduced-motion: reduce) { .rx.rx .rxn-panel.rxn-panel .rxn-brand h1 { animation: none; } }
 
-/* Readability on phones: solid surfaces and a faded ring, in both themes. */
+/* Phones and tablets: clear frost, and a haze behind the title. */
 @media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
-  .rx.rx .rx-stage { opacity: 0.4; }
-  .rx.rx--dark .rx-stage { opacity: 0.5; }
+  /* The background stays sharp and full strength; only the panels are frosted. */
+  .rx.rx .rx-stage { opacity: 1; }
   .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-form * { text-shadow: none; }
-  /* Panels stay uncoloured: a heavy frost that drains the colour behind them. */
-  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-rail button { background: transparent; -webkit-backdrop-filter: blur(44px) saturate(0.15) brightness(1.3); backdrop-filter: blur(44px) saturate(0.15) brightness(1.3); }
-  .rx.rx--dark .rxn-panel .rxn-form, .rx.rx--dark .rxn-panel .rxn-rail button { -webkit-backdrop-filter: blur(44px) saturate(0.15) brightness(0.45); backdrop-filter: blur(44px) saturate(0.15) brightness(0.45); }
-  /* Haze behind the title, like desktop. */
-  .rx.rx .rxn-panel .rxn-brand { position: relative; --haze: #e9e8f6; }
-  .rx.rx--dark .rxn-panel .rxn-brand { --haze: #090e21; }
-  .rx.rx .rxn-panel .rxn-brand::before { content: ""; position: absolute; z-index: -1; inset: -36px -20px -30px; pointer-events: none; background: radial-gradient(closest-side, var(--haze) 35%, color-mix(in srgb, var(--haze) 75%, transparent) 65%, transparent); }
+  /* Clear glass: no fill at all, only frost and a hairline edge. */
+  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-rail button { background: transparent; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-form { border-color: rgba(40,55,110,0.24); box-shadow: 0 12px 32px rgba(40,55,110,0.14); }
+  .rx.rx--dark .rxn-panel .rxn-form { box-shadow: 0 14px 36px rgba(10,16,50,0.1); }
+  /* Title stays in the page flow: left and top cancel the desktop placement, which "relative" would otherwise apply. */
+  .rx.rx .rxn-panel .rxn-brand { position: relative; left: auto; top: auto; }
   .rx.rx .rxn-panel .rxn-rail button { opacity: 0.85; }
   .rx.rx .rxn-panel .rxn-rail button.is-on { opacity: 1; }
   .rx.rx .rxn-panel .rxn-brand p { color: var(--text); }
@@ -155,4 +154,128 @@
   .rx.rx .s2d-result { font-size: clamp(19px, 5.8vw, 26px); gap: 8px; }
   .rx.rx .s2d-ctl { margin-top: 8px; justify-content: space-between; padding-bottom: 6px; }
   .rx.rx .s2d-ctl button { min-height: 44px; font-size: 14px; }
+}
+
+/* Light mode only: a little more frost and a soft halo, so text stays clear where the ring passes behind. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-form, .rx.rx:not(.rx--dark) .rxn-panel .rxn-rail button { -webkit-backdrop-filter: blur(32px); backdrop-filter: blur(32px); }
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-form, .rx.rx:not(.rx--dark) .rxn-panel .rxn-form *, .rx.rx:not(.rx--dark) .rxn-panel .rxn-rail button * { text-shadow: 0 0 4px rgba(238,240,250,0.95), 0 0 12px rgba(238,240,250,0.85); }
+  /* Not on filled buttons or gradient lettering, where a halo would smear the text. */
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-form .rx-btn:not(.rx-btn--quiet), .rx.rx:not(.rx--dark) .rxn-panel .rxn-form .rx-btn:not(.rx-btn--quiet) *, .rx.rx:not(.rx--dark) .rxn-panel .rxn-form .s2d-result em { text-shadow: none; }
+}
+
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  /* Light mode title: one low, flat haze the width of the word, so every letter gets the same. */
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-brand h1 { position: relative; }
+  .rx.rx:not(.rx--dark) .rxn-panel .rxn-brand h1::before { content: ""; position: absolute; z-index: -1; inset: -2px -14px; pointer-events: none;
+    border-radius: 24px; background: rgba(238,240,250,0.55); filter: blur(12px); }
+  /* A very slight white haze in the panels. */
+  .rx.rx .rxn-panel .rxn-form, .rx.rx .rxn-panel .rxn-rail button { background: rgba(255,255,255,0.35); }
+  .rx.rx--dark .rxn-panel .rxn-form, .rx.rx--dark .rxn-panel .rxn-rail button { background: rgba(255,255,255,0.03); }
+}
+
+/* Phones are portrait only. Browsers can't lock rotation, so a sideways phone gets a screen over the page:
+   a little phone turns itself upright against the ring's colours. Tablets and desktops are taller than this.
+   Skipped while typing, because a keyboard can make a portrait screen count as landscape. */
+@media (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
+  html:not(:has(input:focus, textarea:focus)) body::after { content: "Whoa, sideways.\A Turn me upright and we\2019ll pick up where you left off."; white-space: pre-line;
+    position: fixed; inset: 0; z-index: 2147483646; display: grid; place-content: center; padding: 110px 32px 0; text-align: center; color: #10141c;
+    font: 600 17px/1.7 "Bricolage Grotesque Variable", "Instrument Sans Variable", system-ui, sans-serif;
+    background: radial-gradient(40% 70% at 12% 20%, rgba(79,134,217,0.4), transparent 70%), radial-gradient(40% 70% at 88% 85%, rgba(238,138,92,0.38), transparent 70%), radial-gradient(35% 60% at 55% 40%, rgba(164,143,208,0.35), transparent 70%), #e8ebfa; }
+  html:not(:has(input:focus, textarea:focus)) body:has(.rx--dark, .shell--dark)::after { color: #eef1fb;
+    background: radial-gradient(40% 70% at 12% 20%, rgba(60,100,255,0.35), transparent 70%), radial-gradient(40% 70% at 88% 85%, rgba(255,110,60,0.26), transparent 70%), radial-gradient(35% 60% at 55% 40%, rgba(164,143,208,0.22), transparent 70%), #090e21; }
+  /* The phone: gradient body, pale screen. */
+  html:not(:has(input:focus, textarea:focus))::after { content: ""; position: fixed; z-index: 2147483647; left: calc(50% - 22px); top: calc(50% - 88px); width: 44px; height: 76px;
+    box-sizing: border-box; border: 4px solid transparent; border-radius: 12px; pointer-events: none;
+    background: linear-gradient(#f4f5fd, #f4f5fd) padding-box, linear-gradient(150deg, #4f86d9, #a48fd0, #ee8a5c) border-box;
+    box-shadow: 0 10px 30px rgba(120,110,200,0.45); animation: rw-turn 2.8s cubic-bezier(0.34, 1.5, 0.5, 1) infinite; }
+}
+@keyframes rw-turn { 0%, 25% { transform: rotate(-90deg); } 55%, 90% { transform: rotate(0deg); } 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { html::after { animation: none !important; } }
+
+/* ---------- Signed-in pages on phones and small tablets ---------- */
+@media (max-width: 1100px) {
+  /* The sign-in page's phone rules also match .rx here. Put the app's own edges back, and let the header stick. */
+  .rx.rx.rd { padding: 0 16px 24px; overflow: visible; overflow-x: clip; }
+  .rd .wk > *, .rd .wk-panel, .rd .wk-scroll, .rd .manage-section { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 960px) {
+  /* Help menu: it is a <nav>, so the rule that hides the main menu was hiding it too. */
+  .rd .rd-bar .rd-help { position: static; }
+  .rd .rd-bar .rd-help[open] nav.info-links { display: flex; position: absolute; top: calc(100% + 6px); right: 12px; width: min(240px, calc(100vw - 24px)); }
+  .rd .rd-bar .rd-help nav.info-links a { padding: 12px; text-align: left; font-size: 15px; }
+}
+@media (max-width: 600px) {
+  .rd input:not([type="checkbox"]):not([type="radio"]), .rd select, .rd textarea { max-width: 100%; font-size: 16px; }
+
+  /* Manage: section chips two to a row, without the long descriptions. */
+  .rd .wk--manage:not(.wk--settings) .mg-side { gap: 12px; }
+  .rd .wk--manage:not(.wk--settings) .mg-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; }
+  .rd .wk--manage:not(.wk--settings) .mg-areas button { justify-items: center; align-content: center; min-height: 44px; padding: 10px; text-align: center; }
+  .rd .wk--manage:not(.wk--settings) .mg-areas button > span { display: none; }
+  .rd .mg-counts { gap: 8px; }
+  .rd .mg-counts div { padding: 10px 12px; min-width: 0; }
+
+  .rd .wk--manage .rd-manage-directory-actions, .rd .wk--manage .rd-manage-search { width: 100%; }
+  .rd .wk--manage .rd-manage-search input { width: 100%; }
+  .rd .wk--manage .rd-manage-add { width: 100%; min-height: 44px; }
+  .rd .wk--manage .an-seg { align-self: stretch; min-width: 0; width: 100%; }
+  .rd .wk--manage .an-seg button { padding-inline: 4px; font-size: 13px; }
+  /* Four choices don't fit on one line: two by two, with the chosen one filled instead of the sliding pill. */
+  .rd .wk--manage :is(.mg-ops, .mg-int) > .an-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border-radius: 22px; }
+  .rd .wk--manage :is(.mg-ops, .mg-int) > .an-seg::before { display: none; }
+  .rd .wk--manage :is(.mg-ops, .mg-int) > .an-seg button[aria-pressed="true"] { background: var(--text); }
+  .rd .wk--manage .csv-import input[type="file"] { width: 100%; min-width: 0; }
+
+  /* Records stack: details first, then the actions. */
+  .rd .wk--manage .data-row, .rd .wk--manage .account-row { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; overflow-wrap: anywhere; }
+  .rd .wk--manage .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd .wk--manage .row-actions button { min-height: 40px; }
+  .rd .wk--manage .account-controls { flex-direction: column; align-items: stretch; width: 100%; }
+  .rd .wk--manage .account-role-control { min-width: 0; width: 100%; }
+
+  /* Empty states: one column, so the big number sits above the words instead of across them. */
+  .rd.rd.rd--work :is(.rd-empty, .rd-manage-empty) { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; min-height: 0; padding: 22px; }
+  .rd.rd.rd--work .wk--manage .rd-manage-empty-index, .rd.rd.rd--work .rd-empty::before { font-size: 64px; }
+  .rd.rd.rd--work :is(.rd-empty, .rd-manage-empty)::after { display: none; }
+  .rd.rd.rd--work :is(.rd-empty, .rd-manage-empty-copy) > * { max-width: 100%; }
+}
+@media (max-width: 600px) {
+  .rd.rd.rd--work .manage-section.is-loading :is(.rd-empty, .rd-manage-empty) { display: none; }
+}
+
+/* ---------- Sign-in and landing: sized to a tall phone, and scaling from there ----------
+   Reference: a 1080 x 2448 screen, about 480 x 893 of page once the browser bars are gone.
+   svh follows the height of the page and vw its width, so shorter or narrower phones shrink in step. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .rx.rx .rxn-panel { max-width: 480px; gap: clamp(8px, 1.4svh, 16px); }
+  .rx.rx .rxn-panel .rxn-brand h1 { font-size: clamp(34px, min(13vw, 7svh), 68px); }
+  .rx.rx .rxn-panel .rxn-brand p { font-size: clamp(13px, 1.7svh, 16px); }
+  .rx.rx .rxn-panel .rxn-form { padding: clamp(12px, 2.4svh, 24px) clamp(14px, 4vw, 20px) clamp(6px, 1.4svh, 16px); }
+  .rx.rx .rxn-panel .rxn-form h2 { font-size: clamp(20px, 2.9svh, 28px); }
+  .rx.rx .rxn-panel .rxn-intro { font-size: clamp(12px, 1.6svh, 15px); margin-bottom: clamp(4px, 1.2svh, 12px); }
+  .rx.rx .rxn-panel .rxn-field { margin-bottom: clamp(0px, 1.4svh, 14px); }
+  .rx.rx .rxn-panel .rxn-form .rx-btn { height: clamp(44px, 6svh, 54px); }
+  .rx.rx .rxn-panel .rw-cta .rw-quiet { padding: clamp(6px, 1.1svh, 10px) 16px; }
+  .rx.rx .rxn-panel .s2d { margin-top: clamp(4px, 1.3svh, 12px); padding-top: clamp(8px, 1.8svh, 16px); }
+  .rx.rx .rxn-panel .s2d blockquote { font-size: clamp(14px, 1.8svh, 17px); margin: clamp(4px, 0.9svh, 8px) 0; min-height: 5.8em; }
+  .rx.rx .rxn-panel .s2d-result { font-size: clamp(18px, min(5.6vw, 2.9svh), 26px); }
+  .rx.rx .rxn-panel .s2d-ctl { margin-top: clamp(0px, 0.9svh, 8px); }
+  .rx.rx .rxn-panel .rxn-rail button { padding: clamp(8px, 1.4svh, 14px) 14px; }
+  .rx.rx .rxn-panel .rxn-rail span { font-size: clamp(12px, 1.5svh, 14px); }
+}
+
+/* Manage and Settings: the title block starts at the same left edge as the boxes under it. */
+@media (max-width: 1100px) {
+  .rd .wk--manage .mg-side > .rd-hero { align-self: stretch; width: 100%; margin-inline: 0; }
+}
+/* Directory empty states: phones get a short, plain "nothing found" under the large number. */
+.mg-phone { display: none; }
+@media (max-width: 600px) {
+  .mg-wide { display: none; }
+  .mg-phone { display: inline; }
+  .rd.rd.rd--work .wk--manage .rd-manage-directory .rd-manage-empty { flex: none; height: auto; overflow: visible; align-items: center; text-align: center; }
+  .rd.rd.rd--work .wk--manage .rd-manage-directory .rd-manage-empty-copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .rd.rd.rd--work .wk--manage .rd-manage-directory .rd-manage-empty :is(.label, p) { display: none; }
+  .rd.rd.rd--work .wk--manage .rd-manage-directory .rd-manage-empty h3 { font-size: 20px; }
 }
