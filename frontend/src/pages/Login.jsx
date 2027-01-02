@@ -7,6 +7,7 @@ import { pendingLogin } from "../api/pendingLogin";
 import { useAuth } from "../context/AuthContext";
 import SaidToDone from "../components/visual/SaidToDone";
 import Reveal from "../components/ui/Reveal";
+import { dismissWelcome } from "../utils/welcomeBack";
 
 export default function Login() {
   const { user, login, finishLogin } = useAuth();
@@ -29,9 +30,12 @@ export default function Login() {
   const [leaving, setLeaving] = useState(false);
   useEffect(() => { setLeaving(false); }, [location.pathname]);
   function goToSignIn() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate("/login");
+    // Already signed in: back to the screen they were on.
+    const next = user ? from : "/login";
+    dismissWelcome();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate(next, { state: { from } });
     setLeaving(true);
-    window.setTimeout(() => navigate("/login"), 240);
+    window.setTimeout(() => navigate(next, { state: { from } }), 240);
   }
 
   // Check again the moment the person comes back. A request frozen with the tab
@@ -131,7 +135,7 @@ export default function Login() {
     };
   }, [pending?.login_id, wake, finishLogin, navigate, from]);
 
-  if (user) return <Navigate to={from} replace />;
+  if (user && !landing) return <Navigate to={from} replace />;
 
   async function onSubmit(e) {
     e.preventDefault();

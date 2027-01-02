@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 30
-    jwt_refresh_token_expire_days: int = 14
+    jwt_refresh_token_expire_days: int = 7
     require_email_verification: bool = True
     otp_ttl_minutes: int = 10
     otp_max_attempts: int = 5

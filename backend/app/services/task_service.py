@@ -1,4 +1,5 @@
 import datetime as dt
+import re
 import uuid
 
 from sqlalchemy import delete, false, func, or_, select, true
@@ -309,8 +310,23 @@ async def add_progress(db: AsyncSession, user: User, task_id: uuid.UUID, data: P
     if task.status not in ACTIVE_STATES:
         raise ServiceError(409, f"Progress cannot be added to a task that is {task.status.value}.")
     _record(db, task, TaskUpdateType.PROGRESS, user, data.note.strip())
+    await _notify_mentions(db, user, task, data.note.strip())
     await db.commit()
     return await _reload(db, user, task_id)
+
+
+async def _notify_mentions(db: AsyncSession, author: User, task: Task, note: str) -> None:
+    """Notify people written as @firstname or @firstname.lastname, but only those who may see this task."""
+    names = {n.rstrip(".").lower() for n in re.findall(r"(?<![\w@.])@([\w.]+)", note)}
+    if not names:
+        return
+    rows = await db.execute(select(User, Employee).join(Employee, User.employee_id == Employee.id).where(User.is_active.is_(True), User.id != author.id))
+    for person, employee in rows.all():
+        parts = employee.full_name.lower().split()
+        if not parts or not names & {parts[0], ".".join(parts)}:
+            continue
+        if person.employee_id == task.assignee_id or await _can_manage(db, person, task):
+            await notify(db, person.id, NotificationType.TASK_REMINDER, f"You were mentioned on: {task.title}"[:200], note[:500], task_id=task.id)
 
 
 # ---------- manager actions ----------

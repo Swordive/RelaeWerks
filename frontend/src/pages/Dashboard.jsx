@@ -1,3 +1,4 @@
+import MyDay from "../components/tasks/MyDay";
 import { displayName } from "../components/ui/Avatar";
 import GettingStarted from "../components/ui/GettingStarted";
 import { useEffect, useState } from "react";
@@ -71,6 +72,7 @@ export default function Dashboard() {
         <Stat value={data?.overdue_tasks} label="Overdue" note="Past the deadline" alert />
         <Stat value={data?.completed_last_30_days} label="Done" note="Last 30 days" />
       </section>
+      <MyDay />
     </div>
   );
 }

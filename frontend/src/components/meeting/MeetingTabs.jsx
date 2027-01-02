@@ -223,6 +223,20 @@ function Decisions({ id }) {
   );
 }
 
+function FollowUp({ id }) {
+  const [note, setNote] = useState("");
+  async function copy() {
+    try {
+      const items = responseItems(await api(`/meetings/${id}/tasks`));
+      if (!items.length) { setNote("There are no tasks to include yet."); return; }
+      const text = ["Thanks all. Here is what we agreed:", "", ...items.map((t) => `- ${t.title}: ${t.assignee_name || t.assignee_name_raw || "owner to be confirmed"}, ${t.deadline_date || t.deadline_raw || "no deadline"}`)].join("\n");
+      await navigator.clipboard.writeText(text);
+      setNote("Copied. Check it before you send it.");
+    } catch (e) { setNote(e.message); }
+  }
+  return <p><button type="button" className="small-action" onClick={copy}>Copy follow-up message</button> <span className="muted" role="status">{note}</span></p>;
+}
+
 function CarriedOver({ id }) {
   const { data, error } = useLoad(`/meetings/${id}/carry-over`, true);
   if (error) return <p className="form-error">{error}</p>;
@@ -320,7 +334,7 @@ export default function MeetingTabs({ id, done }) {
         {tab === "minutes" && <Minutes id={id} done={done} />}
         {tab === "transcript" && <Transcript id={id} canEdit={canEdit} />}
         {tab === "decisions" && <Decisions id={id} />}
-        {tab === "tasks" && <><CarriedOver id={id} /><MeetingTasks id={id} /></>}
+        {tab === "tasks" && <><FollowUp id={id} /><CarriedOver id={id} /><MeetingTasks id={id} /></>}
       </CopyBlock>}
       {tab === "speakers" && <Speakers id={id} canEdit={canEdit} />}
     </section>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
@@ -11,6 +11,10 @@ export function useTheme() {
     } catch { /* storage blocked */ }
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
+  // The tab icon follows the site's own theme, not the browser's.
+  useEffect(() => {
+    document.getElementById("rw-favicon")?.setAttribute("href", dark ? "/favicon-dark.svg" : "/favicon-light.svg");
+  }, [dark]);
   const themeRun = useRef(null);
   const ring = useRef(null);
   function toggleTheme(e) {

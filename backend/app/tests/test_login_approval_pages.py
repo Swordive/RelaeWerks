@@ -41,8 +41,8 @@ def test_meeting_list_read_exposes_recording_availability():
 def test_room_auto_processing_marks_enqueue_failure_as_failed():
     from pathlib import Path
 
-    project_root = Path(__file__).resolve().parents[3]
-    source = (project_root / "backend/app/services/room_service.py").read_text()
+    app_dir = Path(__file__).resolve().parents[1]  # the app package, on the host and in Docker (/app/app)
+    source = (app_dir / "services" / "room_service.py").read_text(encoding="utf-8")
     assert "could not enqueue auto-processing for room meeting" in source
     assert "The room recording was saved, but the AI processing queue did not accept the job." in source
     assert "status=ProcessingStatus.FAILED" in source

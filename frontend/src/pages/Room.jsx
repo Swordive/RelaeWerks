@@ -135,7 +135,7 @@ export default function Room() {
       </header>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      {join ? <div className="rd-live-panel"><LiveRoom join={join} isBreakout={!!inBreakout} onBreakoutAssigned={handleBreakoutAssigned} onReturnToMain={inBreakout ? returnToMain : undefined} onLeave={() => { setJoin(null); setIsBreakout(false); }} />{inBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}</div> : (
+      {join ? <div className="rd-live-panel">{join.recording && room.can_manage && !recordings.length && <p className="live__warning" role="status">No audio is being captured yet. Check that someone’s mic is on. If it is, check Host → Microphone recordings.</p>}<LiveRoom join={join} isBreakout={!!inBreakout} onBreakoutAssigned={handleBreakoutAssigned} onReturnToMain={inBreakout ? returnToMain : undefined} onLeave={() => { setJoin(null); setIsBreakout(false); }} />{inBreakout && breakoutName && <p className="muted">Current room: {breakoutName}</p>}</div> : (
         <div className="form-panel">
           <span className="label">Room is {room.room_state.toLowerCase()}{room.locked ? " · locked" : ""} · {room.present_count} present</span>
           {room.recording && <label className="check-field"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />{room.recording_notice || "This meeting is recorded."} I understand.</label>}

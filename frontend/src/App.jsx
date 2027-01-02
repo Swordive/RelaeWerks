@@ -10,6 +10,8 @@ import AuthShell from "./components/layout/AuthShell";
 import Dashboard from "./pages/Dashboard";
 import { Meetings, NewMeeting, MeetingDetail } from "./pages/Meetings";
 import Tasks from "./pages/Tasks";
+import TaskBoard from "./pages/TaskBoard";
+import Team from "./pages/Team";
 import TaskDetail from "./pages/TaskDetail";
 import Management from "./pages/Management";
 import Notifications from "./pages/Notifications";
@@ -26,12 +28,17 @@ import Attention from "./pages/Attention";
 import Analytics from "./pages/Analytics";
 import SearchAsk from "./pages/SearchAsk";
 
+import { useSyncExternalStore } from "react";
+import { subscribeWelcome, welcomeDue } from "./utils/welcomeBack";
+
 // Only signed-in people may see these pages; everyone else is sent to the login screen.
 function Protected({ children }) {
   const { user, booting } = useAuth();
   const location = useLocation();
+  const welcome = useSyncExternalStore(subscribeWelcome, welcomeDue);
   if (booting) return <BootScreen />;
   if (!user && location.pathname === "/") return <Navigate to="/welcome" replace />;
+  if (user && welcome) return <Navigate to="/welcome" replace state={{ from: location.pathname + location.search + location.hash }} />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
 }
@@ -69,6 +76,8 @@ export default function App() {
         <Route path="meetings/:id" element={<MeetingDetail />} />
         <Route path="meetings/:id/room" element={<Room />} />
         <Route path="tasks" element={<Tasks />} />
+        <Route path="team" element={<Team />} />
+        <Route path="tasks/board" element={<TaskBoard />} />
         <Route path="tasks/:id" element={<TaskDetail />} />
         <Route path="manage" element={<Management />} />
         <Route path="search" element={<SearchAsk />} />

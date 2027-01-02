@@ -1,5 +1,6 @@
 import datetime as dt
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_serializer, field_validator
@@ -63,6 +64,7 @@ class TaskEvidenceRead(BaseModel):
 class TaskRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    completed_at: datetime | None = None
     id: uuid.UUID
     meeting_id: uuid.UUID | None
     title: str

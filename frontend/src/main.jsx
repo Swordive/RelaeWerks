@@ -22,6 +22,10 @@ import "./styles/mobile.css";
 import "./styles/legal.css";
 import "./styles/auth.css";
 
+// The phone skeleton draws the name as shapes, so nothing asks for these fonts until the header appears, and it would
+// flash in the phone's own font first. Ask for them now, while the skeleton is still up.
+for (const font of ['800 23px "Instrument Sans Variable"', '800 52px "Bricolage Grotesque Variable"']) document.fonts?.load(font, "RelæWerks").catch(() => {});
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PhoneSkeleton from "./PhoneSkeleton";
 
 function isDark() {
   try {
@@ -15,6 +16,7 @@ export default function BootScreen() {
     const timer = setTimeout(() => setSlow(true), 5000);
     return () => clearTimeout(timer);
   }, []);
+  if (window.matchMedia("(max-width: 600px)").matches) return <PhoneSkeleton note={slow ? "Still connecting to the server…" : ""} />;
   return (
     <div className={isDark() ? "rx rx--dark rd boot" : "rx rd boot"} role="status" aria-label="Loading RelæWerks">
       <header className="boot-bar">

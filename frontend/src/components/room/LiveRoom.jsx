@@ -1,3 +1,5 @@
+import PreJoin from "./PreJoin";
+import RoomExtras from "./RoomExtras";
 import { useEffect, useRef, useState } from "react";
 
 function connectionMessage(error, url) {
@@ -29,7 +31,10 @@ function mediaMessage(error, device) {
 
 // LiveKit connection and device publishing are tracked separately so a microphone
 // publishing failure is not incorrectly reported as a room-connection failure.
+let savedDevices = null; // kept so moving to a breakout room does not ask again
+
 export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnToMain, isBreakout = false }) {
+  const [devices, setDevices] = useState(savedDevices);
   const stage = useRef(null);
   const audioHost = useRef(null);
   const roomRef = useRef(null);
@@ -97,6 +102,7 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
   }
 
   useEffect(() => {
+    if (!devices) return undefined;
     let cancelled = false;
     let room;
     attachedTracks.current.clear();
@@ -118,7 +124,7 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
       }
     };
 
-    const attachTrack = (track, isLocal = false) => {
+    const attachTrack = (track, isLocal = false, who = null) => {
       if (!track || !stage.current || !audioHost.current) return;
       const key = track.sid || track;
       if (attachedTracks.current.has(key)) return;
@@ -128,7 +134,12 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
         element.autoplay = true;
         element.playsInline = true;
         element.muted = !!isLocal;
-        stage.current.appendChild(element);
+        const tile = document.createElement("div");
+        tile.className = "live__tile";
+        tile.dataset.who = isLocal ? "local" : who?.identity || "";
+        tile.dataset.name = (isLocal ? "You" : who?.name || "Guest") + (track.source === "screen_share" ? " · screen" : "");
+        tile.appendChild(element);
+        stage.current.appendChild(tile);
         attachedTracks.current.set(key, track);
         setVideoCount((count) => count + 1);
       } else {
@@ -143,6 +154,8 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
         const { Room, RoomEvent } = await import("livekit-client");
         if (cancelled) return;
         room = new Room({
+          audioCaptureDefaults: devices.micId ? { deviceId: devices.micId } : {},
+          videoCaptureDefaults: devices.camId ? { deviceId: devices.camId } : {},
           adaptiveStream: true,
           dynacast: true,
         });
@@ -157,7 +170,11 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
           // Keeps the button honest when the host mutes this person.
           if (participant === room.localParticipant && publication.source === "microphone") setMic(!publication.isMuted);
         };
-        room.on(RoomEvent.TrackSubscribed, (track, publication) => { attachTrack(track, false); showVideo(publication); });
+        room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => { attachTrack(track, false, participant); showVideo(publication); });
+        room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+          const talking = new Set(speakers.map((p) => (p === room.localParticipant ? "local" : p.identity)));
+          stage.current?.querySelectorAll(".live__tile").forEach((tile) => tile.classList.toggle("is-speaking", talking.has(tile.dataset.who)));
+        });
         room.on(RoomEvent.TrackMuted, onMuteChange);
         room.on(RoomEvent.TrackUnmuted, onMuteChange);
         room.on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room.canPlaybackAudio));
@@ -211,7 +228,16 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
         setConnection("connected");
         setAudioBlocked(!room.canPlaybackAudio);
 
-        if (!join.start_muted) {
+        if (devices.cam) {
+          try {
+            await room.localParticipant.setCameraEnabled(true);
+            if (!cancelled) setCam(true);
+          } catch {
+            setMediaError("The camera could not be started.");
+          }
+        }
+
+        if (devices.mic && !join.start_muted) {
           setMicBusy(true);
           try {
             await room.localParticipant.setMicrophoneEnabled(true);
@@ -245,7 +271,7 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
       room?.disconnect();
       if (roomRef.current === room) roomRef.current = null;
     };
-  }, [join, onBreakoutAssigned, attempt]);
+  }, [join, onBreakoutAssigned, attempt, devices]);
 
   useEffect(() => {
     if (returnCountdown === null) return undefined;
@@ -308,13 +334,17 @@ export default function LiveRoom({ join, onLeave, onBreakoutAssigned, onReturnTo
     error: "Room connection failed",
   }[connection];
 
+  if (!devices) return <PreJoin onReady={(choice) => { savedDevices = choice; setDevices(choice); }} />;
+
   return (
     <div className="live">
+      {join.recording && connected && !mic && <p className="live__warning" role="status">Your mic is off, so nothing you say is being recorded.</p>}
       <div className="live__bar">
         <div className="live__status-block">
           <span className={`live__connection live__connection--${connection}`}>
             <span className="live__connection-dot" />{connectionLabel}
           </span>
+          {connected && <RoomExtras onMic={toggleMic} onCam={toggleCam} />}
           <span className="live__identity">You are {join.display_name} · {join.role}{isBreakout ? " · breakout room" : ""}</span>
         </div>
         <span className="live__buttons">
