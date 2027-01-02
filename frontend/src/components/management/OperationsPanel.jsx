@@ -36,17 +36,17 @@ export default function OperationsPanel() {
     {error && <p className="form-error">{error}</p>}
     {tab === "audit" && <>
       <div className="task-filters"><input placeholder="Action prefix (e.g. task.)" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}/><input placeholder="Entity type" value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)}/><button className="small-action" onClick={loadAudit}>Apply filters</button></div>
-      {audit?.items?.length === 0 && <div className="rd-empty"><h3>A clean record.</h3><p>Changes made across the workspace will be listed here.</p></div>}
+      {audit?.items?.length === 0 && <div className="rd-empty" style={{ "--no": '"07"' }}><h3>A clean record.</h3><p>Changes made across the workspace will be listed here.</p></div>}
       <div className="rows">{audit?.items?.map((a) => <article className="data-row" key={a.id}><div><strong>{a.action}</strong><p className="muted">{a.entity_type || "Entity"} {a.entity_id ? `· ${a.entity_id}` : ""}</p>{a.details && <details><summary className="text-button">Details</summary><pre className="json-preview">{JSON.stringify(a.details, null, 2)}</pre></details>}</div><small>{stamp(a.created_at)}</small></article>)}</div>
       {audit && <p className="muted">{audit.total} records in this result set.</p>}
     </>}
     {tab === "email" && <>
-      {emails?.items?.length === 0 && <div className="rd-empty"><h3>No mail sent yet.</h3><p>Every outbound email and its delivery status will appear here.</p></div>}
+      {emails?.items?.length === 0 && <div className="rd-empty" style={{ "--no": '"07"' }}><h3>No mail sent yet.</h3><p>Every outbound email and its delivery status will appear here.</p></div>}
       <div className="rows">{emails?.items?.map((m) => <article className="data-row" key={m.id}><div><strong>{m.subject}</strong><p className="muted">{m.recipient_email} · {m.provider}</p><small>{m.status} · {m.attempts} attempt(s){m.task_id ? ` · Task ${m.task_id.slice(0, 8)}` : ""}</small>{m.error && <p className="form-error">{m.error}</p>}</div><small>{stamp(m.sent_at || m.created_at)}</small></article>)}</div>
     </>}
     {tab === "feedback" && feedback && <>
       <section className="stats stats--three"><div className="stat"><strong className="stat__n">{feedback.total_submissions}</strong><span className="label">Feedback submissions</span></div><div className="stat"><strong className="stat__n">{feedback.total_distinct_items}</strong><span className="label">Distinct items</span></div><div className="stat"><strong className="stat__n">{feedback.breakdown?.length || 0}</strong><span className="label">Feedback categories</span></div></section>
-      <div className="rows">{!feedback.breakdown?.length && <div className="rd-empty"><h3>No feedback yet.</h3><p>Ratings of the AI analysis will be summarised here.</p></div>}{feedback.breakdown?.map((b) => <div className="data-row" key={`${b.target_type}-${b.feedback_type}`}><strong>{b.target_type} · {b.feedback_type}</strong><span className="mono">{b.submissions} submissions · {b.distinct_items} items</span></div>)}</div>
+      <div className="rows">{!feedback.breakdown?.length && <div className="rd-empty" style={{ "--no": '"07"' }}><h3>No feedback yet.</h3><p>Ratings of the AI analysis will be summarised here.</p></div>}{feedback.breakdown?.map((b) => <div className="data-row" key={`${b.target_type}-${b.feedback_type}`}><strong>{b.target_type} · {b.feedback_type}</strong><span className="mono">{b.submissions} submissions · {b.distinct_items} items</span></div>)}</div>
     </>}
     {tab === "rooms" && roomHealth && <>
       <p className={roomHealth.ok ? "success-note" : "form-error"}>{roomHealth.ok ? "All checked room services are healthy." : "One or more room checks need attention."}</p>

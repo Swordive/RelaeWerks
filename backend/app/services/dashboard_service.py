@@ -2,7 +2,7 @@
 employees see their own numbers, managers their team's, administrators everything."""
 import datetime as dt
 
-from sqlalchemy import desc, extract, func, select
+from sqlalchemy import desc, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, selectinload
 
@@ -14,6 +14,7 @@ from app.schemas.stage7 import (
     Analytics, CountItem, DepartmentLoad, EmailStats, MyDashboard, PersonLoad, ProcessingFailure,
 )
 from app.services import meeting_service, task_service
+from app.services.follow_through import follow_through
 
 TERMINAL = [TaskStatus.COMPLETED, TaskStatus.CANCELLED]
 
@@ -92,6 +93,14 @@ async def analytics(db: AsyncSession, user: User, days: int) -> Analytics:
     failed = (await db.execute(select(M).where(M.deleted_at.is_(None), mv, M.status == ProcessingStatus.FAILED)
                                .order_by(M.updated_at.desc()).limit(10))).scalars().all()
 
+    # Twice the window, so each measure can be compared with the period before it.
+    floor = now - dt.timedelta(days=max(days * 2, 91))
+    meeting_tasks = (await db.execute(
+        select(T.status, T.created_at, T.deadline_date, T.acknowledged_at, T.completed_at)
+        .where(T.deleted_at.is_(None), tv, T.meeting_id.is_not(None), T.status != TaskStatus.CANCELLED,
+               or_(T.created_at >= floor, T.deadline_date >= floor.date(), T.acknowledged_at >= floor,
+                   T.completed_at >= floor)))).all()
+
     email = None
     if is_admin:
         by_status = dict((await db.execute(select(EmailLog.status, func.count()).group_by(EmailLog.status))).all())
@@ -114,4 +123,5 @@ async def analytics(db: AsyncSession, user: User, days: int) -> Analytics:
         processing_failures=[ProcessingFailure(meeting_id=m.id, title=m.title, failed_stage=m.failed_stage.value if m.failed_stage else None,
                                                failure_reason=m.failure_reason, at=m.updated_at) for m in failed],
         email=email,
+        follow_through=follow_through(meeting_tasks, now, days),
     )

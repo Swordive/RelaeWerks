@@ -140,6 +140,7 @@ class Analytics(BaseModel):
     decisions_total: int
     processing_failures: list[ProcessingFailure]
     email: EmailStats | None = Field(default=None, description="Administrators only")
+    follow_through: dict | None = Field(default=None, description="Meeting tasks: this period, the one before, weekly")
 
 
 # ---------- attention ----------

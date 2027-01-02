@@ -102,7 +102,7 @@ function Minutes({ id, done }) {
         </> : approvalError ? <p className="form-error">Minutes review status: {approvalError}</p> : <p className="muted">Loading minutes approval status…</p>}
       </section>
 
-      {!done ? <p className="empty">Minutes appear once processing is complete.</p> : error ? <p className="form-error">{error.includes("409") ? "Minutes are not available to this account until the latest version is approved." : error}</p> : !data ? <p className="muted">Loading minutes…</p> : legacyMinutes ? (
+      {!done ? <div className="rd-empty" style={{ "--no": '"02"' }}><h3>No minutes yet.</h3><p>They appear once processing is complete.</p></div> : error ? <p className="form-error">{error.includes("409") ? "Minutes are not available to this account until the latest version is approved." : error}</p> : !data ? <p className="muted">Loading minutes…</p> : legacyMinutes ? (
         <section className="manage-panel legacy-minutes-notice">
           <span className="label">Earlier minutes format</span>
           <p>{textValue(m.message, "This meeting's minutes predate the current preview format.")}</p>
@@ -167,7 +167,7 @@ function Transcript({ id, canEdit }) {
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;
   const items = responseItems(data);
-  if (!items.length) return <p className="empty">No transcript yet. Process the recording first.</p>;
+  if (!items.length) return <div className="rd-empty" style={{ "--no": '"02"' }}><h3>No transcript yet.</h3><p>Process the recording first.</p></div>;
   return (
     <div className="tab-body">
       {msg && <p className="muted">{msg}</p>}
@@ -205,7 +205,7 @@ function Decisions({ id }) {
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;
   const items = responseItems(data);
-  if (!items.length) return <p className="empty">No decisions recorded.</p>;
+  if (!items.length) return <div className="rd-empty" style={{ "--no": '"02"' }}><h3>No decisions recorded.</h3><p>Decisions from this meeting will show here.</p></div>;
   return (
     <div className="rows">
       {items.map((d, index) => (
@@ -262,7 +262,7 @@ function MeetingTasks({ id }) {
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;
   const items = responseItems(data);
-  if (!items.length) return <p className="empty">No tasks from this meeting.</p>;
+  if (!items.length) return <div className="rd-empty" style={{ "--no": '"02"' }}><h3>No tasks from this meeting.</h3><p>Action items will be listed here.</p></div>;
   return (
     <div className="rows">
       {items.map((t, index) => (
@@ -297,7 +297,7 @@ function Speakers({ id, canEdit }) {
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;
   const items = responseItems(data);
-  if (!items.length) return <p className="empty">No speakers yet.</p>;
+  if (!items.length) return <div className="rd-empty" style={{ "--no": '"02"' }}><h3>No speakers yet.</h3><p>Identified speakers will show here.</p></div>;
   return (
     <div className="rows">
       {msg && <p className="form-error">{msg}</p>}

@@ -1,7 +1,7 @@
 import Skeleton from "../components/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, X, ChartColumn, Columns3 } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
 import { useAuth } from "../context/AuthContext";
@@ -82,8 +82,8 @@ export default function Tasks() {
       <div className="rd-hero"><h1>Who owes what,<br />by when.</h1><p className="rd-sub">Owners, deadlines and escalation history for every task.</p>
         <div className="task-actions">
           {canManage && <button type="button" className="rd-cta" aria-expanded={showCreate} onClick={() => setShowCreate((v) => !v)}>{showCreate ? "Close" : "Create task"} {showCreate ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}</button>}
-          <Link className="small-action" to="/tasks/board"><Columns3 size={16} aria-hidden="true" />Task board</Link>
-          <Link className="small-action" to="/team"><ChartColumn size={16} aria-hidden="true" />Workload and report</Link>
+          <Link className="small-action" to="/tasks/board">Task board</Link>
+          <Link className="small-action" to="/team">Weekly review</Link>
         </div>
       </div>
       <div className="wk-stats" role="group" aria-label="Filter by status">{COLUMNS.map(([key, name, hint]) => {
