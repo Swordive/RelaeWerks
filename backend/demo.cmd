@@ -1,7 +1,7 @@
 @echo off
 rem One command for the hackathon demo, on this laptop (localhost). Run from the backend folder:  demo.cmd
 rem Starts the stack, loads the demo organisation, runs the scripted meeting through the real API and worker,
-rem checks the result, and writes demo-report.md (live result + the stored accuracy benchmarks).
+rem checks the result, and writes reports\demo\demo-report.md (live result + the stored accuracy benchmarks).
 rem Needs Docker Desktop. For a real (not canned) result put your Gemini key in .env first (README: "Gemini key setup").
 setlocal
 set DEMO_PASSWORD=Demo-Pass-2026
@@ -19,22 +19,24 @@ timeout /t 3 /nobreak >nul
 goto :wait
 :ready
 
+if not exist reports\demo mkdir reports\demo
+
 echo [3/5] Loading the demo organisation ...
 docker compose exec -T api python scripts/seed_demo.py --password %DEMO_PASSWORD% --reset-passwords --fresh || goto :fail
 
 echo [4/5] Running the demo meeting through the pipeline ...
 docker compose exec -T api python scripts/demo_run.py --password %DEMO_PASSWORD% --output /app/demo-run.json || goto :fail
-docker compose cp api:/app/demo-run.json .\demo-run.json || goto :fail
+docker compose cp api:/app/demo-run.json .\reports\demo\demo-run.json || goto :fail
 
 echo [5/5] Writing the report ...
-docker compose cp accuracy-report-rescored.json api:/app/accuracy-report-rescored.json >nul 2>&1
-docker compose cp verification-field-report-v3.json api:/app/verification-field-report-v3.json >nul 2>&1
-docker compose cp demo-run.json api:/app/demo-run.json >nul 2>&1
+docker compose cp reports\accuracy\accuracy-report-rescored.json api:/app/accuracy-report-rescored.json >nul 2>&1
+docker compose cp reports\verification\verification-field-report-v3.json api:/app/verification-field-report-v3.json >nul 2>&1
+docker compose cp reports\demo\demo-run.json api:/app/demo-run.json >nul 2>&1
 docker compose exec -T api python scripts/demo_report.py --run /app/demo-run.json --accuracy /app/accuracy-report-rescored.json --verification /app/verification-field-report-v3.json --output /app/demo-report.md || goto :fail
-docker compose cp api:/app/demo-report.md .\demo-report.md || goto :fail
+docker compose cp api:/app/demo-report.md .\reports\demo\demo-report.md || goto :fail
 
 echo.
-echo Done. Open demo-report.md. API docs: http://localhost:8001/docs   Login: anita.rao@demo.example.com / %DEMO_PASSWORD%
+echo Done. Open reports\demo\demo-report.md. API docs: http://localhost:8001/docs   Login: anita.rao@demo.example.com / %DEMO_PASSWORD%
 exit /b 0
 
 :fail

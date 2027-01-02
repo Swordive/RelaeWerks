@@ -178,7 +178,6 @@ RelaeWerks's goal is a meeting assistant that is **useful because it is conserva
 RelaeWerks/
 ├── start-relaewerks.cmd     start backend, front end and dev tunnel (Windows)
 ├── stop-relaewerks.cmd      stop them
-├── apply-relaewerks.cmd     one-off rename migration; WIPES local data
 ├── ROLES.md                 roles, permissions and job titles
 ├── backend/
 │   ├── app/
@@ -191,6 +190,7 @@ RelaeWerks/
 │   │   ├── evaluation/      labelled data and scoring
 │   │   └── tests/
 │   ├── migrations/          Alembic history
+│   ├── reports/             accuracy, verification, demo results and stage notes
 │   ├── scripts/             admin, demo, evaluation, checks
 │   ├── docs/                detailed guides and Postman collection
 │   ├── deploy/Caddyfile
@@ -315,10 +315,6 @@ Anonymous access means anyone with the link can reach your sign-in page; leave o
 
 Run `docker compose --profile rooms up -d` in `backend/`, and `npm run dev` in `frontend/`. Stop with `docker compose --profile rooms stop` and `Ctrl+C`.
 
-### `apply-relaewerks.cmd`
-
-This is **not** a start script. It was for a one-off project rename, and after you type `WIPE` it permanently deletes the local database, queue, audio and recordings.
-
 ## One-command demo
 
 From `backend/` in `cmd`:
@@ -327,7 +323,7 @@ From `backend/` in `cmd`:
 demo.cmd
 ```
 
-It starts the stack, seeds a demo organisation (`scripts/seed_demo.py --fresh`), runs a scripted 16-line meeting through the real API, worker and database (`scripts/demo_run.py`), checks the result against eight expectations, and writes `demo-report.md` (`scripts/demo_report.py`) with the live result plus stored benchmark figures.
+It starts the stack, seeds a demo organisation (`scripts/seed_demo.py --fresh`), runs a scripted 16-line meeting through the real API, worker and database (`scripts/demo_run.py`), checks the result against eight expectations, and writes `reports/demo/demo-report.md` (`scripts/demo_report.py`) with the live result plus stored benchmark figures.
 
 - Put a Gemini key in `.env` first for a real result. With `LLM_PROVIDER=mock` the run works but the report says the output is canned.
 - Demo login: `anita.rao@demo.example.com` with the `DEMO_PASSWORD` at the top of `demo.cmd`.
@@ -1087,6 +1083,14 @@ docker compose exec api python scripts/evaluate_accuracy.py --output /app/accura
 docker compose exec api python scripts/evaluate_verification.py --output /app/verification-report.json
 docker compose exec api python scripts/rescore_accuracy_report.py --input /app/accuracy-report.json --output /app/accuracy-report-rescored.json
 ```
+
+These commands write inside the container. Copy a result into `reports/` to keep it:
+
+```cmd
+docker compose cp api:/app/accuracy-report.json reports\accuracy\accuracy-report.json
+```
+
+Earlier results are in `backend/reports/`.
 
 The rescore script recalculates from stored model output without calling the LLM again.
 

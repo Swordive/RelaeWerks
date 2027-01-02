@@ -67,7 +67,7 @@ Adversarial benchmark:
 
 ```cmd
 docker compose exec api python scripts/evaluate_verification.py --output /app/verification-field-report.json
-docker compose cp api:/app/verification-field-report.json .\verification-field-report.json
+docker compose cp api:/app/verification-field-report.json .\reports\verification\verification-field-report.json
 ```
 
 The benchmark reports both item-level and field-level metrics. Its current 13 synthetic cases are diagnostic, not a production accuracy claim. Expand and hold out independent cases before reporting a general verification-accuracy figure.
