@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, downloadFile } from "../../api/client";
 import { formatDate } from "../../api/format";
 import { useAuth } from "../../context/AuthContext";
+import { can } from "../../utils/permissions";
 import Tabs from "../ui/Tabs";
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -53,6 +54,7 @@ function pairValues(value, fallbackLabel = "Item") {
 }
 
 function Minutes({ id, done }) {
+  const { user } = useAuth();
   const { data: approval, error: approvalError, reload: reloadApproval } = useLoad(`/meetings/${id}/mom/approval`, done);
   const { data, error, reload } = useLoad(`/meetings/${id}/mom`, done);
   const [msg, setMsg] = useState("");
@@ -60,7 +62,7 @@ function Minutes({ id, done }) {
   const [revisionInstructions, setRevisionInstructions] = useState("");
   const [busy, setBusy] = useState("");
   const get = (format) => downloadFile(`/meetings/${id}/download?format=${format}`, `minutes.${format.toLowerCase()}`).catch((e) => setMsg(e.message));
-  const downloadActions = ["PDF", "DOCX", "HTML"].map((format) => (
+  const downloadActions = (can(user, "minutes.download") ? ["PDF", "DOCX", "HTML"] : []).map((format) => (
     <button key={format} className="small-action" onClick={() => get(format)}>Download {format}</button>
   ));
 
@@ -322,7 +324,7 @@ function Speakers({ id, canEdit }) {
 // Tabs shown under a meeting: minutes, transcript, decisions, tasks, speakers.
 export default function MeetingTabs({ id, done }) {
   const { user } = useAuth();
-  const canEdit = user && user.role !== "EMPLOYEE";
+  const canEdit = can(user, "meetings.create");
   const [tab, setTab] = useState("minutes");
   return (
     <section className="meeting-tabs">

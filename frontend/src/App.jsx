@@ -12,6 +12,7 @@ import { Meetings, NewMeeting, MeetingDetail } from "./pages/Meetings";
 import Tasks from "./pages/Tasks";
 import TaskBoard from "./pages/TaskBoard";
 import Team from "./pages/Team";
+import MyTeam from "./pages/MyTeam";
 import TaskDetail from "./pages/TaskDetail";
 import Management from "./pages/Management";
 import Notifications from "./pages/Notifications";
@@ -77,6 +78,7 @@ export default function App() {
         <Route path="meetings/:id/room" element={<Room />} />
         <Route path="tasks" element={<Tasks />} />
         <Route path="team" element={<Team />} />
+        <Route path="my-team" element={<MyTeam />} />
         <Route path="tasks/board" element={<TaskBoard />} />
         <Route path="tasks/:id" element={<TaskDetail />} />
         <Route path="manage" element={<Management />} />

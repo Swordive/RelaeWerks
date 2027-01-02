@@ -7,6 +7,7 @@ from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.permissions import Perm, can
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.models import User
@@ -23,9 +24,6 @@ _password_form = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token", auto_error=
 _UNAUTHORIZED = HTTPException(
     status.HTTP_401_UNAUTHORIZED, "Not authenticated", headers={"WWW-Authenticate": "Bearer"}
 )
-
-ROLE_RANK = {Role.EMPLOYEE: 1, Role.MANAGER: 2, Role.ADMIN: 3, Role.SUPER_ADMIN: 4}
-
 
 async def get_current_user(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
@@ -62,21 +60,24 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def require_role(minimum: Role):
-    """Dependency factory: the caller must hold `minimum` or a higher role."""
+def require(permission: Perm):
+    """Dependency factory: the caller's role must grant `permission` (see app/permissions.py)."""
 
     async def checker(user: CurrentUser) -> User:
-        if ROLE_RANK[user.role] < ROLE_RANK[minimum]:
+        if not can(user, permission):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission to do this.")
         return user
 
-    return checker
+    return Depends(checker)
 
 
-RequireEmployee = Depends(require_role(Role.EMPLOYEE))
-RequireManager = Depends(require_role(Role.MANAGER))
-RequireAdmin = Depends(require_role(Role.ADMIN))
-RequireSuperAdmin = Depends(require_role(Role.SUPER_ADMIN))
+async def _super_admin(user: CurrentUser) -> User:
+    if user.role != Role.SUPER_ADMIN:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission to do this.")
+    return user
+
+
+RequireSuperAdmin = Depends(_super_admin)
 
 
 @dataclass

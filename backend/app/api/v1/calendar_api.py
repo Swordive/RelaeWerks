@@ -3,12 +3,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Request
 
-from app.dependencies import AppSettings, CurrentUser, DbSession, RequireManager
+from app.permissions import Perm
+from app.dependencies import AppSettings, CurrentUser, DbSession, require
 from app.models import CalendarEventLink
 from app.schemas.calendar_integrations import CalendarEventLinkRead, CalendarSyncRead, CalendarSyncRequest
 from app.services import calendar_service, meeting_service, task_service
 
-router = APIRouter(prefix="/calendar", tags=["calendar"], dependencies=[RequireManager])
+router = APIRouter(prefix="/calendar", tags=["calendar"], dependencies=[require(Perm.CALENDAR_SYNC)])
 
 
 def _ip(request: Request) -> str | None:

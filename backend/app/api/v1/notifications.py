@@ -3,7 +3,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.dependencies import CurrentUser, DbSession, Paging, RequireManager
+from app.permissions import Perm
+from app.dependencies import CurrentUser, DbSession, Paging, require
 from app.schemas.admin import EmailLogRead, NotificationRead
 from app.schemas.common import Page, make_page
 from app.services import admin_service
@@ -17,7 +18,7 @@ async def list_notifications(db: DbSession, user: CurrentUser, paging: Paging, u
     return make_page(NotificationRead, items, total, paging.page, paging.page_size)
 
 
-@router.get("/email-history", response_model=Page[EmailLogRead], dependencies=[RequireManager])
+@router.get("/email-history", response_model=Page[EmailLogRead], dependencies=[require(Perm.EMAIL_LOG_VIEW)])
 async def email_history(
     db: DbSession, user: CurrentUser, paging: Paging, task_id: uuid.UUID | None = None,
     status: Annotated[str | None, Query(pattern="^(PENDING|SENT|FAILED)$")] = None,

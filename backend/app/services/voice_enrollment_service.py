@@ -19,10 +19,10 @@ import redis.asyncio as aioredis
 from fastapi import UploadFile
 from sqlalchemy import select
 
+from app.permissions import Perm, can
 from app.config import Settings
 from app.integrations.pyannote_client import get_diarizer
 from app.models import SpeakerProfile, User
-from app.models.enums import Role
 from app.schemas.employee import VoiceProfileStatusRead
 from app.services import audio_service
 from app.services.audit_service import audit
@@ -76,7 +76,7 @@ async def _promote(employee_id: str, incoming_key: str) -> None:
 
 
 def _authorise(actor: User, employee_id: uuid.UUID) -> None:
-    if actor.employee_id != employee_id and actor.role not in (Role.ADMIN, Role.SUPER_ADMIN):
+    if actor.employee_id != employee_id and not can(actor, Perm.VOICE_MANAGE):
         raise ServiceError(403, "You can only manage your own voice profile (admins can manage anyone's).")
 
 

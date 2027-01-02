@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { can } from "../../utils/permissions";
 
 const HIDDEN = "relaewerks-setup-hidden";
 const readHidden = () => { try { return localStorage.getItem(HIDDEN) === "1"; } catch { return false; } };
 
 // Shown to administrators until a new workspace has its basics in place.
-export default function GettingStarted({ role, hasMeetings }) {
+export default function GettingStarted({ user, hasMeetings }) {
   const [hidden, setHidden] = useState(readHidden);
   const [done, setDone] = useState(null);
-  const admin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const admin = can(user, "directory.manage") && can(user, "integrations.manage");
 
   useEffect(() => {
     if (!admin || hidden) return undefined;

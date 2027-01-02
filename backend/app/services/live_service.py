@@ -7,10 +7,10 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.permissions import Perm, can
 from app.config import Settings
-from app.dependencies import ROLE_RANK
 from app.models import AudioFile, LiveSession, Meeting, User
-from app.models.enums import LiveSessionStatus, MeetingSource, ProcessingStatus, Role
+from app.models.enums import LiveSessionStatus, MeetingSource, ProcessingStatus
 from app.schemas.meeting import ProcessRequest
 from app.services import meeting_service
 from app.services.audit_service import audit
@@ -36,8 +36,8 @@ async def authenticate(db: AsyncSession, settings: Settings, token: str) -> User
         raise ServiceError(401, "Invalid or expired token.") from None
     if user is None or user.deleted_at is not None or not user.is_active:
         raise ServiceError(401, "Invalid or expired token.")
-    if ROLE_RANK[user.role] < ROLE_RANK[Role.MANAGER]:
-        raise ServiceError(403, "Only managers and administrators can record meetings.")
+    if not can(user, Perm.MEETINGS_CREATE):
+        raise ServiceError(403, "Your role cannot record meetings.")
     return user
 
 
@@ -77,7 +77,7 @@ async def resume_session(db: AsyncSession, user: User, meeting_id: uuid.UUID, se
     session = await db.get(LiveSession, session_id)
     if session is None or session.meeting_id != meeting_id or session.status != LiveSessionStatus.ACTIVE:
         raise ServiceError(404, "No resumable live session found.")
-    if session.user_id != user.id and ROLE_RANK[user.role] < ROLE_RANK[Role.ADMIN]:
+    if session.user_id != user.id and not can(user, Perm.MEETINGS_MANAGE_ALL):
         raise ServiceError(403, "This live session belongs to someone else.")
     # Trust the file on disk over the counters: a crash may have lost the last counter update.
     storage = get_storage()

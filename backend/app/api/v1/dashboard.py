@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.dependencies import CurrentUser, DbSession, RequireManager
+from app.permissions import Perm
+from app.dependencies import CurrentUser, DbSession, require
 from app.schemas.stage7 import Analytics, AttentionResponse, MyDashboard
 from app.services import attention_service, dashboard_service
 
@@ -15,7 +16,7 @@ async def my_dashboard(db: DbSession, user: CurrentUser):
     return await dashboard_service.my_dashboard(db, user)
 
 
-@router.get("/dashboard/analytics", response_model=Analytics, dependencies=[RequireManager])
+@router.get("/dashboard/analytics", response_model=Analytics, dependencies=[require(Perm.ANALYTICS_VIEW)])
 async def analytics(db: DbSession, user: CurrentUser, days: Annotated[int, Query(ge=1, le=365, description="Window for 'created' and 'completed' counts")] = 30):
     """Meetings processed, tasks by status, overdue, per employee and department, average completion time,
     processing failures and (administrators only) e-mail delivery. Managers see their team; administrators see everything."""

@@ -3,14 +3,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, status
 
-from app.dependencies import CurrentUser, DbSession, Paging, RequireAdmin, RequireSuperAdmin
+from app.permissions import ROLES, Perm, permissions_of
+from app.dependencies import CurrentUser, DbSession, Paging, RequireSuperAdmin, require
 from app.models import User
 from app.schemas.auth import ActiveUpdate, RoleUpdate, UserRead
 from app.schemas.common import Page, make_page
 from app.services import user_service
 
 
-router = APIRouter(prefix="/users", tags=["users"], dependencies=[RequireAdmin])
+router = APIRouter(prefix="/users", tags=["users"], dependencies=[require(Perm.ACCOUNTS_MANAGE)])
 
 
 def _ip(request: Request) -> str | None:
@@ -23,7 +24,14 @@ async def list_users(db: DbSession, paging: Paging, q: Annotated[str | None, Que
     return make_page(UserRead, items, total, paging.page, paging.page_size)
 
 
-@router.patch("/{user_id}/role", response_model=UserRead)
+@router.get("/roles")
+async def role_catalogue():
+    """Every role with its label, data scope and permissions."""
+    return [{"role": role.value, "label": spec.label, "description": spec.description, "scope": spec.scope.value,
+             "privileged": spec.privileged, "permissions": permissions_of(role)} for role, spec in ROLES.items()]
+
+
+@router.patch("/{user_id}/role", response_model=UserRead, dependencies=[require(Perm.ACCOUNTS_ROLES)])
 async def change_role(user_id: uuid.UUID, body: RoleUpdate, request: Request, db: DbSession, actor: CurrentUser):
     return await user_service.set_role(db, actor, user_id, body.role, _ip(request))
 

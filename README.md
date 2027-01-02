@@ -374,7 +374,7 @@ Uses OAuth Authorization Code with PKCE (`S256`), a browser-bound nonce cookie a
 
 ## Authentication and accounts
 
-**Roles:** `SUPER_ADMIN`, `ADMIN`, `MANAGER`, `EMPLOYEE` (ranked 4 to 1). The backend is authoritative for every permission; the UI only hides controls.
+**Roles:** 13 roles, each a set of permissions plus a data scope, defined in `backend/app/permissions.py`. See [ROLES.md](ROLES.md) for who gets what. The backend is authoritative; the UI only hides controls.
 
 **Registration and verification.** `POST /auth/register` (email must be in the directory while `REGISTRATION_REQUIRES_DIRECTORY_MATCH=true`; password 10+ characters with lowercase, uppercase and a digit) emails a six-digit code. `POST /auth/verify-email` with `{"email","code"}`. The code works once, lasts `OTP_TTL_MINUTES`, is cancelled after `OTP_MAX_ATTEMPTS` wrong tries, and only a keyed hash is stored (in Redis). Resend and password reset use the same mechanism; reset signs the person out everywhere. Wrong email, wrong code and expired code all return the same 400 so accounts are not revealed.
 

@@ -6,7 +6,8 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse
 
-from app.dependencies import CurrentUser, DbSession, AppSettings, Paging, RequireManager
+from app.permissions import Perm
+from app.dependencies import CurrentUser, DbSession, AppSettings, Paging, require
 from app.models.enums import DecisionKind, DocumentFormat, ProcessingStatus
 from app.schemas.common import Page, make_page
 from app.schemas.analysis_feedback import AnalysisFeedbackCreate, AnalysisFeedbackRead
@@ -34,7 +35,7 @@ def _ip(request: Request) -> str | None:
     return request.client.host if request.client else None
 
 
-@router.post("", response_model=MeetingRead, status_code=status.HTTP_201_CREATED, dependencies=[RequireManager])
+@router.post("", response_model=MeetingRead, status_code=status.HTTP_201_CREATED, dependencies=[require(Perm.MEETINGS_CREATE)])
 async def create_meeting(body: MeetingCreate, request: Request, db: DbSession, settings: AppSettings, user: CurrentUser):
     return await meeting_service.create_meeting(db, settings, user, body, _ip(request))
 
@@ -303,7 +304,7 @@ async def request_mom_revision(
     )
 
 
-@router.get("/{meeting_id}/download")
+@router.get("/{meeting_id}/download", dependencies=[require(Perm.MINUTES_DOWNLOAD)])
 async def download_mom(
     meeting_id: uuid.UUID, db: DbSession, user: CurrentUser, format: DocumentFormat = DocumentFormat.PDF,
 ):

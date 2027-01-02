@@ -59,7 +59,7 @@ export default function SearchAsk() {
       {result && mode === "search" && (
         <>
           <p className="muted">{result.total} result{result.total === 1 ? "" : "s"} for “{result.query}”</p>
-          {result.total === 0 && <div className="rows"><div className="rd-empty" style={{ "--no": '"04"' }}><h3>Nothing matched.</h3><p>Try different words or a shorter phrase.</p></div></div>}
+          {result.total === 0 && <div className="rows"><div className="rd-empty" style={{ "--no": '"05"' }}><h3>Nothing matched.</h3><p>Try different words or a shorter phrase.</p></div></div>}
           {GROUPS.map(([key, label]) => result[key].length > 0 && <section key={key}><span className="label">{label}</span><div className="rows">{result[key].map(hit)}</div></section>)}
         </>
       )}
@@ -75,7 +75,7 @@ export default function SearchAsk() {
             {result.tasks.map((t) => <Link key={t.id} to="/tasks" className="data-row"><div><strong>{t.title}</strong><p className="muted">{t.assignee_name || "Unassigned"} · {t.status}</p></div></Link>)}
             {result.decisions.map((d) => <Link key={d.id} to={`/meetings/${d.meeting_id}`} className="data-row"><div><strong>{d.text}</strong><small>{d.kind}</small></div></Link>)}
             {result.meetings.map((m) => <Link key={m.id} to={`/meetings/${m.id}`} className="data-row"><strong>{m.title}</strong></Link>)}
-            {result.total === 0 && <div className="rd-empty" style={{ "--no": '"04"' }}><h3>Nothing matched.</h3><p>Try different words or a wider question.</p></div>}
+            {result.total === 0 && <div className="rd-empty" style={{ "--no": '"05"' }}><h3>Nothing matched.</h3><p>Try different words or a wider question.</p></div>}
           </div>
         </>
       )}

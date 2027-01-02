@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
 import { useAuth } from "../context/AuthContext";
+import { can } from "../utils/permissions";
 
 const STATUSES = ["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NEEDS_CLARIFICATION"];
 const PRIORITIES = ["LOW", "NORMAL", "HIGH", "URGENT"];
@@ -18,8 +19,10 @@ function Panel({ title, children, action }) {
 export default function TaskDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const canManage = user?.role !== "EMPLOYEE";
-  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user?.role);
+  const canManage = can(user, "tasks.manage");
+  const canExport = can(user, "tasks.export");
+  const canSync = can(user, "calendar.sync");
+  const isAdmin = can(user, "integrations.manage");
   const [task, setTask] = useState(null);
   const [history, setHistory] = useState(null);
   const [exports, setExports] = useState([]);
@@ -59,12 +62,12 @@ export default function TaskDetail() {
       api(`/calendar/tasks/${id}/syncs`).then(setCalendarLinks),
     ];
     if (canManage) {
-      jobs.push(api("/task-exports/connections/available").then(setDestinations));
+      if (canExport) jobs.push(api("/task-exports/connections/available").then(setDestinations));
       if (isAdmin) jobs.push(api("/admin/calendar-integrations").then((rows) => { const active = rows.filter((x) => x.is_active); setCalendarConnections(active); setCalendarConnection((current) => current || active[0]?.id || ""); }));
       jobs.push(api("/employees", { params: { page: 1, page_size: 200, status: "ACTIVE" } }).then((p) => setEmployeeOptions(p.items || [])));
     }
     await Promise.all(jobs.map((p) => p.catch(() => {})));
-  }, [id, canManage, isAdmin]);
+  }, [id, canManage, canExport, isAdmin]);
 
   useEffect(() => { load(); loadSideData(); }, [load, loadSideData]);
 
@@ -181,13 +184,13 @@ export default function TaskDetail() {
       </div>}
 
       <Panel title="External task export" action={<span className="muted">Manager action · one-way snapshot</span>}>
-        {canManage ? <div className="inline-form"><label className="field"><span className="label">Destination</span><select value={exportConnection} onChange={(e) => setExportConnection(e.target.value)}><option value="">Select destination</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.provider}</option>)}</select></label><button className="small-action" onClick={exportTask} disabled={!exportConnection || !!busy}>Export task</button></div> : <p className="muted">Only managers can export tasks to configured destinations.</p>}
+        {canExport ? <div className="inline-form"><label className="field"><span className="label">Destination</span><select value={exportConnection} onChange={(e) => setExportConnection(e.target.value)}><option value="">Select destination</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.provider}</option>)}</select></label><button className="small-action" onClick={exportTask} disabled={!exportConnection || !!busy}>Export task</button></div> : <p className="muted">Only managers can export tasks to configured destinations.</p>}
         <div className="rows">{exports.map((x) => <div className="data-row" key={x.id}><div><strong>{x.connection_name} · {x.provider}</strong><small>{x.status} · {x.attempts} attempt(s) · {formatDate(x.created_at)}</small>{x.external_url && <a href={x.external_url} target="_blank" rel="noreferrer">Open external item ↗</a>}{x.error && <p className="form-error">{x.error}</p>}</div>{x.status === "FAILED" && canManage && <button className="small-action" onClick={() => retryExport(x.id)}>Retry export</button>}</div>)}{exports.length === 0 && <p className="muted">No exports requested for this task.</p>}</div>
       </Panel>
 
       <Panel title="Calendar deadline sync" action={<span className="muted">All-day event · manager action</span>}>
-        {canManage && <div className="inline-form">{isAdmin && calendarConnections.length > 0 ? <label className="field"><span className="label">Connected calendar</span><select value={calendarConnection} onChange={(e) => setCalendarConnection(e.target.value)}>{calendarConnections.map((c) => <option key={c.id} value={c.id}>{c.provider} · {c.account_email}</option>)}</select></label> : <label className="field"><span className="label">Calendar connection ID</span><input value={manualCalendarConnection} onChange={(e) => setManualCalendarConnection(e.target.value)} placeholder="Paste an active connection UUID" /></label>}<button className="small-action" disabled={!(calendarConnection || manualCalendarConnection.trim()) || !task.deadline_date || !!busy} onClick={() => syncCalendar(false)}>Sync deadline</button></div>}
-        {!canManage && <p className="muted">Calendar syncing is available to managers.</p>}
+        {canSync && <div className="inline-form">{isAdmin && calendarConnections.length > 0 ? <label className="field"><span className="label">Connected calendar</span><select value={calendarConnection} onChange={(e) => setCalendarConnection(e.target.value)}>{calendarConnections.map((c) => <option key={c.id} value={c.id}>{c.provider} · {c.account_email}</option>)}</select></label> : <label className="field"><span className="label">Calendar connection ID</span><input value={manualCalendarConnection} onChange={(e) => setManualCalendarConnection(e.target.value)} placeholder="Paste an active connection UUID" /></label>}<button className="small-action" disabled={!(calendarConnection || manualCalendarConnection.trim()) || !task.deadline_date || !!busy} onClick={() => syncCalendar(false)}>Sync deadline</button></div>}
+        {!canSync && <p className="muted">Your role does not include calendar sync.</p>}
         {calendarConflict && <div className="conflict-panel"><p className="form-error">The connected calendar reports a conflict. Review the busy windows before overriding.</p>{calendarConflict.conflicts?.map((c, i) => <small key={i}>{stamp(c.start)} – {stamp(c.end)}</small>)}<button className="small-action" onClick={() => syncCalendar(true)}>Sync anyway</button></div>}
         <div className="rows">{calendarLinks.map((l) => <div className="data-row" key={l.id}><div><strong>{l.provider} · {l.account_email}</strong><small>{l.status} · last synced {stamp(l.last_synced_at)}</small>{l.external_url && <a href={l.external_url} target="_blank" rel="noreferrer">Open calendar event ↗</a>}{l.last_error && <p className="form-error">{l.last_error}</p>}</div>{canManage && <button className="small-action danger-action" onClick={() => action(`calendar-remove-${l.id}`, () => api(`/calendar/syncs/${l.id}`, { method: "DELETE" }), "External calendar event cancelled.")}>Cancel event</button>}</div>)}{calendarLinks.length === 0 && <p className="muted">No calendar event has been linked.</p>}</div>
       </Panel>

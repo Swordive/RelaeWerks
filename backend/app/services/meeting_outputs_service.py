@@ -2,6 +2,7 @@
 import uuid
 
 from sqlalchemy import and_, func
+from app.permissions import Perm, can
 from app.models import Meeting
 from app.models.enums import TaskStatus
 from app.services.meeting_service import visibility_clause
@@ -11,9 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.dependencies import ROLE_RANK
 from app.models import Employee, Meeting, MeetingDecision, MeetingDocument, Task, TranscriptSegment, User
-from app.models.enums import DecisionKind, DocumentFormat, Role, TaskStatus
+from app.models.enums import DecisionKind, DocumentFormat, TaskStatus
 from app.schemas.outputs import DecisionEvidenceRead, DecisionRead, DocumentRead, MoMResponse, TaskRead
 from app.services import meeting_service
 from app.services.document_service import EXTENSIONS, MEDIA_TYPES
@@ -85,7 +85,7 @@ async def list_meeting_tasks(db: AsyncSession, user: User, meeting_id: uuid.UUID
 
 async def _list_tasks(db: AsyncSession, user: User, condition) -> list[TaskRead]:
     stmt = select(Task).options(selectinload(Task.evidence)).where(condition, Task.deleted_at.is_(None))
-    if ROLE_RANK[user.role] < ROLE_RANK[Role.MANAGER]:
+    if not can(user, Perm.TASKS_MEETING_VIEW):
         if user.employee_id is None:
             return []
         stmt = stmt.where(Task.assignee_id == user.employee_id)

@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import JSONResponse
 
-from app.dependencies import AppSettings, CurrentUser, DbSession, RequireAdmin, RequireManager
+from app.permissions import Perm
+from app.dependencies import AppSettings, CurrentUser, DbSession, require
 from app.schemas.rooms import (
     ActionResult, AttendanceReport, BreakoutCloseRequest, BreakoutCreateRequest, BreakoutMine, BreakoutMoveRequest, BreakoutRead, CaptionsRequest,
     ChatMessageRead, ChatSendRequest, InstantMeetingRequest, InstantMeetingResponse, InviteResponse, JoinRequest, JoinResponse, LockRequest,
@@ -107,7 +108,7 @@ async def room_attendance(meeting_id: uuid.UUID, db: DbSession, settings: AppSet
 meetings_router = APIRouter(prefix="/meetings", tags=["rooms"])
 
 
-@meetings_router.post("/instant", response_model=InstantMeetingResponse, status_code=201, dependencies=[RequireManager])
+@meetings_router.post("/instant", response_model=InstantMeetingResponse, status_code=201, dependencies=[require(Perm.MEETINGS_CREATE)])
 async def instant_meeting(body: InstantMeetingRequest, request: Request, db: DbSession, settings: AppSettings, user: CurrentUser):
     """Create a meeting, open its room and get the host's join token in one call (managers)."""
     return await room_service.instant_meeting(db, settings, user, body, _ip(request))
@@ -121,7 +122,7 @@ async def meeting_calendar(meeting_id: uuid.UUID, db: DbSession, settings: AppSe
     return Response(content=text, media_type="text/calendar", headers={"Content-Disposition": f'attachment; filename="meeting-{meeting_id}.ics"'})
 
 
-admin_router = APIRouter(prefix="/admin/rooms", tags=["rooms"], dependencies=[RequireAdmin])
+admin_router = APIRouter(prefix="/admin/rooms", tags=["rooms"], dependencies=[require(Perm.SYSTEM_HEALTH)])
 
 
 @admin_router.get("/health", response_model=RoomHealth)

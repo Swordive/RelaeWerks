@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     admin, auth, calendar_api, dashboard, decisions, departments, employees, events, health, history, integrations, live, meetings, notifications,
-    livekit_webhook, projects, public, rooms, search, tasks, task_exports, users,
+    livekit_webhook, projects, public, rooms, search, tasks, task_exports, users, org,
 )
 
 api_router = APIRouter()
@@ -23,6 +23,7 @@ api_router.include_router(admin.router)
 api_router.include_router(integrations.router)
 # Stage 7: product APIs
 api_router.include_router(search.router)
+api_router.include_router(org.router)
 api_router.include_router(history.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(public.router)

@@ -8,6 +8,7 @@ import { Camera } from "lucide-react";
 import Avatar, { displayName } from "../components/ui/Avatar";
 import PhotoCropper from "../components/ui/PhotoCropper";
 import { useAuth } from "../context/AuthContext";
+import { can } from "../utils/permissions";
 
 const commaList = (value) => (value || "").split(",").map((x) => x.trim()).filter(Boolean);
 const toForm = (s) => ({
@@ -295,7 +296,7 @@ const COPY = {
 
 export default function Settings() {
   const { user } = useAuth();
-  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user?.role);
+  const isAdmin = can(user, "org.settings");
   const [tab, setTab] = useState("account");
   const [twoStep, setTwoStep] = useState(null);
   const [voice, setVoice] = useState(null);
@@ -305,7 +306,7 @@ export default function Settings() {
   }, [tab, user?.employee_id]);
   const tabs = [
     ["account", "Account"], ["security", "Security"],
-    ...(user?.employee_id ? [["voice", "Voice profile"]] : []),
+    ...(user?.employee_id && (can(user, "voice.self") || voice) ? [["voice", "Voice profile"]] : []),
     ...(isAdmin ? [["organisation", "Organisation"]] : []),
     ...(user?.role === "SUPER_ADMIN" ? [["accounts", "Accounts"]] : []),
   ];

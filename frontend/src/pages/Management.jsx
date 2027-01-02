@@ -6,6 +6,7 @@ import DirectoryPanel from "../components/management/DirectoryPanel";
 import AccountsPanel from "../components/management/AccountsPanel";
 import OperationsPanel from "../components/management/OperationsPanel";
 import IntegrationsPanel from "../components/management/IntegrationsPanel";
+import { can } from "../utils/permissions";
 
 const TAB_COPY = {
   directory: "People, departments and the projects that bring them together.",
@@ -18,8 +19,11 @@ const COUNTS = [["employees", "People"], ["departments", "Departments"], ["proje
 
 export default function Management() {
   const { user } = useAuth();
-  const canManage = ["MANAGER", "ADMIN", "SUPER_ADMIN"].includes(user?.role);
-  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user?.role);
+  const canManage = can(user, "directory.view");
+  const isAdmin = can(user, "directory.manage");
+  const showAccounts = can(user, "accounts.manage");
+  const showOperations = can(user, "audit.view") || can(user, "system.health");
+  const showIntegrations = can(user, "integrations.manage");
   const [tab, setTab] = useState("directory");
   const [counts, setCounts] = useState({});
   useEffect(() => {
@@ -32,11 +36,9 @@ export default function Management() {
 
   const tabs = [
     { value: "directory", label: "Directory" },
-    ...(isAdmin ? [
-      { value: "accounts", label: "Accounts" },
-      { value: "operations", label: "Operations" },
-      { value: "integrations", label: "Integrations" },
-    ] : []),
+    ...(showAccounts ? [{ value: "accounts", label: "Accounts" }] : []),
+    ...(showOperations ? [{ value: "operations", label: "Operations" }] : []),
+    ...(showIntegrations ? [{ value: "integrations", label: "Integrations" }] : []),
   ];
 
   return (
@@ -62,9 +64,9 @@ export default function Management() {
       <section className="wk-panel rd-glass" aria-label={tab}>
         <div className="wk-scroll" key={tab}>
           {tab === "directory" && <DirectoryPanel isAdmin={isAdmin}/>}
-          {tab === "accounts" && isAdmin && <AccountsPanel/>}
-          {tab === "operations" && isAdmin && <OperationsPanel/>}
-          {tab === "integrations" && isAdmin && <IntegrationsPanel/>}
+          {tab === "accounts" && showAccounts && <AccountsPanel/>}
+          {tab === "operations" && showOperations && <OperationsPanel/>}
+          {tab === "integrations" && showIntegrations && <IntegrationsPanel/>}
         </div>
       </section>
     </div>

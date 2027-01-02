@@ -5,9 +5,9 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import ROLE_RANK
+from app.permissions import Perm, can
 from app.models import Meeting, MeetingDocument, MeetingMoMApproval, User
-from app.models.enums import NotificationType, Role
+from app.models.enums import NotificationType
 from app.schemas.outputs import MoMApprovalRead
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
@@ -15,7 +15,7 @@ from app.services.notification_service import notify
 
 
 def is_admin(user: User) -> bool:
-    return ROLE_RANK[user.role] >= ROLE_RANK[Role.ADMIN]
+    return can(user, Perm.MEETINGS_MANAGE_ALL)
 
 
 def can_approve_mom(user: User, meeting: Meeting) -> bool:

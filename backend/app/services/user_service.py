@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import ROLE_RANK
+from app.permissions import ROLES, Perm, can
 from app.models import Employee, User
 from app.models.enums import Role
 from app.services.audit_service import audit
@@ -39,11 +39,13 @@ def _assert_may_manage(actor: User, target: User, new_role: Role | None) -> None
         raise ServiceError(400, "You cannot change your own role or status.")
     if actor.role == Role.SUPER_ADMIN:
         return
-    # Administrators manage only managers and employees, and may grant only those roles.
-    if ROLE_RANK[target.role] >= ROLE_RANK[Role.ADMIN]:
-        raise ServiceError(403, "Only a Super Administrator can modify administrator accounts.")
-    if new_role is not None and ROLE_RANK[new_role] >= ROLE_RANK[Role.ADMIN]:
-        raise ServiceError(403, "Only a Super Administrator can grant administrator roles.")
+    if ROLES[target.role].privileged:
+        raise ServiceError(403, "Only a Super Administrator can modify privileged accounts.")
+    if new_role is not None:
+        if not can(actor, Perm.ACCOUNTS_ROLES):
+            raise ServiceError(403, "You cannot assign roles.")
+        if ROLES[new_role].privileged:
+            raise ServiceError(403, "Only a Super Administrator can grant privileged roles.")
 
 
 async def set_role(db: AsyncSession, actor: User, user_id: uuid.UUID, role: Role, ip: str | None) -> User:

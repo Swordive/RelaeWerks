@@ -8,10 +8,11 @@ import { useAuth } from "../context/AuthContext";
 import MeetingTabs from "../components/meeting/MeetingTabs";
 import MeetingActions from "../components/meeting/MeetingActions";
 import EmployeePicker from "../components/meeting/EmployeePicker";
+import { can } from "../utils/permissions";
 
 export function Meetings() {
   const { user } = useAuth();
-  const canCreate = user?.role !== "EMPLOYEE";
+  const canCreate = can(user, "meetings.create");
   const [page, setPage] = useState(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
@@ -227,7 +228,7 @@ export function MeetingDetail() {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const canManage = user?.role !== "EMPLOYEE";
+  const canManage = can(user, "meetings.create");
   const load = useCallback(async () => {
     const [meetingResult, statusResult] = await Promise.allSettled([
       api(`/meetings/${id}`),

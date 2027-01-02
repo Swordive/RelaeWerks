@@ -4,7 +4,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, status
 
-from app.dependencies import CurrentUser, DbSession, Paging, RequireManager
+from app.permissions import Perm
+from app.dependencies import CurrentUser, DbSession, Paging, require
 from app.models.enums import TaskStatus
 from app.schemas.common import Page
 from app.schemas.outputs import TaskRead
@@ -40,7 +41,7 @@ async def list_tasks(
     return Page(items=items, total=total, page=paging.page, page_size=paging.page_size)
 
 
-@router.post("", response_model=DispatchResult, status_code=status.HTTP_201_CREATED, dependencies=[RequireManager])
+@router.post("", response_model=DispatchResult, status_code=status.HTTP_201_CREATED, dependencies=[require(Perm.TASKS_MANAGE)])
 async def create_task(body: TaskCreate, request: Request, db: DbSession, user: CurrentUser):
     """Create a task by hand. With an assignee, the assignment e-mail is queued immediately."""
     task, queued = await task_service.create_task(db, user, body, _ip(request))
@@ -52,7 +53,7 @@ async def get_task(task_id: uuid.UUID, db: DbSession, user: CurrentUser):
     return await task_service.get_task(db, user, task_id)
 
 
-@router.put("/{task_id}", response_model=TaskRead, dependencies=[RequireManager])
+@router.put("/{task_id}", response_model=TaskRead, dependencies=[require(Perm.TASKS_MANAGE)])
 async def update_task(task_id: uuid.UUID, body: TaskEdit, request: Request, db: DbSession, user: CurrentUser):
     """Managers: edit details or the deadline (changes are recorded in the task history)."""
     return await task_service.update_task(db, user, task_id, body, _ip(request))
@@ -76,20 +77,20 @@ async def add_progress(task_id: uuid.UUID, body: ProgressNote, request: Request,
     return await task_service.add_progress(db, user, task_id, body, _ip(request))
 
 
-@router.post("/{task_id}/reassign", response_model=DispatchResult, dependencies=[RequireManager])
+@router.post("/{task_id}/reassign", response_model=DispatchResult, dependencies=[require(Perm.TASKS_MANAGE)])
 async def reassign(task_id: uuid.UUID, body: Reassign, request: Request, db: DbSession, user: CurrentUser):
     task, queued = await task_service.reassign(db, user, task_id, body, _ip(request))
     return DispatchResult(task=task, queued=queued)
 
 
-@router.post("/{task_id}/resolve", response_model=DispatchResult, dependencies=[RequireManager])
+@router.post("/{task_id}/resolve", response_model=DispatchResult, dependencies=[require(Perm.TASKS_MANAGE)])
 async def resolve(task_id: uuid.UUID, body: Resolve, request: Request, db: DbSession, user: CurrentUser):
     """Settle what was unclear (who, or when) on a NEEDS_CLARIFICATION task. It is then sent to the assignee."""
     task, queued = await task_service.resolve(db, user, task_id, body, _ip(request))
     return DispatchResult(task=task, queued=queued)
 
 
-@router.post("/{task_id}/send-assignment", response_model=DispatchResult, dependencies=[RequireManager])
+@router.post("/{task_id}/send-assignment", response_model=DispatchResult, dependencies=[require(Perm.TASKS_MANAGE)])
 async def send_assignment(task_id: uuid.UUID, request: Request, db: DbSession, user: CurrentUser):
     """Approve and send a waiting task, or retry a failed delivery. Never sends the same assignment twice."""
     task, queued = await task_service.send_assignment(db, user, task_id, _ip(request))

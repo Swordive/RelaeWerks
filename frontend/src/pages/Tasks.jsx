@@ -5,6 +5,7 @@ import { Plus, X } from "lucide-react";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
 import { useAuth } from "../context/AuthContext";
+import { can } from "../utils/permissions";
 
 const STATUSES = ["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NEEDS_CLARIFICATION"];
 
@@ -24,7 +25,7 @@ function dueSoon(t) {
 
 export default function Tasks() {
   const { user } = useAuth();
-  const canManage = user?.role !== "EMPLOYEE";
+  const canManage = can(user, "tasks.manage");
   const [page, setPage] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

@@ -24,7 +24,7 @@ function FollowThrough({ data }) {
       <Trend label="Still unclear" unit="%" lowerIsBetter now={c.unclear_pct} before={p.unclear_pct} note={`${c.unclear} of ${c.created} missing an owner or date`} />
     </div>
     {weeks.every((w) => !w.created && !w.finished)
-      ? <div className="rd-empty" style={{ "--no": '"06"' }}><h3>No meeting tasks yet.</h3><p>Weekly totals will chart here.</p></div>
+      ? <div className="rd-empty" style={{ "--no": '"07"' }}><h3>No meeting tasks yet.</h3><p>Weekly totals will chart here.</p></div>
       : <div className="an-weeks">{weeks.map((w) => <div key={w.ending} title={`Week to ${day(w.ending)}: ${w.created} created, ${w.finished} finished`}>
           <div><i style={{ height: `${(w.created / top) * 100}%` }}><em>{w.created || ""}</em></i><i style={{ height: `${(w.finished / top) * 100}%` }}><em>{w.finished || ""}</em></i></div>
           <span>{day(w.ending)}</span>
@@ -76,7 +76,7 @@ export default function Analytics() {
         <header><h2>Tasks by status</h2></header>
         <div className="wk-scroll">
           {!a && !error && <Skeleton variant="status" rows={5} />}
-          {a && !a.tasks_by_status.length && <div className="rd-empty" style={{ "--no": '"06"' }}><h3>No tasks yet.</h3><p>Counts for each status will show here.</p></div>}
+          {a && !a.tasks_by_status.length && <div className="rd-empty" style={{ "--no": '"07"' }}><h3>No tasks yet.</h3><p>Counts for each status will show here.</p></div>}
           {a?.tasks_by_status.map((s) => <div className="an-bar" key={s.key}><span>{pretty(s.key)}</span><b>{s.count}</b><i style={{ width: `${(s.count / most) * 100}%` }} /></div>)}
         </div>
         {a?.email && (
@@ -94,7 +94,7 @@ export default function Analytics() {
             {shown === "People" && a?.per_employee.map((p) => load(p.employee_id, p.name, p))}
             {shown === "Departments" && a?.per_department.map((d) => load(d.department, d.department, d))}
             {shown === "Failures" && failures.map((f) => <div className="data-row" key={f.meeting_id}><div><strong>{f.title}</strong><p className="form-error">{f.failure_reason || "Unknown reason"}</p></div><small>{f.failed_stage}</small></div>)}
-            {a && ((shown === "People" && !a.per_employee.length) || (shown === "Departments" && !a.per_department.length)) && <div className="rd-empty" style={{ "--no": shown === "People" ? '"06"' : '"06"' }}>{shown === "People"
+            {a && ((shown === "People" && !a.per_employee.length) || (shown === "Departments" && !a.per_department.length)) && <div className="rd-empty" style={{ "--no": shown === "People" ? '"07"' : '"07"' }}>{shown === "People"
               ? <><h3>Nobody has tasks yet.</h3><p>Each person’s open, overdue and done tasks will show here.</p></>
               : <><h3>No department has tasks yet.</h3><p>Totals for each department will show here.</p></>}</div>}
           </div>

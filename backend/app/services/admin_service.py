@@ -6,14 +6,14 @@ import jwt
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.permissions import Perm, can
 from app.config import Settings
 from app.integrations import oauth
 from app.integrations.mail_errors import MailError
 from app.integrations.mailer import get_mailer
 from app.integrations.oauth_logic import build_authorization_url, error_page  # noqa: F401  (error_page re-exported)
 from app.models import AuditLog, EmailLog, Employee, Notification, OAuthConnection, OrganisationSettings, Task, User
-from app.models.enums import OAuthProvider, Role
-from app.dependencies import ROLE_RANK
+from app.models.enums import OAuthProvider
 from app.schemas.admin import SettingsRead, SettingsUpdate
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
@@ -106,7 +106,7 @@ async def mark_read(db: AsyncSession, user: User, notification_id: uuid.UUID) ->
 async def email_history(db: AsyncSession, user: User, offset: int, limit: int, task_id: uuid.UUID | None, status: str | None) -> tuple[list[EmailLog], int]:
     """Admins see every e-mail; managers only e-mails about tasks they can see."""
     stmt = select(EmailLog)
-    if ROLE_RANK[user.role] < ROLE_RANK[Role.ADMIN]:
+    if not can(user, Perm.EMAIL_LOG_ALL):
         stmt = stmt.where(EmailLog.task_id.in_(select(Task.id).where(visibility_clause(user))))
     if task_id:
         stmt = stmt.where(EmailLog.task_id == task_id)
@@ -166,7 +166,7 @@ async def complete_connection(db: AsyncSession, settings: Settings, provider_nam
         admin = await db.get(User, uuid.UUID(claims["sub"]))
     except (jwt.PyJWTError, ValueError, KeyError):
         raise ServiceError(400, "This connection link is invalid or has expired. Start again from the admin page.") from None
-    if admin is None or not admin.is_active or admin.deleted_at is not None or ROLE_RANK[admin.role] < ROLE_RANK[Role.ADMIN]:
+    if admin is None or not admin.is_active or admin.deleted_at is not None or not can(admin, Perm.INTEGRATIONS_MANAGE):
         raise ServiceError(403, "Only an administrator can connect a mail account.")
     try:
         tokens = await oauth.exchange_code(settings, provider, code)

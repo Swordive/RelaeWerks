@@ -1,8 +1,9 @@
 import datetime as dt
 import uuid
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, computed_field, Field, field_validator
 
+from app.permissions import permissions_of
 from app.models.enums import Role
 from app.schemas.employee import EmployeeRead
 
@@ -96,6 +97,11 @@ class MeResponse(UserRead):
     avatar: str | None = None
     birthday: str | None = None
     employee: EmployeeRead | None = None
+
+    @computed_field
+    @property
+    def permissions(self) -> list[str]:
+        return permissions_of(self.role)
 
 
 class RoleUpdate(BaseModel):

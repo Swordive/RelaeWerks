@@ -10,12 +10,13 @@ from sqlalchemy import and_, delete, false, func, or_, select, true, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.permissions import Perm, Scope, can, scope_of
+from app.services.scope_queries import department_members, my_departments, my_projects
 from app.config import Settings, get_settings
-from app.dependencies import ROLE_RANK
 from app.models import (
     AudioFile, Department, Employee, Meeting, MeetingDecision, MeetingParticipant, MeetingTrack, Notification, Project, Task, TranscriptSegment, User,
 )
-from app.models.enums import EmployeeStatus, NotificationType, ProcessingStatus, Role, TaskStatus
+from app.models.enums import EmployeeStatus, NotificationType, ProcessingStatus, TaskStatus
 from app.schemas.meeting import MeetingCreate, MeetingReschedule, ParticipantsReplace, ProcessRequest
 from app.schemas.stage8 import DoNotProcessRequest
 from app.schemas.transcript import SpeakerCorrection, SpeakerRead
@@ -105,45 +106,49 @@ async def fail_stale_queued_meetings(
 
 
 # ---------- permissions ----------
-def _is_admin(user: User) -> bool:
-    return ROLE_RANK[user.role] >= ROLE_RANK[Role.ADMIN]
+def _owns(user: User, meeting: Meeting) -> bool:
+    return meeting.created_by_user_id == user.id or (user.employee_id is not None and meeting.organiser_id == user.employee_id)
 
 
 def can_manage(user: User, meeting: Meeting) -> bool:
-    """Admins manage everything; managers manage meetings they created or organise."""
-    if _is_admin(user):
+    """MEETINGS_MANAGE_ALL manages everything; MEETINGS_CREATE manages meetings you created or organise."""
+    if can(user, Perm.MEETINGS_MANAGE_ALL):
         return True
-    if user.role != Role.MANAGER:
+    return can(user, Perm.MEETINGS_CREATE) and _owns(user, meeting)
+
+
+async def is_observer_only(db: AsyncSession, user: User, meeting: Meeting) -> bool:
+    """True when a company-wide reader sees a meeting they are not part of: they may read it, never take part in it."""
+    if scope_of(user) != Scope.ALL or can_manage(user, meeting) or _owns(user, meeting):
         return False
-    return meeting.created_by_user_id == user.id or (
-        user.employee_id is not None and meeting.organiser_id == user.employee_id
-    )
+    return user.employee_id is None or (await db.execute(select(MeetingParticipant.id).where(
+        MeetingParticipant.meeting_id == meeting.id, MeetingParticipant.employee_id == user.employee_id))).first() is None
 
 
 def visibility_clause(user: User):
-    """SQL filter for the meetings this user may see.
-    Admins: all. Managers: their own, ones they attend, and ones their direct reports attend. Employees: ones they attend."""
-    if _is_admin(user):
+    """SQL filter for the meetings this user may see, by data scope (app/permissions.py)."""
+    scope = scope_of(user)
+    if scope == Scope.ALL:
         return true()
     eid = user.employee_id
-    attends = (
-        select(MeetingParticipant.id)
-        .where(MeetingParticipant.meeting_id == Meeting.id, MeetingParticipant.employee_id == eid)
-        .exists()
-        if eid else false()
-    )
-    if user.role != Role.MANAGER:
-        return attends
-    clauses = [Meeting.created_by_user_id == user.id, attends]
-    if eid:
-        clauses.append(Meeting.organiser_id == eid)
-        reports = select(Employee.id).where(Employee.manager_id == eid)
-        clauses.append(
-            select(MeetingParticipant.id)
-            .where(MeetingParticipant.meeting_id == Meeting.id, MeetingParticipant.employee_id.in_(reports))
-            .exists()
-        )
-    return or_(*clauses)
+
+    def attended_by(people):
+        return select(MeetingParticipant.id).where(
+            MeetingParticipant.meeting_id == Meeting.id, MeetingParticipant.employee_id.in_(people)).exists()
+
+    clauses = [attended_by([eid])] if eid else []
+    if can(user, Perm.MEETINGS_CREATE):
+        clauses.append(Meeting.created_by_user_id == user.id)
+        if eid:
+            clauses.append(Meeting.organiser_id == eid)
+    if eid and scope != Scope.OWN:
+        clauses.append(attended_by(select(Employee.id).where(Employee.manager_id == eid)))
+    if eid and scope == Scope.DEPARTMENT:
+        clauses.append(Meeting.department_id.in_(my_departments(eid)))
+        clauses.append(attended_by(department_members(eid)))
+    if eid and scope == Scope.PROJECT:
+        clauses.append(Meeting.project_id.in_(my_projects(eid)))
+    return or_(false(), *clauses)
 
 
 async def get_visible_meeting(db: AsyncSession, user: User, meeting_id: uuid.UUID) -> Meeting:
@@ -356,7 +361,7 @@ async def reschedule_meeting(db: AsyncSession, user: User, meeting_id: uuid.UUID
 
 
 async def delete_meeting(db: AsyncSession, user: User, meeting_id: uuid.UUID, ip: str | None) -> None:
-    if not _is_admin(user):
+    if not can(user, Perm.MEETINGS_DELETE):
         raise ServiceError(403, "Only administrators can delete meetings.")
     meeting = await get_visible_meeting(db, user, meeting_id)
     if meeting.status in IN_PROGRESS:

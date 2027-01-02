@@ -7,13 +7,15 @@ from app.models import AnalysisFeedback, MeetingDecision, Task, User
 from app.schemas.analysis_feedback import AnalysisFeedbackCreate, AnalysisFeedbackSummary
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
-from app.services.meeting_service import get_visible_meeting
+from app.services.meeting_service import get_visible_meeting, is_observer_only
 
 
 async def submit_feedback(
     db: AsyncSession, user: User, meeting_id: uuid.UUID, data: AnalysisFeedbackCreate, ip: str | None,
 ) -> AnalysisFeedback:
     meeting = await get_visible_meeting(db, user, meeting_id)
+    if await is_observer_only(db, user, meeting):
+        raise ServiceError(403, "Your role can read this meeting but not change it.")
     task_id = decision_id = None
     if data.target_type == "TASK":
         target = (await db.execute(select(Task).where(Task.id == data.target_id, Task.meeting_id == meeting.id).with_for_update())).scalar_one_or_none()

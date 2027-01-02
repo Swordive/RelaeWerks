@@ -10,10 +10,10 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.permissions import Perm, can
 from app.config import Settings
-from app.dependencies import ROLE_RANK
 from app.models import Department, Employee, Meeting, MeetingDecision, Task, TaskAssignment, TranscriptSegment, User
-from app.models.enums import DecisionKind, EmployeeStatus, Role, TaskStatus
+from app.models.enums import DecisionKind, EmployeeStatus, TaskStatus
 from app.schemas.meeting import MeetingRead
 from app.schemas.stage7 import AskResponse, AssigneeCandidate, AssignmentHistoryItem, SearchHit, SearchResponse
 from app.services import meeting_outputs_service, meeting_service, task_service
@@ -216,7 +216,7 @@ async def ask(db: AsyncSession, settings: Settings, user: User, question: str, l
 
 # ---------- employee assignment history ----------
 async def employee_assignment_history(db: AsyncSession, user: User, employee_id: uuid.UUID, offset: int, limit: int) -> tuple[list[AssignmentHistoryItem], int]:
-    if ROLE_RANK[user.role] < ROLE_RANK[Role.MANAGER] and user.employee_id != employee_id:
+    if not can(user, Perm.HISTORY_VIEW) and user.employee_id != employee_id:
         raise ServiceError(403, "You can only see your own assignment history.")
     emp = await db.get(Employee, employee_id)
     if emp is None or emp.deleted_at is not None:

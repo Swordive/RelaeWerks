@@ -209,6 +209,8 @@ async def _waiting_count(db: AsyncSession, meeting: Meeting) -> int:
 async def join_room(db: AsyncSession, settings: Settings, user: User, meeting_id: uuid.UUID, body: JoinRequest, ip: str | None) -> JoinResponse | WaitingResponse:
     require_enabled(settings)
     meeting = await meeting_service.get_visible_meeting(db, user, meeting_id)
+    if await meeting_service.is_observer_only(db, user, meeting):
+        raise ServiceError(403, "Your role can read this meeting but not join it.")
     manager = meeting_service.can_manage(user, meeting)
     role = rl.role_for(is_creator_or_organiser=_is_host(user, meeting), can_manage=manager)
     if meeting.room_state == "NONE":

@@ -6,9 +6,9 @@ from sqlalchemy import desc, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, selectinload
 
-from app.dependencies import ROLE_RANK
+from app.permissions import Perm, Scope, can, scope_of
 from app.models import Department, EmailLog, Employee, Meeting, MeetingDecision, Notification, Task, User
-from app.models.enums import EmailStatus, ProcessingStatus, Role, TaskStatus
+from app.models.enums import EmailStatus, ProcessingStatus, TaskStatus
 from app.schemas.meeting import MeetingRead
 from app.schemas.stage7 import (
     Analytics, CountItem, DepartmentLoad, EmailStats, MyDashboard, PersonLoad, ProcessingFailure,
@@ -51,7 +51,7 @@ async def my_dashboard(db: AsyncSession, user: User) -> MyDashboard:
 
 
 async def analytics(db: AsyncSession, user: User, days: int) -> Analytics:
-    is_admin = ROLE_RANK[user.role] >= ROLE_RANK[Role.ADMIN]
+    is_admin = scope_of(user) == Scope.ALL
     now = dt.datetime.now(dt.UTC)
     since = now - dt.timedelta(days=days)
     today = _today()
@@ -102,7 +102,7 @@ async def analytics(db: AsyncSession, user: User, days: int) -> Analytics:
                    T.completed_at >= floor)))).all()
 
     email = None
-    if is_admin:
+    if can(user, Perm.EMAIL_LOG_ALL):
         by_status = dict((await db.execute(select(EmailLog.status, func.count()).group_by(EmailLog.status))).all())
         avg_attempts = (await db.execute(select(func.avg(EmailLog.attempts)))).scalar_one()
         email = EmailStats(sent=by_status.get(EmailStatus.SENT, 0), failed=by_status.get(EmailStatus.FAILED, 0),

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { formatDate } from "../api/format";
+import { can } from "../utils/permissions";
 
 // "What needs action next", most urgent first (GET /attention).
 // Everything the queue checks (see attention_service.py), so a quiet page still says what is being watched.
@@ -34,7 +35,7 @@ export default function Attention() {
   const pretty = (k) => k.charAt(0).toUpperCase() + k.slice(1).replaceAll("_", " ").toLowerCase();
   const shown = data?.items.filter((i) => !kind || i.kind.toLowerCase() === kind.toLowerCase()).filter((i) => !level || i.severity === level) || [];
   const count = (k) => Object.entries(data?.counts_by_kind || {}).find(([key]) => key.toLowerCase() === k)?.[1] || 0;
-  const kinds = user?.role === "EMPLOYEE" ? MINE : TEAM;
+  const kinds = can(user, "tasks.manage") ? TEAM : MINE;
 
   return (
     <div className={!data && !error ? "page wk wk--attention is-loading" : "page wk wk--attention"}>

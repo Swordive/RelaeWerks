@@ -20,9 +20,10 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.permissions import Perm, can
 from app.config import Settings
 from app.models import CalendarConnection, CalendarEventLink, Employee, Meeting, MeetingParticipant, Task, User
-from app.models.enums import Role, TaskStatus
+from app.models.enums import TaskStatus
 from app.services.audit_service import audit
 from app.services.errors import ServiceError
 from app.utils.crypto import decrypt_text, encrypt_text
@@ -30,7 +31,6 @@ from app.utils.result_pages import page
 
 log = logging.getLogger(__name__)
 STATE_MINUTES = 10
-_ROLE_RANK = {Role.EMPLOYEE: 1, Role.MANAGER: 2, Role.ADMIN: 3, Role.SUPER_ADMIN: 4}
 GOOGLE_API = "https://www.googleapis.com/calendar/v3"
 GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
 GOOGLE_USERINFO = "https://openidconnect.googleapis.com/v1/userinfo"
@@ -71,7 +71,7 @@ def _redirect_uri(settings: Settings, provider: str) -> str:
 def start_connection(settings: Settings, user: User, provider_name: str) -> dict:
     provider = provider_name.upper()
     auth_url, _token_url, _userinfo, client_id, _secret, scopes = _provider_config(settings, provider)
-    if _ROLE_RANK[user.role] < _ROLE_RANK[Role.ADMIN]:
+    if not can(user, Perm.INTEGRATIONS_MANAGE):
         raise ServiceError(403, "Only administrators can connect a calendar account.")
     if not settings.jwt_secret_key:
         raise ServiceError(500, "JWT_SECRET_KEY is not configured.")
@@ -120,7 +120,7 @@ async def complete_connection(db: AsyncSession, settings: Settings, provider_nam
         admin = await db.get(User, admin_id)
     except (jwt.PyJWTError, ValueError, KeyError):
         raise ServiceError(400, "This calendar connection link is invalid or has expired. Start again from the admin page.") from None
-    if admin is None or admin.deleted_at is not None or not admin.is_active or _ROLE_RANK[admin.role] < _ROLE_RANK[Role.ADMIN]:
+    if admin is None or admin.deleted_at is not None or not admin.is_active or not can(admin, Perm.INTEGRATIONS_MANAGE):
         raise ServiceError(403, "Only an active administrator can connect a calendar account.")
     try:
         tokens = await _token_post(token_url, {

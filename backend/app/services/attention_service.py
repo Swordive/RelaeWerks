@@ -4,9 +4,9 @@ import datetime as dt
 from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import ROLE_RANK
+from app.permissions import Perm, can
 from app.models import EmailLog, Meeting, MeetingDecision, Task, TaskAssignment, TranscriptSegment, User
-from app.models.enums import EmailStatus, ProcessingStatus, Role, TaskStatus
+from app.models.enums import EmailStatus, ProcessingStatus, TaskStatus
 from app.schemas.stage7 import AttentionItem, AttentionResponse
 from app.services import meeting_service, task_service
 from app.services.attention_logic import ACTIONS, SEVERITY_LABEL, Item, clarification_severity, counts_by_kind, overdue_severity, rank
@@ -113,7 +113,7 @@ async def _manager_items(db: AsyncSession, user: User, today: dt.date) -> list[I
 
 async def attention_queue(db: AsyncSession, user: User, limit: int) -> AttentionResponse:
     today = dt.datetime.now(dt.UTC).date()
-    is_manager = ROLE_RANK[user.role] >= ROLE_RANK[Role.MANAGER]
+    is_manager = can(user, Perm.TASKS_MANAGE)
     items = await _manager_items(db, user, today) if is_manager else await _employee_items(db, user, today)
     ranked = rank(items)
     shown = ranked[:limit]

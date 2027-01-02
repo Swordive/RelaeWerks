@@ -8,6 +8,7 @@ import { api, ApiError } from "../api/client";
 import { formatDate, meetingStatus } from "../api/format";
 import { useAuth } from "../context/AuthContext";
 import { useCountUp } from "../hooks/useCountUp";
+import { can } from "../utils/permissions";
 
 export function Stat({ value, label, note, alert }) {
   const shown = useCountUp(value ?? 0);
@@ -27,7 +28,7 @@ export default function Dashboard() {
     api("/dashboard").then((d) => live && setData(d)).catch((e) => live && setError(e instanceof ApiError ? e.message : "Unable to load your dashboard."));
     return () => { live = false; };
   }, []);
-  const canCreate = user && user.role !== "EMPLOYEE";
+  const canCreate = can(user, "meetings.create");
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const name = user ? displayName(user).split(" ")[0] : "";
@@ -46,7 +47,7 @@ export default function Dashboard() {
         <h1>Meetings end.<br />Work starts.</h1>
         <p className="rd-sub">Every recording becomes minutes, decisions and tasks with an owner and a deadline.</p>
         {canCreate && <Link to="/meetings/new" className="rd-cta">New meeting <ArrowRight size={18} aria-hidden="true" /></Link>}
-        {data && <GettingStarted role={user?.role} hasMeetings={meetings.length > 0} />}
+        {data && <GettingStarted user={user} hasMeetings={meetings.length > 0} />}
       </section>
       {error && <p className="form-error rd-error" role="alert">{error}</p>}
       <section className="rd-recent rd-glass">

@@ -725,9 +725,9 @@
 /* Empty states as numbered cards. */
 .wk--meetings { --no: "02"; --kick: "A fresh start"; }
 .wk--tasks { --no: "03"; --kick: "A clear desk"; }
-.wk--attention { --no: "05"; --kick: "Nothing waiting"; }
-.wk--analytics { --no: "06"; --kick: "Still early"; }
-.wk--manage { --no: "07"; --kick: "A fresh start"; }
+.wk--attention { --no: "06"; --kick: "Nothing waiting"; }
+.wk--analytics { --no: "07"; --kick: "Still early"; }
+.wk--manage { --no: "08"; --kick: "A fresh start"; }
 .mg-ops { --kick: "All quiet"; }
 .mg-int { --kick: "Ready to connect"; }
 .rd.rd--work :is(.rd-empty, .rd-manage-empty) { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 46ch); align-content: center; justify-content: center; justify-items: start; column-gap: 36px; row-gap: 8px; width: 100%; min-height: 230px; margin: 0; padding: 32px; text-align: left; border: 1px solid var(--line); border-radius: 22px; }
@@ -750,7 +750,7 @@
 /* Panels carry no colour of their own, only a heavy frost. */
 .rd.rd--work .rd-glass:not(.rd-bar) { background: transparent; -webkit-backdrop-filter: blur(90px); backdrop-filter: blur(90px); }
 /* Card numbers follow the order of the top menu. */
-.rd--work { --no: "08"; }
+.rd--work { --no: "09"; }
 /* Dropdowns: room for the arrow. */
 .rd.rd.rd--work select { padding-right: 46px !important; }
 /* Smoother switching: quick, no overshoot, and much cheaper frost (the ring itself is blurred instead). */
@@ -802,7 +802,7 @@
 .rd-notifications-list > .sk { height: max(220px, calc(100vh - 340px)); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
 
 /* Notifications: count and filters on the left, a threaded timeline on the right. */
-.wk--inbox { --no: "08"; --kick: "All quiet"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "hero panel" "tally panel"; }
+.wk--inbox { --no: "09"; --kick: "All quiet"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "hero panel" "tally panel"; }
 .wk--inbox .tally { grid-area: tally; }
 .rd .wk--inbox .rd-hero h1 { margin: 0 0 8px; font-size: clamp(38px, min(4.4vw, 9vh), 84px); }
 .rd .nt-count { font-size: 40px; color: var(--text); }
@@ -1188,3 +1188,23 @@ html:has(.wk--settings), body:has(.wk--settings) { overflow: hidden; }
   .wk--attention .at-soon { grid-area: soon; }
 }
 @media (max-width: 600px) { .at-soon li a { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Accounts: one fixed control column so every row lines up, whatever the role description's length. */
+.wk--manage .account-role-control { width: min(100%, 300px); }
+.wk--manage .account-summary { flex: 1 1 240px; }
+.account-id-block summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
+
+/* Accounts: fixed control column (description length must not move it) and room beside the scrollbar. */
+.wk--manage .wk-scroll { padding-inline-end: 14px; scrollbar-gutter: stable; }
+.wk--manage .account-controls { flex: 0 0 auto; max-width: 100%; align-items: flex-start; }
+.wk--manage .account-role-control { width: 300px; max-width: 100%; }
+.wk--manage .account-role-control small { display: block; }
+.wk--manage .account-active-control { min-width: 104px; min-height: 40px; margin-top: 21px; }
+/* Stacked cards (phones, small tablets): flex-basis would become height here, so size to content. */
+@media (max-width: 1100px), (max-height: 600px) and (pointer: coarse) {
+  .rd.rd .wk--manage .wk-scroll { padding-inline-end: 0; scrollbar-gutter: auto; }
+  .rd.rd .wk--manage .account-summary { flex: 0 0 auto; }
+  .rd.rd .wk--manage .account-summary p { margin: 2px 0; }
+  .rd.rd .wk--manage .account-controls { gap: 8px; }
+  .rd.rd .wk--manage .account-active-control { margin-top: 0; min-height: 44px; }
+}

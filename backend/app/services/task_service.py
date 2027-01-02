@@ -6,9 +6,10 @@ from sqlalchemy import delete, false, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.dependencies import ROLE_RANK
-from app.models import Employee, Meeting, Project, ReminderLog, Task, TaskAssignment, TaskEscalationLog, TaskUpdate, User
-from app.models.enums import ConfidenceBand, EmployeeStatus, NotificationType, Role, TaskPriority, TaskStatus, TaskUpdateType
+from app.permissions import Perm, Scope, can, scope_of
+from app.services.scope_queries import department_members, my_projects
+from app.models import Employee, Meeting, Project, ProjectMember, ReminderLog, Task, TaskAssignment, TaskEscalationLog, TaskUpdate, User
+from app.models.enums import ConfidenceBand, EmployeeStatus, NotificationType, TaskPriority, TaskStatus, TaskUpdateType
 from app.schemas.outputs import TaskRead
 from app.schemas.task import (
     AssignmentHistoryRead, ProgressNote, Reassign, Resolve, StatusChange, TaskCreate, TaskEdit, TaskEscalationRead, TaskHistory, TaskUpdateRead,
@@ -27,10 +28,6 @@ def _now() -> dt.datetime:
     return dt.datetime.now(dt.UTC)
 
 
-def _is_admin(user: User) -> bool:
-    return ROLE_RANK[user.role] >= ROLE_RANK[Role.ADMIN]
-
-
 def _apply_manager_approval(task: Task, user: User, note: str | None, fields: set[str] | list[str] | tuple[str, ...]) -> None:
     """Persist an explicit human override without rewriting the original AI field verdicts."""
     task.ai_verification_details = build_manager_approval_details(
@@ -44,32 +41,49 @@ def _apply_manager_approval(task: Task, user: User, note: str | None, fields: se
 
 # ---------- visibility and permissions ----------
 def visibility_clause(user: User):
-    """Admins see all tasks. Managers see tasks they created or assigned, their own, and their direct reports'.
-    Employees see only tasks assigned to them."""
-    if _is_admin(user):
+    """SQL filter for the tasks this user may see, by data scope (app/permissions.py)."""
+    scope = scope_of(user)
+    if scope == Scope.ALL:
         return true()
     eid = user.employee_id
-    if user.role == Role.MANAGER:
-        clauses = [Task.created_by_user_id == user.id]
+    clauses = [Task.assignee_id == eid] if eid else []
+    if can(user, Perm.TASKS_MANAGE):
+        clauses.append(Task.created_by_user_id == user.id)
         if eid:
-            clauses += [Task.assignee_id == eid, Task.assigned_by_id == eid,
-                        Task.assignee_id.in_(select(Employee.id).where(Employee.manager_id == eid))]
-        return or_(*clauses)
-    return Task.assignee_id == eid if eid else false()
+            clauses.append(Task.assigned_by_id == eid)
+    if eid and scope != Scope.OWN:
+        clauses.append(Task.assignee_id.in_(select(Employee.id).where(Employee.manager_id == eid)))
+    if eid and scope == Scope.DEPARTMENT:
+        clauses.append(Task.assignee_id.in_(department_members(eid)))
+    if eid and scope == Scope.PROJECT:
+        clauses.append(Task.project_id.in_(my_projects(eid)))
+    return or_(false(), *clauses)
 
 
 async def _can_manage(db: AsyncSession, user: User, task: Task) -> bool:
-    if _is_admin(user):
+    if can(user, Perm.TASKS_MANAGE_ALL):
         return True
-    if user.role != Role.MANAGER:
+    if not can(user, Perm.TASKS_MANAGE):
         return False
     eid = user.employee_id
     if task.created_by_user_id == user.id or (eid and task.assigned_by_id == eid):
         return True
-    if eid and task.assignee_id:
-        boss = (await db.execute(select(Employee.manager_id).where(Employee.id == task.assignee_id))).scalar_one_or_none()
-        return boss == eid
-    return False
+    scope = scope_of(user)
+    if not eid or scope == Scope.OWN:
+        return False
+    if scope == Scope.ALL:  # reads everything, but only changes their own team's tasks
+        scope = Scope.TEAM
+    if scope == Scope.PROJECT and task.project_id:
+        if (await db.execute(my_projects(eid).where(ProjectMember.project_id == task.project_id))).first():
+            return True
+    if not task.assignee_id:
+        return False
+    boss = (await db.execute(select(Employee.manager_id).where(Employee.id == task.assignee_id))).scalar_one_or_none()
+    if boss == eid:
+        return True
+    return scope == Scope.DEPARTMENT and (await db.execute(
+        select(Employee.id).where(Employee.id == task.assignee_id, Employee.id.in_(department_members(eid))))).first() is not None
+
 
 
 async def _load(db: AsyncSession, user: User, task_id: uuid.UUID) -> Task:
