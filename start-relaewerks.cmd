@@ -1,10 +1,10 @@
 @echo off
-rem Put this file in the Homingo folder (the one that contains "backend" and "frontend").
+rem Put this file in the RelaeWerks folder (the one that contains "backend" and "frontend").
 set ROOT=%~dp0
 
 if not exist "%ROOT%backend" (
   echo Could not find the backend folder next to this file.
-  echo Move start-relaewerks.cmd into the Homingo folder and try again.
+  echo Move start-relaewerks.cmd into the RelaeWerks folder and try again.
   pause
   exit /b 1
 )

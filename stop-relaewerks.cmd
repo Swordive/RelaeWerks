@@ -1,5 +1,5 @@
 @echo off
-rem Put this file in the Homingo folder next to start-relaewerks.cmd.
+rem Put this file in the RelaeWerks folder next to start-relaewerks.cmd.
 set ROOT=%~dp0
 
 echo Closing frontend and tunnel windows...
