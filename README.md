@@ -4,8 +4,6 @@
 
 > **Design principle: the LLM extracts, the backend decides.** Raw model output never creates a task, assigns a person or sends an email. Every claim must cite transcript evidence, is checked a second time by an independent verifier, is validated in code against the employee directory, and can only be *downgraded* by later checks, never upgraded.
 
-Status as of 6 December 2026: **full stack implemented**. The FastAPI backend (Stages 1–11) is feature-complete, and this repository now also contains the React front end that consumes it. Production hardening, credential setup, backups and real-provider acceptance in your own tenants remain environment-specific operational work (see [Known limits](#known-limits)).
-
 ---
 
 ## Table of contents
