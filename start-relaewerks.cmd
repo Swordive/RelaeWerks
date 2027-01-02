@@ -22,7 +22,7 @@ cd /d "%ROOT%backend"
 docker compose --profile rooms up -d
 
 echo Starting frontend and tunnel...
-start "RelaeWerks frontend" cmd /k "cd /d %ROOT%frontend && npm run build && npm run dev"
+start "RelaeWerks frontend" cmd /k "cd /d %ROOT%frontend && npm install && npm run build && npm run dev"
 start "RelaeWerks tunnel" cmd /k "devtunnel host relaewerks"
 
 echo.

@@ -1,0 +1,16 @@
+/* Phone start-up skeleton, placed to match the dashboard. Styled here so it shows before any script or stylesheet. */
+.rw-boot { --k: rgba(52,66,112,0.13); --a: #254fa8; --b: #56479c; --c: #9c4e31; --t: #0b1020; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: radial-gradient(70vmax 50vmax at 0 10%, #dfe4ff, #eef0fb 70%); color: var(--t); }
+.rw-dark .rw-boot { --k: rgba(170,186,255,0.11); --a: #9dbbff; --b: #d3c2ff; --c: #ffc0a0; --t: #eef1fb; background: radial-gradient(70vmax 50vmax at 0 10%, #0c1748, #050920 70%); }
+.rw-boot i { position: absolute; box-sizing: border-box; border-radius: 10px; background: var(--k); animation: rw-pulse 1.6s ease-in-out infinite; }
+.rw-boot i.rw-card { border: 1px solid var(--k); border-radius: 30px; }
+.rw-boot i.rw-rule { height: 1px; }
+.rw-word { position: absolute; left: 16px; top: 13px; }
+.rw-menu { right: 16px; top: 10px; }
+.rw-body { position: absolute; inset: 0; }
+.rw-boot small { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 13px system-ui, sans-serif; }
+/* Narrow phones wrap the menu button onto a second row, as the real header does. */
+@media (max-width: 430px) { .rw-menu { right: auto; left: 16px; top: 56px; } .rw-body { top: 46px; } .rw-boot i[style*="right:244px"] { display: none; } }
+@keyframes rw-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .rw-boot i { animation: none; } }
+#root > .rw-boot { display: none; }
+@media (max-width: 600px) { #root > .rw-boot { display: block; } }
